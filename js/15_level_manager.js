@@ -37,6 +37,7 @@ function loadLevel(key){
     return {...sign,worldX:x*CFG.TILE+CFG.TILE/2,groundY};
   });
   Game._completingLevel = false;
+  Game.levelTime = 0;
   Game.fragmentsCollected = 0;
   Game.fragmentsTotal = 0;
   Game.fragments = [];
@@ -120,6 +121,7 @@ function loadLevel(key){
   });
   // v13.15 — Actualizar candados de emociones bloqueadas
   if(typeof updateEmotionLocksUI === 'function') updateEmotionLocksUI();
+  if(typeof updateLevelTimerHUD === 'function') updateLevelTimerHUD();
   updateHpBar();
   document.getElementById('p2Hud').classList.toggle('show', Game.coopMode);
   // v9.0 — MÚSICA REAL: cada tipo de nivel tiene su pista MP3.
@@ -382,9 +384,17 @@ function completeLevel(silent){
   if(Game.completedLevels.includes('L13') && Game.completedLevels.includes('L14')) unlockAchievement('todas_rutas');
   // La campaña incluye seis niveles secretos.
   if(['S1','S2','S3','S4','S5','S6'].every(k => Game.completedLevels.includes(k))) unlockAchievement('secretista');
-  // Speedrun check
+  // Speedrun & best time per level
+  const levelTime = Math.round(Math.max(0, Game.levelTime || 0) * 100) / 100;
+  if(levelTime > 0 && Game.levelKey){
+    if(!Game.bestTimes) Game.bestTimes = {};
+    const prevBest = Game.bestTimes[Game.levelKey];
+    if(typeof prevBest !== 'number' || levelTime < prevBest){
+      Game.bestTimes[Game.levelKey] = levelTime;
+    }
+  }
   const elapsed = (Date.now() - Game.stats.startTime) / 1000;
-  if(elapsed < 90 && !Game.currentLevel.isBoss) unlockAchievement('speedrun');
+  if(((levelTime > 0 && levelTime < 90) || elapsed < 90) && !Game.currentLevel.isBoss) unlockAchievement('speedrun');
   // Secret levels
   if(Game.currentLevel.isSecret) unlockAchievement('explorer');
   // Perfectionist

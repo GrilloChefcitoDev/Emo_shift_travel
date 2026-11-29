@@ -1658,6 +1658,7 @@ function drawTutorialSigns(){
 
 // FUNCIÓN MAESTRA de dibujo: ordena fondo -> tren -> tiles -> decor -> guías -> entidades -> jugadores -> partículas -> niebla -> paneles.
 function render(){
+  if(typeof updateLevelTimerHUD === 'function') updateLevelTimerHUD();
   ctx.fillStyle = '#131726';
   ctx.fillRect(0,0,CFG.VIEW_W,CFG.VIEW_H);
   if(Game.state === 'menu'){ drawMenuBackground(); return; }

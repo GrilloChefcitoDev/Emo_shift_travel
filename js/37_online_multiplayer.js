@@ -88,3 +88,9 @@ const OnlineCoop = {
   }
 };
 window.addEventListener('pagehide',()=>OnlineCoop.disconnect(false));
+if(typeof location!=='undefined' && (location.protocol==='http:' || location.protocol==='https:')){
+  const serverInput=document.getElementById('onlineServer');
+  if(serverInput && serverInput.value==='ws://localhost:8787'){
+    serverInput.value=(location.protocol==='https:'?'wss://':'ws://')+location.host;
+  }
+}

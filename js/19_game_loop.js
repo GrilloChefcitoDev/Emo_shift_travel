@@ -70,6 +70,7 @@ function fixedUpdate(){
     return;
   }
   if(Game.state === 'playing'){
+    Game.levelTime = (Game.levelTime || 0) + FRAME_DT_MS / 1000;
     updatePlayer(Player, 'p1');
     if(Game.coopMode && !Game.onlineCoop) updatePlayer(Player2, 'p2');
     if(Game.onlineCoop && typeof OnlineCoop !== 'undefined') OnlineCoop.tick();

@@ -106,3 +106,31 @@ function unlockRandomAccessory(){
   }
 }
 
+function formatLevelTime(seconds){
+  const s = Math.max(0, Number(seconds) || 0);
+  const mins = Math.floor(s / 60);
+  const secs = Math.floor(s % 60);
+  const tenths = Math.floor((s * 10) % 10);
+  return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0') + '.' + tenths;
+}
+
+function updateLevelTimerHUD(){
+  const box = document.getElementById('levelTimer');
+  if(!box) return;
+  const active = Boolean(Game.currentLevel && Game.levelKey && Game.state === 'playing');
+  const nextDisplay = active ? 'flex' : 'none';
+  if(box.style.display !== nextDisplay) box.style.display = nextDisplay;
+  if(!active) return;
+  const curEl = document.getElementById('levelTimerCur');
+  const bestEl = document.getElementById('levelTimerBest');
+  const curText = formatLevelTime(Game.levelTime);
+  if(curEl && curEl.textContent !== curText) curEl.textContent = curText;
+  if(bestEl){
+    const best = Game.bestTimes && Game.bestTimes[Game.levelKey];
+    const bestText = (typeof best === 'number' && best > 0) ? ('MEJOR ' + formatLevelTime(best)) : '';
+    if(bestEl.textContent !== bestText) bestEl.textContent = bestText;
+    const bestDisplay = bestText ? 'inline' : 'none';
+    if(bestEl.style.display !== bestDisplay) bestEl.style.display = bestDisplay;
+  }
+}
+

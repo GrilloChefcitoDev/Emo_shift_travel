@@ -22,6 +22,7 @@
       <div class="level-name" id="levelName">ANDÉN CERO</div>
       <div class="hp-bar" id="hpBar"></div>
       <div class="fragments"><div class="frag-icon"></div>FRAGMENTOS <span id="fragCount">0</span>/<span id="fragTotal">0</span></div>
+      <div class="level-timer" id="levelTimer" style="display:none" aria-label="Tiempo del nivel"><span class="timer-cur" id="levelTimerCur">00:00.0</span><span class="timer-best" id="levelTimerBest"></span></div>
     </div>
   </div>
   <div class="p2-hud" id="p2Hud">
@@ -153,7 +154,7 @@
     <div class="options-list">
       <div class="opt-row"><label>Volumen música</label><div class="opt-control"><input type="range" id="volMusic" min="0" max="100" value="50"><span class="val" id="volMusicVal">50</span></div></div>
       <div class="opt-row"><label>Volumen efectos</label><div class="opt-control"><input type="range" id="volSfx" min="0" max="100" value="80"><span class="val" id="volSfxVal">80</span></div></div>
-      <div class="opt-row"><label>Sacudida cámara<div class="opt-help">0 = sin sacudida (accesibilidad)</div></label><div class="opt-control"><input type="range" id="shakeAmount" min="0" max="100" value="80"><span class="val" id="shakeAmountVal">80</span></div></div>
+      <div class="opt-row"><label for="shakeAmount">Intensidad sacudida<div class="opt-help">Ajusta cuánto tiembla la pantalla en explosiones e impactos (0% = sin sacudida)</div></label><div class="opt-control"><input type="range" id="shakeAmount" min="0" max="150" step="1" value="80"><span class="val" id="shakeAmountVal">80%</span></div></div>
       <div class="opt-row"><label>Asistencia salto<div class="opt-help">Extiende coyote time + buffer (más perdón al saltar)</div></label><div class="opt-control"><input type="range" id="assistJump" min="0" max="100" value="0"><span class="val" id="assistJumpVal">0</span></div></div>
       <div class="opt-row"><label>Mostrar FPS</label><div class="opt-control"><select id="showFps"><option value="no">No</option><option value="yes">Sí</option></select></div></div>
       <div class="opt-row"><label>Reducir partículas<div class="opt-help">Mitade partículas + vida más corta (mejor rendimiento)</div></label><div class="opt-control"><select id="reduceFx"><option value="no">No</option><option value="yes">Sí (rendimiento)</option></select></div></div>

@@ -18,8 +18,8 @@ function showOptions(){
   document.getElementById('volMusicVal').textContent = Math.round(Game.settings.musicVol * 100);
   document.getElementById('volSfx').value = Game.settings.sfxVol * 100;
   document.getElementById('volSfxVal').textContent = Math.round(Game.settings.sfxVol * 100);
-  document.getElementById('shakeAmount').value = Game.settings.shakeAmount * 100;
-  document.getElementById('shakeAmountVal').textContent = Math.round(Game.settings.shakeAmount * 100);
+  document.getElementById('shakeAmount').value = Math.round(Game.settings.shakeAmount * 100);
+  document.getElementById('shakeAmountVal').textContent = Math.round(Game.settings.shakeAmount * 100) + '%';
   document.getElementById('assistJump').value = Game.settings.assistJump * 100;
   document.getElementById('assistJumpVal').textContent = Math.round(Game.settings.assistJump * 100);
   document.getElementById('showFps').value = Game.settings.showFps ? 'yes' : 'no';
@@ -40,8 +40,8 @@ function bindOptions(){
     Audio.setSfxVol(Game.settings.sfxVol); saveGame();
   });
   document.getElementById('shakeAmount').addEventListener('input', e => {
-    Game.settings.shakeAmount = e.target.value / 100;
-    document.getElementById('shakeAmountVal').textContent = e.target.value; saveGame();
+    Game.settings.shakeAmount = Number(e.target.value) / 100;
+    document.getElementById('shakeAmountVal').textContent = e.target.value + '%'; saveGame();
   });
   document.getElementById('assistJump').addEventListener('input', e => {
     Game.settings.assistJump = e.target.value / 100;

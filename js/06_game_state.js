@@ -30,6 +30,7 @@ const Game = {
   sessionMode: 'single',
   coopWipe: false,   // v9.3: ambos cayeron → respawn conjunto en checkpoint
   time: 0,
+  levelTime: 0,
   fragmentsCollected: 0, fragmentsTotal: 0,
   keepsakes: [], keepsakesFound: [],
   camera: { x:0, y:0, shake:0 },
@@ -62,6 +63,7 @@ const Game = {
   dialogueIndex: 0,
   achievements: {},
   fps: 0, fpsAccum: 0, fpsCount: 0,
+  bestTimes: {},
   stats: { deaths:0, fragments:0, startTime:0, levelsCompleted:0, bossesDefeated:0 },
 };
 
@@ -188,7 +190,7 @@ function loadGameSave(){
       const s = blob.settings;
       if(_isNum(s.musicVol, 0, 1)) Game.settings.musicVol = s.musicVol;
       if(_isNum(s.sfxVol, 0, 1)) Game.settings.sfxVol = s.sfxVol;
-      if(_isNum(s.shakeAmount, 0, 1)) Game.settings.shakeAmount = s.shakeAmount;
+      if(_isNum(s.shakeAmount, 0, 1.5)) Game.settings.shakeAmount = s.shakeAmount;
       if(_isNum(s.assistJump, 0, 1)) Game.settings.assistJump = s.assistJump;
       if(typeof s.showFps === 'boolean') Game.settings.showFps = s.showFps;
       if(typeof s.reduceFx === 'boolean') Game.settings.reduceFx = s.reduceFx;
@@ -324,6 +326,14 @@ function loadGameSave(){
         if(_isNum(s[k], 0, 999999)) Game.stats[k] = Math.floor(s[k]);
       }
     }
+    if(_isObj(blob.bestTimes)){
+      Game.bestTimes = {};
+      for(const lvl in blob.bestTimes){
+        if(LEVELS && LEVELS[lvl] && _isNum(blob.bestTimes[lvl], 0.01, 864000)){
+          Game.bestTimes[lvl] = Math.round(blob.bestTimes[lvl] * 100) / 100;
+        }
+      }
+    }
   } catch(e){
     // Cualquier error (JSON inválido, cuota, etc.): arranca con valores seguros
     console.warn('[EMO-SHIFT] No se pudo cargar el guardado:', e);
@@ -394,6 +404,7 @@ function saveGame(){
       totalFragments: Game.totalFragments,
       keepsakesFound: Game.keepsakesFound,
       achievements: Game.achievements,
+      bestTimes: Game.bestTimes,
       stats: Game.stats,
     };
     const json = JSON.stringify(blob);
@@ -444,6 +455,8 @@ function resetAllProgress(){
   // v9.7 — Recuerdos desbloqueados
   Game.unlockedMemories = {};
   Game.achievements = {};
+  Game.levelTime = 0;
+  Game.bestTimes = {};
   Game.stats = { deaths:0, fragments:0, startTime:0, levelsCompleted:0, bossesDefeated:0 };
   Game.accessory = { outfit:'standard', scarf:'default', hat:'none' };
   Game.unlockedAccessories = { outfit:['standard'], scarf:['default'], hat:['none','cap'] };
