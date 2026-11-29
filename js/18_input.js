@@ -1,0 +1,198 @@
+/* ============================================================
+   EMO-SHIFT TRAVEL v9.2 — MÓDULO 18: INPUT
+   ------------------------------------------------------------
+   v9.2 — Cambios:
+   • keys y justPressed se indexan por event.code (físico) en vez
+     de e.key.toLowerCase(). Esto hace que WASD y las flechas sean
+     consistentes entre layouts de teclado y entre navegadores.
+   • Mantiene un índice secundario keysByKeyCode para retrocompat.
+   • En window.blur / visibilitychange, se limpia todo (ver 28_boot).
+   • Si el navegador entrega un event.code vacío (p. ej. teclas
+     multimedia en algunos teclados), se cae a e.key.toLowerCase().
+   ============================================================ */
+"use strict";
+// ============================================================
+// MÓDULO 18: INPUT
+// ============================================================
+const keys = {};
+const justPressed = {};
+let pendingRemap = null;
+let pendingRemapPlayer = null;
+
+window.addEventListener('keydown', e => {
+  // v9.2: priorizar event.code (físico). Si está vacío, usar e.key.
+  const code = e.code || ('Key' + e.key.toUpperCase());
+  const k = code;
+  const kLegacy = e.key.toLowerCase();
+
+  // --- MODO REMAPEO: capturar la tecla pulsada ---
+  if(pendingRemap){
+    e.preventDefault();
+    if(kLegacy === 'escape'){ pendingRemap = null; renderControlsScreen(); return; }
+    // Detectar conflictos: si la tecla ya está asignada a otra acción,
+    // avisar al usuario y desasignar la acción anterior antes de aplicar.
+    const conflict = Controls.findConflict(pendingRemapPlayer, pendingRemap, code);
+    if(conflict){
+      const conflictLabel = Controls.primaryLabel(conflict.player, conflict.action) || codeToLabel(code);
+      showToast('CONFLICTO DE TECLA',
+        'Esa tecla ya la usa ' + (conflict.player === 'p1' ? 'P1' : 'P2') +
+        ' para "' + (Controls.labels[conflict.action] || conflict.action) + '". Se reasigna.');
+      // Desasignar la acción conflictiva (poner array vacío)
+      Controls[conflict.player][conflict.action] = [];
+    }
+    // Quitar la tecla de cualquier acción previa del mismo jugador (por si estaba duplicada)
+    for(const action in Controls[pendingRemapPlayer]){
+      Controls[pendingRemapPlayer][action] = Controls[pendingRemapPlayer][action].filter(
+        k2 => k2.code !== code
+      );
+    }
+    // Asignar la tecla a la acción pendiente (al frente del array)
+    const newEntry = { code, label: codeToLabel(code) };
+    Controls[pendingRemapPlayer][pendingRemap] = [newEntry, ...Controls[pendingRemapPlayer][pendingRemap].slice(0, 2)];
+    Controls.save();
+    pendingRemap = null;
+    Audio.sfx('menuSelect');
+    renderControlsScreen();
+    return;
+  }
+
+  if(!keys[k]) justPressed[k] = true;
+  keys[k] = true;
+  // v9.2: índice secundario para compatibilidad con código que aún
+  // usa e.key.toLowerCase() (p. ej. 16_cinematics usa ' '/'enter').
+  if(!keys[kLegacy]) justPressed[kLegacy] = true;
+  keys[kLegacy] = true;
+
+  Audio.resume();
+  if(Game.state === 'cinematic'){
+    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+      e.preventDefault();
+      cinemaIndex++;
+      Audio.sfx('menu');
+      renderCinematicFrame();
+    }
+    return;
+  }
+  if(Game.state === 'story'){
+    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+      e.preventDefault();
+      storyIndex++;
+      Audio.sfx('menu');
+      renderStoryFrame();
+    }
+    return;
+  }
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code) || [' ','arrowup','arrowdown','arrowleft','arrowright'].includes(kLegacy)) e.preventDefault();
+
+  // v9.6 — TIENDA: cerrar con E o ESC
+  if(Game.state === 'shop'){
+    if(kLegacy === 'e' || kLegacy === 'escape' || kLegacy === ' ' || kLegacy === 'enter'){
+      e.preventDefault();
+      closeShop();
+    }
+    return;
+  }
+
+  // v9.7 — CINEMÁTICA DE RECUERDO: saltar con ESPACIO/ENTER/ESC
+  if(Game.state === 'memoryCinematic'){
+    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+      e.preventDefault();
+      skipMemoryCinematic();
+    }
+    return;
+  }
+
+  // v11 — INTRO DE JEFE: saltar con ESPACIO/ENTER/ESC
+  if(Game.state === 'bossIntro'){
+    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+      e.preventDefault();
+      if(typeof skipBossIntro === 'function') skipBossIntro();
+    }
+    return;
+  }
+
+  // v11 — DIÁLOGO CON EL HERMANO: ESPACIO/ENTER avanza, ESC cierra
+  if(Game.state === 'dialogue'){
+    if(kLegacy === ' ' || kLegacy === 'enter'){
+      e.preventDefault();
+      if(typeof advanceBrotherDialogue === 'function') advanceBrotherDialogue();
+    } else if(kLegacy === 'escape'){
+      e.preventDefault();
+      if(typeof closeBrotherDialogue === 'function') closeBrotherDialogue();
+    }
+    return;
+  }
+
+  // v11 — INVENTARIO: TAB/I cierra; flechas navegan; ENTER/SPACE usa
+  if(Game.state === 'inventory'){
+    if(code === 'Tab' || kLegacy === 'escape' || code === 'KeyI'){
+      e.preventDefault();
+      if(typeof closeInventory === 'function') closeInventory();
+    } else if(code === 'ArrowLeft'){
+      e.preventDefault();
+      if(typeof moveInvSel === 'function') moveInvSel(-1, 0);
+    } else if(code === 'ArrowRight'){
+      e.preventDefault();
+      if(typeof moveInvSel === 'function') moveInvSel(1, 0);
+    } else if(code === 'ArrowUp'){
+      e.preventDefault();
+      if(typeof moveInvSel === 'function') moveInvSel(0, -1);
+    } else if(code === 'ArrowDown'){
+      e.preventDefault();
+      if(typeof moveInvSel === 'function') moveInvSel(0, 1);
+    } else if(kLegacy === ' ' || kLegacy === 'enter'){
+      e.preventDefault();
+      if(typeof confirmInvSel === 'function') confirmInvSel();
+    }
+    return;
+  }
+
+  if(Game.state === 'playing'){
+    // v13.3 — ABRIR INVENTARIO con TAB o I
+    if(code === 'Tab' || code === 'KeyI'){
+      e.preventDefault();
+      if(typeof openInventory === 'function') openInventory();
+      return;
+    }
+    // v9.6 — USAR POCIÓN: tecla P gasta una poción del inventario
+    if(code === 'KeyP' || kLegacy === 'p'){
+      useConsumable('potion');
+      if(typeof isInventoryOpen === 'function' && isInventoryOpen() &&
+         typeof renderInventory === 'function') renderInventory();
+    }
+    // v11 — HABLAR CON EL HERMANO con E (sólo cerca del NPC)
+    if(kLegacy === 'e' && typeof talkToBrother === 'function'){
+      talkToBrother();
+    }
+    // P1 emotions
+    if(Controls.wasJustPressed('p1', 'emotion1', justPressed)) switchEmotion(Player, 'ira');
+    if(Controls.wasJustPressed('p1', 'emotion2', justPressed)) switchEmotion(Player, 'calma');
+    if(Controls.wasJustPressed('p1', 'emotion3', justPressed)) switchEmotion(Player, 'miedo');
+    if(Controls.wasJustPressed('p1', 'emotion4', justPressed)) switchEmotion(Player, 'alegria');
+    if(Controls.wasJustPressed('p1', 'respawn', justPressed)) respawnPlayer(Player);
+    // P2 emotions (coop)
+    if(Game.coopMode){
+      if(Controls.wasJustPressed('p2', 'emotion1', justPressed)) switchEmotion(Player2, 'ira');
+      if(Controls.wasJustPressed('p2', 'emotion2', justPressed)) switchEmotion(Player2, 'calma');
+      if(Controls.wasJustPressed('p2', 'emotion3', justPressed)) switchEmotion(Player2, 'miedo');
+      if(Controls.wasJustPressed('p2', 'emotion4', justPressed)) switchEmotion(Player2, 'alegria');
+      if(Controls.wasJustPressed('p2', 'respawn', justPressed)) respawnPlayer(Player2);
+    }
+    if(Controls.wasJustPressed('p1', 'pause', justPressed)) pauseGame();
+  } else if(Game.state === 'paused'){
+    if(Controls.wasJustPressed('p1', 'pause', justPressed)) resumeGame();
+  }
+});
+
+window.addEventListener('keyup', e => {
+  const code = e.code || ('Key' + e.key.toUpperCase());
+  keys[code] = false;
+  keys[e.key.toLowerCase()] = false;
+  justPressed[code] = false;
+  justPressed[e.key.toLowerCase()] = false;
+});
+canvas.addEventListener('click', () => { Audio.init(); Audio.resume(); });
+
+// v9.2 — Helper para uso desde otros módulos: chequea si un código
+// físico está pulsado (sin pasar por Controls).
+function isKeyCodePressed(code){ return !!keys[code]; }

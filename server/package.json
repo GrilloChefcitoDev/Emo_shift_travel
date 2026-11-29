@@ -1,0 +1,8 @@
+{
+  "name": "emo-shift-relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Relay WebSocket experimental para co-op remoto de EMO-SHIFT TRAVEL",
+  "scripts": { "start": "node relay.js" },
+  "dependencies": { "ws": "^8.18.3" }
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMO-SHIFT TRAVEL — Core loop</title>
+<style>
+@font-face{font-family:Silkscreen;src:url('assets/fonts/Silkscreen-Regular.ttf')}@font-face{font-family:Silkscreen;src:url('assets/fonts/Silkscreen-Bold.ttf');font-weight:700}
+:root{--ink:#18232b;--panel:#25343b;--paper:#ece6d7;--copper:#bf8062;--jade:#6f9887;--gold:#d1b77a;--lav:#a093b6;--muted:#b8b5a9}
+*{box-sizing:border-box}body{margin:0;background:#131b20;color:var(--paper);font:17px/1.6 Segoe UI,Arial,sans-serif}
+main{width:min(1120px,94vw);margin:0 auto;padding:34px 0 46px}.eyebrow,.tag,.label{font-family:Silkscreen,monospace;font-size:12px;letter-spacing:.5px}
+.eyebrow{color:var(--gold);margin:0 0 6px}h1{font:700 clamp(24px,4.5vw,42px)/1.4 Silkscreen,monospace;letter-spacing:0;margin:0;max-width:900px}h2{font:700 14px/1.6 Silkscreen,monospace;color:var(--gold);margin:0 0 12px}
+.sub{color:#d1c9b8;max-width:790px;margin:13px 0 24px}.summary{border-left:5px solid var(--copper);padding:12px 16px;background:#222e34;font-size:18px;max-width:1000px;margin-bottom:24px}
+.cycle{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative;margin:20px 0 28px}.step{min-height:190px;padding:18px 16px;background:var(--panel);border:2px solid #52616a;box-shadow:4px 4px #0b1115;position:relative}.step:not(:last-child):after{content:'→';position:absolute;right:-17px;top:45%;z-index:2;color:var(--gold);font:700 22px Silkscreen}.num{display:inline-grid;place-items:center;width:36px;height:36px;border:2px solid var(--paper);background:var(--copper);color:#15191a;font:700 17px Silkscreen;margin-bottom:13px}.step:nth-child(2) .num{background:var(--jade)}.step:nth-child(3) .num{background:var(--lav)}.step:nth-child(4) .num{background:var(--gold)}.step h3{font:700 13px/1.6 Silkscreen;margin:0 0 8px}.step p{font-size:15px;color:#d5d0c4;margin:0}
+.return{font-family:Silkscreen;font-size:11px;text-align:center;color:var(--gold);margin:8px 0 25px}.columns{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.card{background:#202c32;border:1px solid #52616a;padding:19px}.card p{margin:0;color:#d5d0c4}.questions{display:grid;grid-template-columns:1fr;gap:10px}.q{padding:11px 13px;border-left:4px solid var(--jade);background:#202c32}.q:nth-child(2){border-color:var(--copper)}.q:nth-child(3){border-color:var(--gold)}.q b{font:700 10px Silkscreen;color:var(--gold);display:block;margin-bottom:4px}.emotions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.emotion{background:#202c32;border:1px solid #52616a;padding:11px}.emotion b{font:700 10px Silkscreen;display:block;margin-bottom:5px}.emotion span{font-size:14px;color:#d5d0c4}.ira b{color:var(--copper)}.calma b{color:var(--jade)}.miedo b{color:var(--lav)}.alegria b{color:var(--gold)}footer{margin-top:22px;padding-top:12px;border-top:1px solid #52616a;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px}
+@media(max-width:760px){main{padding-top:20px}.cycle{grid-template-columns:1fr 1fr}.step{min-height:160px}.step:nth-child(2):after{display:none}.columns{grid-template-columns:1fr}.emotions{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.cycle{grid-template-columns:1fr}.step{min-height:unset}.step:after{display:none!important}.emotions{grid-template-columns:1fr 1fr}}
+@media print{body{background:white;color:#172127}.step,.card,.q,.emotion,.summary{background:white;color:#172127;box-shadow:none;border-color:#758080}.sub,.step p,.card p,.emotion span{color:#333}.cycle{break-inside:avoid}main{width:100%;padding:0}}
+</style>
+</head>
+<body><main>
+<p class="eyebrow">MATERIAL DE REUNIÓN · V13.3</p>
+<h1>EMO-SHIFT TRAVEL</h1>
+<p class="sub">Un plataformero narrativo donde cambiar de emoción transforma las posibilidades del entorno y cada recorrido recupera una parte de una historia familiar.</p>
+<section class="summary"><b>Core loop:</b> explorar el recuerdo → leer el obstáculo → elegir una emoción → superar el reto y descubrir algo → avanzar hacia la siguiente memoria.</section>
+<section class="cycle" aria-label="Ciclo central del juego">
+<article class="step"><span class="num">1</span><h3>EXPLORAR</h3><p>Recorrer el espacio, reconocer caminos, peligros, personajes y detalles que cuentan qué pasó allí.</p></article>
+<article class="step"><span class="num">2</span><h3>INTERPRETAR</h3><p>Entender qué detiene el avance y qué pista del mundo puede abrir otra posibilidad.</p></article>
+<article class="step"><span class="num">3</span><h3>ADAPTARSE</h3><p>Cambiar de emoción y aplicar la capacidad adecuada: romper, flotar, revelar o elevarse.</p></article>
+<article class="step"><span class="num">4</span><h3>SUPERAR Y RECORDAR</h3><p>Resolver el reto, recuperar fragmentos opcionales, activar la salida y conocer una nueva pieza de la historia.</p></article>
+</section>
+<p class="return">LA SALIDA ABRE OTRO TRAMO · EL CICLO VUELVE A EXPLORAR</p>
+<section class="columns">
+<article class="card"><h2>¿POR QUÉ SEGUIR?</h2><p>Nara intenta acercarse a su hermano Tomás mientras está hospitalizado y recibiendo atención. El guía que la acompaña dentro del Andén Cero es una manifestación de recuerdos compartidos, no la voz presente de Tomás. El jugador avanza para comprender lo vivido, hacer espacio a sus propias emociones y elegir cómo empezar una conversación real.</p></article>
+<div class="questions"><div class="q"><b>¿QUÉ HACE EL JUGADOR?</b>Explora y reinterpreta el entorno mediante emociones.</div><div class="q"><b>¿QUÉ LE PRESENTA RETO?</b>Terreno, criaturas, jefes y recuerdos incompletos.</div><div class="q"><b>¿QUÉ LO MOTIVA?</b>Descubrir la historia de Nara y acercarse a Tomás sin esperar que una sola conversación lo arregle todo.</div></div>
+</section>
+<section class="emotions" aria-label="Capacidades emocionales"><div class="emotion ira"><b>IRA</b><span>Dash, barreras y válvulas.</span></div><div class="emotion calma"><b>CALMA</b><span>Agua y corrientes de vapor.</span></div><div class="emotion miedo"><b>MIEDO</b><span>Plataformas ocultas.</span></div><div class="emotion alegria"><b>ALEGRÍA</b><span>Doble salto y viento.</span></div></section>
+<footer><span>Grillo Studio · Historia original del autor</span><span>Juego 2D narrativo · core loop de 4 pasos</span></footer>
+</main></body></html>

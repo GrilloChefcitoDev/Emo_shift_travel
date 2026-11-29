@@ -1,0 +1,9 @@
+Herramientas de desarrollo de EMO-SHIFT TRAVEL · copia v13.3
+
+- validate_levels_v9.py: validador BFS aproximado y de solo lectura. Ejecuta los generadores de mapas por Node VM. No normaliza ni reescribe niveles.
+- test_v9_full.py: suite heredada de una versión anterior; requiere Playwright y supuestos v9. No usar como QA oficial v13.3.
+- rebuild_levels_v9.py: herramienta heredada que puede modificar mapas. Haz copia antes de usarla y revisa el diff manualmente.
+- export_levels_v9.js: exportación heredada de mapas para diagnóstico.
+- prepare_music.sh: herramienta heredada de recursos musicales; requiere ffmpeg.
+
+El alcance y los límites de la verificación de esta edición están en docs/ACTUALIZACION_v13.3.md.

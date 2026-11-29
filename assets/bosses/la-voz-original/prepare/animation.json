@@ -1,0 +1,38 @@
+{
+  "sourceFolder": "Boss final",
+  "sourceFile": "Idle_custom-Animate_La_Voz_Original_prepar_south.gif",
+  "frames": [
+    {
+      "durationMs": 200,
+      "file": "frame_00.png"
+    },
+    {
+      "durationMs": 200,
+      "file": "frame_01.png"
+    },
+    {
+      "durationMs": 200,
+      "file": "frame_02.png"
+    },
+    {
+      "durationMs": 200,
+      "file": "frame_03.png"
+    },
+    {
+      "durationMs": 200,
+      "file": "frame_04.png"
+    },
+    {
+      "durationMs": 200,
+      "file": "frame_05.png"
+    },
+    {
+      "durationMs": 200,
+      "file": "frame_06.png"
+    }
+  ],
+  "canvas": {
+    "width": null,
+    "height": null
+  }
+}

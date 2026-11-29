@@ -3,573 +3,353 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EMO-SHIFT TRAVEL — Presskit · Grillo Studio</title>
-<meta name="description" content="Presskit oficial de EMO-SHIFT TRAVEL. Nara en coma, el Andén Cero, cuatro emociones, derrotar a La Voz Original. Grillo Studio.">
-<meta name="author" content="Grillo Studio · Jhon Didier Urbano Hernandez">
-<meta name="theme-color" content="#111922">
-<meta name="color-scheme" content="dark">
-<meta property="og:type" content="website">
-<meta property="og:title" content="EMO-SHIFT TRAVEL · Presskit">
-<meta property="og:description" content="Nara en coma. El Andén Cero. Cuatro emociones. Derrota a La Voz Original.">
-<meta property="og:image" content="assets/promo/keyart-wide.png">
-<meta property="og:image:width" content="1344">
-<meta property="og:image:height" content="628">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="EMO-SHIFT TRAVEL · Presskit">
-<meta name="twitter:description" content="Nara en coma. El Andén Cero. Cuatro emociones. Derrota a La Voz Original.">
-<meta name="twitter:image" content="assets/promo/keyart-wide.png">
-<link rel="icon" type="image/png" sizes="64x64" href="assets/logos/favicon-64.png">
-<link rel="icon" type="image/png" sizes="256x256" href="assets/logos/logo-256.png">
-<link rel="apple-touch-icon" href="assets/logos/apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="css/presskit.css">
+<title>EMO-SHIFT TRAVEL — Viaje de Recuerdos v13.26</title>
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<a href="#main" class="skip-link">Saltar al contenido</a>
+<div id="gameContainer">
+  <canvas id="game" width="960" height="540"></canvas>
 
-<nav class="nav" id="nav" aria-label="Navegación principal">
-  <div class="nav-inner">
-    <a href="#hero" class="nav-brand">EMO-SHIFT TRAVEL</a>
-    <div class="nav-links">
-      <a href="#portada">Portada</a>
-      <a href="#historia">Historia</a>
-      <a href="#personajes">Personajes</a>
-      <a href="#emociones">Emociones</a>
-      <a href="#mecanicas">Mecánicas</a>
-      <a href="#galeria">Galería</a>
-      <a href="#ficha">Ficha</a>
-      <a href="#equipo">Equipo</a>
-      <a href="#contacto">Contacto</a>
+  <div id="hud" style="display:none">
+    <div class="emotion-bar">
+      <div class="emotion-slot active" data-em="ira"><svg class="em-icon" viewBox="0 0 14 14"><path d="M7 1 L9 5 L13 5 L10 8 L11 13 L7 10 L3 13 L4 8 L1 5 L5 5 Z" fill="#f4e8d0"/></svg>1<div class="cd-bar" id="cd-ira"></div></div>
+      <div class="emotion-slot" data-em="calma"><svg class="em-icon" viewBox="0 0 14 14"><path d="M1 8 Q3.5 5 7 8 T13 8 L13 11 Q10.5 9 7 11 T1 11 Z" fill="#f4e8d0"/></svg>2<div class="cd-bar" id="cd-calma"></div></div>
+      <!-- v13.20: Tristeza alias de Calma en la historia nueva; mismo poder -->
+      <div class="emotion-slot" data-em="miedo"><svg class="em-icon" viewBox="0 0 14 14"><path d="M8 1 L3 8 L6 8 L5 13 L11 6 L8 6 Z" fill="#f4e8d0"/></svg>3<div class="cd-bar" id="cd-miedo"></div></div>
+      <div class="emotion-slot" data-em="alegria"><svg class="em-icon" viewBox="0 0 14 14"><path d="M1 4 L9 4 L7 2 M1 7 L11 7 L9 5 M1 10 L8 10 L6 8" stroke="#f4e8d0" stroke-width="1.4" fill="none"/></svg>4<div class="cd-bar" id="cd-alegria"></div></div>
     </div>
-    <a href="#contacto" class="nav-cta">Descargar</a>
-  </div>
-</nav>
-
-<main id="main">
-
-<!-- HERO -->
-<section class="hero" id="hero">
-  <div class="hero-content">
-    <div class="hero-badges">
-      <span class="hero-badge gold">v13.20</span>
-      <span class="hero-badge accent">GRILLO STUDIO</span>
-      <span class="hero-badge">PLATAFORMAS 2D · NARRATIVA EMOCIONAL</span>
-    </div>
-    <img src="assets/logos/logo-landscape.png" alt="EMO-SHIFT TRAVEL — Un viaje por los recuerdos" class="hero-logo-img">
-    <p class="hero-tagline">Nara está en coma. En su mente, una cinta la transporta al <strong>Andén Cero</strong>. Debe recuperar sus recuerdos y derrotar a <strong>La Voz Original</strong>.</p>
-    <div class="hero-ctas">
-      <a href="#trailer" class="btn-primary">Ver trailer</a>
-      <a href="#portada" class="btn-secondary">Ver portada</a>
-    </div>
-    <div class="hero-badges">
-      <span class="hero-badge">21 niveles + 6 secretos</span>
-      <span class="hero-badge">4 jefes</span>
-      <span class="hero-badge">3 finales</span>
-      <span class="hero-badge">Co-op local</span>
+    <div class="hud-right">
+      <div class="level-name" id="levelName">ANDÉN CERO</div>
+      <div class="hp-bar" id="hpBar"></div>
+      <div class="fragments"><div class="frag-icon"></div>FRAGMENTOS <span id="fragCount">0</span>/<span id="fragTotal">0</span></div>
     </div>
   </div>
-</section>
-
-<!-- KEY ART -->
-<section class="keyart" id="portada">
-  <figure class="keyart-figure">
-    <img src="assets/promo/keyart-cover.png" alt="Portada de EMO-SHIFT TRAVEL" class="keyart-img">
-    <figcaption class="keyart-caption">EMO-SHIFT TRAVEL · Key art oficial · Grillo Studio · 2026</figcaption>
-  </figure>
-</section>
-
-<!-- TRAILER -->
-<section class="trailer" id="trailer">
-  <div class="trailer-container">
-    <div class="section-kicker">Video</div>
-    <h2 class="section-title">Trailer oficial</h2>
-    <div class="section-divider"></div>
-    <div class="trailer-video">
-      <div class="trailer-placeholder">
-        <button class="trailer-play" onclick="document.getElementById('trailerAudio').play(); this.style.display='none'; document.querySelector('.trailer-canvas').style.display='block'; startTrailer();">
-          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-        <div class="trailer-title">EMO-SHIFT TRAVEL</div>
-        <div class="trailer-sub">Viaje de Recuerdos · Grillo Studio</div>
-        <canvas class="trailer-canvas" id="trailerCanvas" width="900" height="506" style="display:none;width:100%;height:100%;image-rendering:pixelated;"></canvas>
-      </div>
-    </div>
-    <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--muted);">Trailer generado proceduralmente con capturas del juego y música original</p>
+  <div class="p2-hud" id="p2Hud">
+    <div style="color:var(--calma-light);letter-spacing:2px;">JUGADOR 2</div>
+    <div id="p2Frag">FRAGMENTOS: 0</div>
   </div>
-  <audio id="trailerAudio" loop>
-    <source src="assets/music/menu.mp3" type="audio/mp3">
-  </audio>
-</section>
+  <div class="subtitle-bar" id="subBar"><span class="speaker" id="subSpeaker"></span><span id="subText"></span></div>
+  <div class="toast" id="toast"><span class="t-title" id="toastTitle"></span><span id="toastBody"></span></div>
 
-<!-- HISTORIA -->
-<section class="story" id="historia">
-  <div class="container">
-    <div class="section-kicker">Narrativa</div>
-    <h2 class="section-title">Historia</h2>
-    <div class="section-divider"></div>
-    <div class="content-warning">
-      <div class="content-warning-icon"><img src="assets/icons/warning.svg" alt="" width="20" height="20"></div>
-      <div class="content-warning-text">
-        <strong>Aviso:</strong> crisis suicida sugerida, violencia doméstica, abuso de sustancias, coma. Sin representación gráfica.
+  <!-- MAIN MENU v13.20 — Rediseñado con fondo atmosférico -->
+  <div class="overlay menu-v19" id="mainMenu">
+    <div class="menu-bg-stars" aria-hidden="true"></div>
+    <div class="menu-bg-fog" aria-hidden="true"></div>
+    <div class="menu-content-v19">
+      <img src="assets/ui/logo.png" alt="EMO-SHIFT TRAVEL" class="menu-logo-img-v19">
+      <h2 class="menu-subtitle-v19">VIAJE DE RECUERDOS · GRILLO STUDIO</h2>
+      <div class="emotions-row-v19">
+        <div class="em-card-v19 ira"><div class="em-swatch-v19"></div><span class="em-name-v19">IRA</span><span class="em-sub-v19">BRASA</span></div>
+        <div class="em-card-v19 calma"><div class="em-swatch-v19"></div><span class="em-name-v19">TRISTEZA</span><span class="em-sub-v19">MAREA</span></div>
+        <div class="em-card-v19 miedo"><div class="em-swatch-v19"></div><span class="em-name-v19">MIEDO</span><span class="em-sub-v19">VOLTAJE</span></div>
+        <div class="em-card-v19 alegria"><div class="em-swatch-v19"></div><span class="em-name-v19">ALEGRÍA</span><span class="em-sub-v19">BRISA</span></div>
       </div>
-    </div>
-    <div class="story-grid">
-      <article class="story-act">
-        <div class="story-act-num">PRÓLOGO</div>
-        <h3>El accidente</h3>
-        <p>Nara lleva semanas en coma. Su hermano Tomás le pone una cinta vieja que guardaban desde niños. La música la transporta al <strong>Andén Cero</strong>, una estación que se deteriora. Una proyección de Tomás le explica la misión: encontrarse a sí misma y derrotar a <strong>La Voz Original</strong>.</p>
-      </article>
-      <article class="story-act">
-        <div class="story-act-num">CAP 1-2</div>
-        <h3>La casa y la familia</h3>
-        <p>Los primeros recuerdos: un padre borracho y abusivo, una madre drogadicta con resentimiento, y un hermano (Tomás) que se vuelve figura paterna y escudo. Con ayuda de sus emociones, Nara debe recuperar cada recuerdo.</p>
-      </article>
-      <article class="story-act">
-        <div class="story-act-num">CAP 3-4</div>
-        <h3>La noche del coma</h3>
-        <p>Lo que pasó esa noche. Lo que llevó a Nara hasta esa cama de hospital. El accidente no fue un accidente: fue la suma de todo lo que calló durante años. Hay que mirarlo de frente para que La Voz pierda fuerza.</p>
-      </article>
-      <article class="story-act">
-        <div class="story-act-num">FINAL</div>
-        <h3>El despertar</h3>
-        <p>Derrotada La Voz Original, Nara despierta. Tomás la abraza. Ella cree que todo fue un sueño loco, pero algo dentro cambió para siempre. Tres desenlaces posibles según la exploración.</p>
-      </article>
+      <div class="menu-grid-v19">
+        <button class="btn-v19 focused" id="btnPlay">JUGAR</button>
+        <button class="btn-v19" id="btnMultiplayer">MULTIJUGADOR</button>
+        <button class="btn-v19" id="btnCustomize">PERSONALIZAR</button>
+        <button class="btn-v19" id="btnUpgrades">MEJORAS</button>
+        <button class="btn-v19" id="btnAchievements">LOGROS</button>
+        <button class="btn-v19" id="btnOptions">OPCIONES</button>
+        <button class="btn-v19" id="btnControls">CONTROLES</button>
+        <button class="btn-v19" id="btnCredits">CRÉDITOS</button>
+      </div>
+      <p class="menu-version-v19">v13.26 · 24 niveles + 6 secretos · 4 jefes · 3 finales</p>
     </div>
   </div>
-</section>
 
-<!-- PERSONAJES -->
-<section class="characters" id="personajes">
-  <div class="container">
-    <div class="section-kicker">Cast</div>
-    <h2 class="section-title">Personajes principales</h2>
-    <div class="section-divider"></div>
-    <p class="section-subtitle">Diseños de personaje con sprites oficiales del juego (48×48 px, pixel-art).</p>
+  <!-- STORY INTRO -->
+  <div class="overlay" id="storyIntro">
+    <div class="story-scene">
+      <canvas id="storyCanvas" width="640" height="300" style="image-rendering:pixelated;border:1px solid var(--border);margin-bottom:12px;"></canvas>
+      <div class="chapter" id="storyChapter">PRÓLOGO</div>
+      <div class="story-text" id="storyText"></div>
+      <button class="btn secondary" id="storyNext">CONTINUAR</button>
+      <button class="btn small" id="storySkip" style="margin-top:8px;">SALTAR</button>
+    </div>
+  </div>
 
-    <div class="char-grid">
-      <!-- NARA -->
-      <div class="char-card">
-        <div class="char-card-header">
-          <div class="char-card-portrait"><img src="assets/sprites/nara_idle.png" alt="Nara"></div>
-          <div>
-            <div class="char-card-name">NARA</div>
-            <div class="char-card-role">Protagonista · Adolescente en coma</div>
-          </div>
-        </div>
-        <div class="char-card-body">
-          <div class="char-card-sprites"><img src="assets/characters/nara_sheet.png" alt="Nara sprite sheet"></div>
-          <p class="char-card-desc">Adolescente hospitalizada en coma. En su mente recorre el Andén Cero para buscar su identidad. Creció en una casa con padre borracho abusivo y madre drogadicta. Su hermano Tomás fue su figura paterna. El color de su cabello cambia según la emoción activa.</p>
-          <div class="char-card-stats">
-            <div class="char-stat"><div class="char-stat-label">Sprite</div><div class="char-stat-value">48×48 px · 40 frames</div></div>
-            <div class="char-stat"><div class="char-stat-label">Animaciones</div><div class="char-stat-value">Idle, Run, Jump (×2 dirs)</div></div>
-            <div class="char-stat"><div class="char-stat-label">Edad</div><div class="char-stat-value">14-16 años</div></div>
-            <div class="char-stat"><div class="char-stat-label">Habilidad</div><div class="char-stat-value">Cambia de emoción (1-4)</div></div>
-          </div>
-        </div>
+  <!-- DIFFICULTY SELECT -->
+  <div class="overlay" id="difficultySelect">
+    <h1>DIFICULTAD</h1>
+    <h2>ELIGE TU CAMINO</h2>
+    <div class="diff-grid">
+      <div class="diff-card" data-diff="easy"><div class="diff-name">FÁCIL</div><div class="diff-desc">Más vida, checkpoints frecuentes. Ideal para explorar la historia.</div></div>
+      <div class="diff-card focused" data-diff="normal"><div class="diff-name">NORMAL</div><div class="diff-desc">Experiencia equilibrada. El modo recomendado.</div></div>
+      <div class="diff-card" data-diff="hard"><div class="diff-name">DIFÍCIL</div><div class="diff-desc">Menos vida, enemigos agresivos. Para jugadores expertos.</div></div>
+    </div>
+    <button class="btn secondary" id="btnBackFromDiff">VOLVER</button>
+  </div>
+
+  <!-- CUSTOMIZE -->
+  <div class="overlay" id="customizeScreen">
+    <h1>PERSONALIZAR</h1>
+    <h2>DISEÑA A TU NARA</h2>
+    <div class="custom-grid">
+      <div class="preview-panel">
+        <h3 style="margin-bottom:10px;">VISTA PREVIA</h3>
+        <canvas id="customPreview" width="180" height="210"></canvas>
       </div>
+      <div class="options-panel" id="customOptions"></div>
+    </div>
+    <button class="btn secondary" id="btnBackFromCustom">VOLVER</button>
+  </div>
 
-      <!-- TOMÁS / HERMANO -->
-      <div class="char-card">
-        <div class="char-card-header">
-          <div class="char-card-portrait"><img src="assets/sprites/brother_idle.png" alt="Tomás"></div>
-          <div>
-            <div class="char-card-name">TOMÁS</div>
-            <div class="char-card-role">Hermano mayor · Figura paterna</div>
-          </div>
-        </div>
-        <div class="char-card-body">
-          <div class="char-card-sprites"><img src="assets/characters/brother_sheet.png" alt="Tomás sprite sheet"></div>
-          <p class="char-card-desc">En la vida real cuida a Nara en el hospital. Creció protegiéndola del padre abusivo, recibiendo golpes. Trabajó turnos dobles para sostener la casa. En el Andén Cero aparece como proyección translúcida con bordes dorados: no es el Tomás real, no conoce el presente. Encarna lo que Nara recuerda de él.</p>
-          <div class="char-card-stats">
-            <div class="char-stat"><div class="char-stat-label">Sprite</div><div class="char-stat-value">48×48 px · 6 frames</div></div>
-            <div class="char-stat"><div class="char-stat-label">Rol</div><div class="char-stat-value">NPC guia + cuidador</div></div>
-            <div class="char-stat"><div class="char-stat-label">Edad</div><div class="char-stat-value">20-25 años</div></div>
-            <div class="char-stat"><div class="char-stat-label">Aparición</div><div class="char-stat-value">Hospital + Andén Cero</div></div>
-          </div>
-        </div>
-      </div>
+  <!-- LEVEL SELECT -->
+  <div class="overlay" id="levelSelect">
+    <h1>SELECCIÓN</h1>
+    <h2 id="levelSelectSubtitle">ELIGE TU DESTINO</h2>
+    <div class="level-grid" id="levelGrid"></div>
+    <button class="btn secondary" id="btnBackFromLevels">VOLVER</button>
+  </div>
 
-      <!-- ECO MENOR -->
-      <div class="char-card">
-        <div class="char-card-header">
-          <div class="char-card-portrait"><img src="assets/sprites/eco-menor.png" alt="Eco Menor"></div>
-          <div>
-            <div class="char-card-name">ECO MENOR</div>
-            <div class="char-card-role">Jefe Mundo 1 · Primer eco</div>
-          </div>
-        </div>
-        <div class="char-card-body">
-          <div class="char-card-sprites"><img src="assets/characters/eco-menor_sheet.png" alt="Eco Menor sprite sheet"></div>
-          <p class="char-card-desc">Primer jefe. Vigía del Andén Cero. Una voz que repite lo que Nara pensaba de sí misma: "si hubiera hecho las cosas distinto". Pero era apenas una niña. No tenía que haber hecho nada.</p>
-          <div class="char-card-stats">
-            <div class="char-stat"><div class="char-stat-label">Sprite</div><div class="char-stat-value">40×40 px · 25 frames</div></div>
-            <div class="char-stat"><div class="char-stat-label">HP</div><div class="char-stat-value">8</div></div>
-            <div class="char-stat"><div class="char-stat-label">Fases</div><div class="char-stat-value">3</div></div>
-            <div class="char-stat"><div class="char-stat-label">Nivel</div><div class="char-stat-value">L3 · Mundo 1</div></div>
-          </div>
-        </div>
-      </div>
+  <!-- MULTIPLAYER -->
+  <div class="overlay" id="multiplayerScreen">
+    <h1>MULTIJUGADOR</h1>
+    <h2>VIAJA CON UN AMIGO</h2>
+    <div class="mp-info">
+      <p><strong style="color:var(--accent);">LOCAL (CO-OP):</strong> Dos jugadores en el mismo teclado. Jugador 1 usa WASD + ESPACIO + SHIFT + 1-4. Jugador 2 usa flechas + ENTER + CTRL + numpad.</p>
+      <p style="margin-top:10px;"><strong style="color:var(--accent);">EN LÍNEA:</strong> prueba inicial de sala remota; requiere que ambas PCs alcancen un relay WebSocket.</p>
+    </div>
+    <div class="mp-status" id="mpStatus">MODO LOCAL SELECCIONADO</div>
+    <div>
+      <button class="btn focused" id="btnLocalCoop">CO-OP LOCAL</button>
+      <button class="btn" id="btnOnlineMP">EN LÍNEA</button>
+    </div>
+    <div id="onlineLobby" class="online-lobby">
+      <label>Servidor WebSocket <input id="onlineServer" value="ws://localhost:8787" autocomplete="url"></label>
+      <label>Código de sala <input id="onlineRoom" value="TRAVESIA" maxlength="16" autocomplete="off"></label>
+      <div><button class="btn" id="btnOnlineHost">CREAR SALA</button><button class="btn" id="btnOnlineJoin">UNIRSE</button></div>
+      <div class="mp-status" id="onlineStatus">Relay sin conectar</div>
+      <button class="btn secondary" id="btnOnlineStart">INICIAR (ANFITRIÓN)</button>
+      <button class="btn secondary" id="btnOnlineDisconnect">DESCONECTAR</button>
+      <p class="online-note">Base experimental: sincroniza posición y apariencia. El progreso de enemigos, objetos y jefes aún se simula por separado en cada PC.</p>
+    </div>
+    <button class="btn secondary" id="btnBackFromMP" style="margin-top:10px;">VOLVER</button>
+  </div>
 
-      <!-- GUARDIÁN -->
-      <div class="char-card">
-        <div class="char-card-header">
-          <div class="char-card-portrait"><img src="assets/sprites/guardian.png" alt="Guardián"></div>
-          <div>
-            <div class="char-card-name">GUARDIÁN DEL SILENCIO</div>
-            <div class="char-card-role">Jefe Mundo 2 · Coloso de piedra</div>
-          </div>
-        </div>
-        <div class="char-card-body">
-          <div class="char-card-sprites"><img src="assets/characters/guardian_sheet.png" alt="Guardián sprite sheet"></div>
-          <p class="char-card-desc">Coloso bajo y pesado que pisa el suelo. NUNCA flota. Representa lo que pesa cuando nadie pregunta. Tomás callaba todo: trabajaba turnos dobles para sostener la casa. Nara solo veía la silla vacía.</p>
-          <div class="char-card-stats">
-            <div class="char-stat"><div class="char-stat-label">Sprite</div><div class="char-stat-value">44×44 px · 32 frames</div></div>
-            <div class="char-stat"><div class="char-stat-label">HP</div><div class="char-stat-value">14</div></div>
-            <div class="char-stat"><div class="char-stat-label">Fases</div><div class="char-stat-value">3</div></div>
-            <div class="char-stat"><div class="char-stat-label">Ataques</div><div class="char-stat-value">Charge, Slam, Recover</div></div>
-          </div>
-        </div>
-      </div>
+  <!-- ACHIEVEMENTS -->
+  <div class="overlay" id="achievementsScreen">
+    <h1>LOGROS</h1>
+    <h2 id="achSubtitle">TUS HAZAÑAS</h2>
+    <div class="ach-grid" id="achGrid"></div>
+    <button class="btn secondary" id="btnBackFromAch">VOLVER</button>
+  </div>
 
-      <!-- LA VOZ ORIGINAL -->
-      <div class="char-card">
-        <div class="char-card-header">
-          <div class="char-card-portrait"><img src="assets/sprites/voz-original.png" alt="La Voz Original"></div>
-          <div>
-            <div class="char-card-name">LA VOZ ORIGINAL</div>
-            <div class="char-card-role">Jefe final · Antagonista</div>
-          </div>
-        </div>
-        <div class="char-card-body">
-          <div class="char-card-sprites"><img src="assets/characters/voz-original_sheet.png" alt="La Voz Original sprite sheet"></div>
-          <p class="char-card-desc">La entidad que controla el Andén Cero y lo está destruyendo. En el fondo, es la parte de Nara que decidió callar, que decidió que no valía la pena seguir. Vencerla no es matarla; es mirarla y decirle: "vos también sos parte de esto, pero ya no mandas".</p>
-          <div class="char-card-stats">
-            <div class="char-stat"><div class="char-stat-label">Sprite</div><div class="char-stat-value">44×44 px · 38 frames</div></div>
-            <div class="char-stat"><div class="char-stat-label">HP</div><div class="char-stat-value">20</div></div>
-            <div class="char-stat"><div class="char-stat-label">Fases</div><div class="char-stat-value">4 (una por emoción)</div></div>
-            <div class="char-stat"><div class="char-stat-label">Patrones</div><div class="char-stat-value">Proyectiles, minions, bullet hell</div></div>
-          </div>
+  <!-- UPGRADES -->
+  <div class="overlay" id="upgradesScreen">
+    <h1>MEJORAS</h1>
+    <h2>FORTALECE TUS PODERES</h2>
+    <div class="upg-pts" id="upgPts">PUNTOS DE MEMORIA: 0</div>
+    <div class="upg-grid" id="upgGrid"></div>
+    <p style="font-size:10px;color:var(--muted);max-width:520px;margin-bottom:10px;">Gana puntos recogiendo fragmentos y completando niveles. Cada mejora es permanente.</p>
+    <button class="btn secondary" id="btnBackFromUpg">VOLVER</button>
+  </div>
+
+  <!-- OPTIONS -->
+  <div class="overlay" id="optionsScreen">
+    <h1>OPCIONES</h1>
+    <h2>AJUSTA TU EXPERIENCIA</h2>
+    <div class="options-list">
+      <div class="opt-row"><label>Volumen música</label><div class="opt-control"><input type="range" id="volMusic" min="0" max="100" value="50"><span class="val" id="volMusicVal">50</span></div></div>
+      <div class="opt-row"><label>Volumen efectos</label><div class="opt-control"><input type="range" id="volSfx" min="0" max="100" value="80"><span class="val" id="volSfxVal">80</span></div></div>
+      <div class="opt-row"><label>Sacudida cámara<div class="opt-help">0 = sin sacudida (accesibilidad)</div></label><div class="opt-control"><input type="range" id="shakeAmount" min="0" max="100" value="80"><span class="val" id="shakeAmountVal">80</span></div></div>
+      <div class="opt-row"><label>Asistencia salto<div class="opt-help">Extiende coyote time + buffer (más perdón al saltar)</div></label><div class="opt-control"><input type="range" id="assistJump" min="0" max="100" value="0"><span class="val" id="assistJumpVal">0</span></div></div>
+      <div class="opt-row"><label>Mostrar FPS</label><div class="opt-control"><select id="showFps"><option value="no">No</option><option value="yes">Sí</option></select></div></div>
+      <div class="opt-row"><label>Reducir partículas<div class="opt-help">Mitade partículas + vida más corta (mejor rendimiento)</div></label><div class="opt-control"><select id="reduceFx"><option value="no">No</option><option value="yes">Sí (rendimiento)</option></select></div></div>
+      <div class="opt-row"><label>Modo depuración<div class="opt-help">Muestra hitbox, velocidad y estado del jugador</div></label><div class="opt-control"><select id="debugMode"><option value="no">No</option><option value="yes">Sí</option></select></div></div>
+      <div class="opt-row"><label>Reset progreso<div class="opt-help">Borra TODO el progreso guardado (irreversible)</div></label><div class="opt-control"><button class="btn small danger" id="btnResetProgress">RESETEAR</button></div></div>
+    </div>
+    <button class="btn secondary" id="btnBackFromOptions">VOLVER</button>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="overlay" id="controlsScreen">
+    <h1>CONTROLES</h1>
+    <h2>REASIGNA TUS TECLAS</h2>
+    <p>Pulsa un botón y luego la tecla que quieras asignar. Tus cambios se guardan automáticamente.</p>
+    <div class="remap-grid" id="remapGrid"></div>
+    <div>
+      <button class="btn secondary" id="btnResetControls">RESTAURAR</button>
+      <button class="btn secondary" id="btnBackFromControls">VOLVER</button>
+    </div>
+  </div>
+
+  <!-- PAUSE -->
+  <div class="overlay" id="pauseScreen">
+    <div class="pause-card">
+      <div class="screen-kicker">ANDÉN EN PAUSA</div>
+      <h1>PAUSA</h1>
+      <p class="pause-copy">El viaje espera. Consulta las teclas y vuelve cuando estés listo.</p>
+      <div class="pause-content">
+        <section class="pause-controls-panel" aria-labelledby="pauseControlsTitle">
+          <h2 id="pauseControlsTitle">GUÍA DE TECLAS</h2>
+          <div class="pause-controls-grid" id="pauseControls"></div>
+          <p class="pause-remap-note">Puedes cambiar cualquier tecla desde CONTROLES.</p>
+        </section>
+        <div class="pause-actions">
+          <button class="btn focused" id="btnResume">REANUDAR</button>
+          <button class="btn" id="btnPauseOptions">OPCIONES</button>
+          <button class="btn" id="btnPauseControls">CAMBIAR CONTROLES</button>
+          <button class="btn" id="btnRestartLevel">REINICIAR NIVEL</button>
+          <button class="btn danger" id="btnQuitToMenu">VOLVER AL MENÚ</button>
         </div>
       </div>
     </div>
   </div>
-</section>
 
-<!-- EMOCIONES -->
-<section class="emotions" id="emociones">
-  <div class="container">
-    <div class="section-kicker">Mecánica central</div>
-    <h2 class="section-title">Las 4 emociones</h2>
-    <div class="section-divider"></div>
-    <p class="section-subtitle">Se desbloquean por capítulo. Cada una es un poder distinto. El color del cabello de Nara cambia según la emoción activa.</p>
-    <div class="emotion-grid">
-      <article class="emotion-card ira">
-        <div class="emotion-swatch"></div>
-        <div class="emotion-name">IRA</div>
-        <div class="emotion-sub">CAP 1 · BRASA · #D6684A</div>
-        <p class="emotion-mech">Dash ofensivo. Rompe barreras (B). Calienta válvulas (V). La carrera es más veloz.</p>
-      </article>
-      <article class="emotion-card calma">
-        <div class="emotion-swatch"></div>
-        <div class="emotion-name">TRISTEZA</div>
-        <div class="emotion-sub">CAP 2 · MAREA · #5FA399</div>
-        <p class="emotion-mech">Flota sobre agua (W). Reduce velocidad de caída. Activa vapor de válvulas calientes.</p>
-      </article>
-      <article class="emotion-card miedo">
-        <div class="emotion-swatch"></div>
-        <div class="emotion-name">MIEDO</div>
-        <div class="emotion-sub">CAP 3 · VOLTAJE · #8C7AB4</div>
-        <p class="emotion-mech">Revela plataformas ocultas (H). La mejora Visión Miedo amplía el radio de revelación.</p>
-      </article>
-      <article class="emotion-card alegria">
-        <div class="emotion-swatch"></div>
-        <div class="emotion-name">ALEGRÍA</div>
-        <div class="emotion-sub">CAP 4 · BRISA · #B9A85E</div>
-        <p class="emotion-mech">Habilita el doble salto. Permite aprovechar corrientes de viento (^) para alcanzar zonas altas.</p>
-      </article>
+  <!-- CINEMATIC -->
+  <div class="overlay" id="cinematic">
+    <div class="cinema-scene">
+  <div class="cinema-image" id="cinemaImage"></div>
+      <div class="cinema-text" id="cinemaText"><span class="speaker"></span><span class="dialogue"></span></div>
+      <button class="btn secondary" id="cinemaNext">CONTINUAR</button>
+      <div class="cinema-continue">PULSA ESPACIO O CONTINUAR</div>
     </div>
   </div>
-</section>
 
-<!-- CORE LOOP -->
-<section class="coreloop" id="coreloop">
-  <div class="container">
-    <div class="section-kicker">Diseño de juego</div>
-    <h2 class="section-title">Core loop</h2>
-    <div class="section-divider"></div>
-    <div class="coreloop-diagram">
-      <div class="coreloop-step">EXPLORAR</div>
-      <span class="coreloop-arrow">→</span>
-      <div class="coreloop-step">INTERPRETAR<br>(cambiar emoción)</div>
-      <span class="coreloop-arrow">→</span>
-      <div class="coreloop-step">SUPERAR<br>RETO</div>
-      <span class="coreloop-arrow">→</span>
-      <div class="coreloop-step">RECUPERAR<br>RECUERDO</div>
-      <span class="coreloop-arrow">↻</span>
-    </div>
-    <p class="coreloop-desc">El ciclo va de leer a actuar, y de la acción a una nueva lectura: la estación cambia, aparecen piezas del pasado y el siguiente obstáculo invita a probar otra emoción.</p>
-  </div>
-</section>
-
-<!-- MECÁNICAS -->
-<section class="mechanics" id="mecanicas">
-  <div class="container">
-    <div class="section-kicker">Gameplay</div>
-    <h2 class="section-title">Mecánicas destacadas</h2>
-    <div class="section-divider"></div>
-    <div class="mech-grid">
-      <div class="mech-card">
-        <div class="mech-card-title">COYOTE TIME</div>
-        <div class="mech-card-desc">7 frames para saltar tras abandonar el borde. Perdonando pero preciso.</div>
-      </div>
-      <div class="mech-card">
-        <div class="mech-card-title">JUMP BUFFER</div>
-        <div class="mech-card-desc">8 frames de memoria: pulsa saltar antes de aterrizar y salta al instante.</div>
-      </div>
-      <div class="mech-card">
-        <div class="mech-card-title">SALTO VARIABLE</div>
-        <div class="mech-card-desc">Soltar el botón corta el salto. Control total de la altura.</div>
-      </div>
-      <div class="mech-card">
-        <div class="mech-card-title">DASH CON I-FRAMES</div>
-        <div class="mech-card-desc">Dash de 10 frames con 14 frames de invulnerabilidad. Cooldown de 26 frames.</div>
-      </div>
-      <div class="mech-card">
-        <div class="mech-card-title">WALL SLIDE + JUMP</div>
-        <div class="mech-card-desc">Deslizamiento por paredes a 2.2 px/frame + salto de pared direccional.</div>
-      </div>
-      <div class="mech-card">
-        <div class="mech-card-title">HIT-STOP</div>
-        <div class="mech-card-desc">4 frames de congelación al impactar. Sensación de peso en el combate.</div>
-      </div>
-      <div class="mech-card">
-        <div class="mech-card-title">SCREEN SHAKE</div>
-        <div class="mech-card-desc">Trauma² basado, integer-snapped. Sacudida proporcional al impacto.</div>
-      </div>
-      <div class="mech-card">
-        <div class="mech-card-title">PARTÍCULAS</div>
-        <div class="mech-card-desc">Bursts de partículas en cada acción: salto, aterrizaje, dash, ataque, muerte.</div>
-      </div>
+  <!-- GAME OVER -->
+  <div class="overlay" id="gameOverScreen">
+    <h1>FIN</h1>
+    <h2>EL RECUERDO SE DISUELVE</h2>
+    <div class="death-stats" id="deathStats"></div>
+    <div>
+      <button class="btn focused" id="btnRetry">REINTENTAR</button>
+      <button class="btn danger" id="btnGameOverMenu">VOLVER AL MENÚ</button>
     </div>
   </div>
-</section>
 
-<!-- GALERÍA -->
-<section class="gallery" id="galeria">
-  <div class="container">
-    <div class="section-kicker">Capturas</div>
-    <h2 class="section-title">Galería</h2>
-    <div class="section-divider"></div>
-    <p class="section-subtitle">Haz clic para ampliar.</p>
-    <div class="gallery-grid" id="galleryGrid">
-      <button class="gallery-item" data-full="assets/screenshots/menu.png" data-caption="Menú principal"><img src="assets/screenshots/menu.png" alt="Menú" loading="lazy"><div class="gallery-caption">MENÚ</div></button>
-      <button class="gallery-item" data-full="assets/screenshots/l2.png" data-caption="Gameplay"><img src="assets/screenshots/l2.png" alt="Gameplay" loading="lazy"><div class="gallery-caption">GAMEPLAY</div></button>
-      <button class="gallery-item" data-full="assets/screenshots/boss_l6.png" data-caption="Jefe Guardian"><img src="assets/screenshots/boss_l6.png" alt="Jefe" loading="lazy"><div class="gallery-caption">JEFE</div></button>
-      <button class="gallery-item" data-full="assets/screenshots/boss_l12.png" data-caption="Jefe final"><img src="assets/screenshots/boss_l12.png" alt="Jefe final" loading="lazy"><div class="gallery-caption">JEFE FINAL</div></button>
-      <button class="gallery-item" data-full="assets/screenshots/cinematica_casa_revision.png" data-caption="Cinemática casa"><img src="assets/screenshots/cinematica_casa_revision.png" alt="Cinemática" loading="lazy"><div class="gallery-caption">CINEMÁTICA</div></button>
-      <button class="gallery-item" data-full="assets/screenshots/cinematica_final_revision.png" data-caption="Cinemática final"><img src="assets/screenshots/cinematica_final_revision.png" alt="Final" loading="lazy"><div class="gallery-caption">FINAL</div></button>
-      <button class="gallery-item" data-full="assets/screenshots/prologue_hospital.png" data-caption="Prólogo hospital"><img src="assets/screenshots/prologue_hospital.png" alt="Hospital" loading="lazy"><div class="gallery-caption">PRÓLOGO</div></button>
-      <button class="gallery-item" data-full="assets/screenshots/mapa.png" data-caption="Mapa de viaje"><img src="assets/screenshots/mapa.png" alt="Mapa" loading="lazy"><div class="gallery-caption">MAPA</div></button>
-      <button class="gallery-item" data-full="assets/screenshots/tienda.png" data-caption="Tienda"><img src="assets/screenshots/tienda.png" alt="Tienda" loading="lazy"><div class="gallery-caption">TIENDA</div></button>
-      <button class="gallery-item" data-full="assets/screenshots/inventario.png" data-caption="Inventario"><img src="assets/screenshots/inventario.png" alt="Inventario" loading="lazy"><div class="gallery-caption">INVENTARIO</div></button>
-      <button class="gallery-item" data-full="assets/screenshots/personalizacion.png" data-caption="Personalización"><img src="assets/screenshots/personalizacion.png" alt="Personalización" loading="lazy"><div class="gallery-caption">PERSONALIZACIÓN</div></button>
-      <button class="gallery-item" data-full="assets/screenshots/memory_hospital.png" data-caption="Recuerdo hospital"><img src="assets/screenshots/memory_hospital.png" alt="Recuerdo" loading="lazy"><div class="gallery-caption">RECUERDO</div></button>
+  <!-- VICTORY -->
+  <div class="overlay" id="victoryScreen">
+    <h1>VIAJE COMPLETADO</h1>
+    <h2>LA GRABACIÓN SE HA RECONSTRUIDO</h2>
+    <p id="victoryMsg"></p>
+    <div class="v-stats" id="victoryStats"></div>
+    <div>
+      <button class="btn gold focused" id="btnVictoryCredits">VER CRÉDITOS</button>
+      <button class="btn" id="btnVictoryMenu">VOLVER AL MENÚ</button>
     </div>
   </div>
-</section>
 
-<!-- FICHA TÉCNICA -->
-<section class="specs" id="ficha">
-  <div class="container">
-    <div class="section-kicker">Datos</div>
-    <h2 class="section-title">Ficha técnica</h2>
-    <div class="section-divider"></div>
-    <div class="specs-table">
-      <div class="specs-row"><div class="specs-label">TÍTULO</div><div class="specs-value"><strong>EMO-SHIFT TRAVEL</strong> · Viaje de Recuerdos</div></div>
-      <div class="specs-row"><div class="specs-label">ESTUDIO</div><div class="specs-value">Grillo Studio</div></div>
-      <div class="specs-row"><div class="specs-label">CONCEPTO</div><div class="specs-value">Jhon Didier Urbano Hernandez</div></div>
-      <div class="specs-row"><div class="specs-label">GÉNERO</div><div class="specs-value">Plataformas 2D · Acción · Narrativa emocional</div></div>
-      <div class="specs-row"><div class="specs-label">PLATAFORMA</div><div class="specs-value">Web (HTML5) · Chrome, Edge, Firefox</div></div>
-      <div class="specs-row"><div class="specs-label">MOTOR</div><div class="specs-value">Canvas 2D + JavaScript vanilla (46 módulos)</div></div>
-      <div class="specs-row"><div class="specs-label">IDIOMA</div><div class="specs-value">Español (Colombia)</div></div>
-      <div class="specs-row"><div class="specs-label">NIVELES</div><div class="specs-value"><strong>21</strong> campaña + <strong>6</strong> secretos = 27 mapas</div></div>
-      <div class="specs-row"><div class="specs-label">JEFES</div><div class="specs-value"><strong>4</strong> con intros cinemáticas</div></div>
-      <div class="specs-row"><div class="specs-label">FINALES</div><div class="specs-value"><strong>3</strong> desenlaces</div></div>
-      <div class="specs-row"><div class="specs-label">MULTIJUGADOR</div><div class="specs-value">Co-op local (2 jugadores) · Online experimental</div></div>
-      <div class="specs-row"><div class="specs-label">RESOLUCIÓN</div><div class="specs-value">960×540 px · Tiles 28×28 · Sprites 48×48</div></div>
-      <div class="specs-row"><div class="specs-label">AUDIO</div><div class="specs-value">9 pistas MP3 originales · SFX procedural Web Audio</div></div>
-      <div class="specs-row"><div class="specs-label">GUARDADO</div><div class="specs-value">LocalStorage · Sin DRM · Sin servidores</div></div>
-      <div class="specs-row"><div class="specs-label">VERSIÓN</div><div class="specs-value"><strong>v13.20</strong></div></div>
-      <div class="specs-row"><div class="specs-label">PEGI</div><div class="specs-value">+12 (temas adultos sugeridos)</div></div>
+  <!-- MEMORY CINEMATIC (v9.7) — overlay transparente, el dibujo
+       lo hace drawMemoryCinematic() en el canvas principal del juego. -->
+  <div class="overlay" id="memoryCinematic"></div>
+
+  <!-- SHOP pixel-art: puesto de estación y catálogo por categorías -->
+  <div class="overlay" id="shopScreen">
+    <section class="shop-shell" aria-label="Puesto de recuerdos">
+      <header class="shop-header">
+        <div class="shop-sign" aria-hidden="true"><span>✦</span></div>
+        <div class="shop-title-wrap"><div class="shop-kicker">PUESTO DEL ANDÉN</div><h1>RECUERDOS ÚTILES</h1><div id="shopLocationName">MÁQUINA EXPENDEDORA</div></div>
+        <div class="shop-wallet"><span class="wallet-token" aria-hidden="true">◆</span><span><small>TUS PTS</small><strong id="shopMemoryPts">0</strong></span></div>
+      </header>
+      <nav class="shop-tabs" aria-label="Categorías de la tienda">
+        <button type="button" data-shop-category="upgrade" aria-pressed="true"><span>↑</span> MEJORAS</button>
+        <button type="button" data-shop-category="consumable" aria-pressed="false"><span>✚</span> SUMINISTROS</button>
+        <button type="button" data-shop-category="cosmetic" aria-pressed="false"><span>✿</span> RECUERDOS</button>
+      </nav>
+      <div class="shop-shelf"><div class="shop-shelf-title"><span id="shopCategoryNote">Pequeños ajustes para el viaje</span><span>SELECCIONA UN OBJETO</span></div><div class="shop-grid" id="shopGrid"></div></div>
+      <footer class="shop-footer"><span>Tus PTS se conservan entre viajes.</span><button class="shop-close" id="btnCloseShop">VOLVER AL ANDÉN <kbd>E / ESC</kbd></button></footer>
+    </section>
+  </div>
+
+  <!-- INVENTORY: pausa translúcida sobre el mundo, sin ranuras vacías -->
+  <div class="overlay" id="inventoryScreen" aria-label="Inventario; el mundo permanece visible detrás">
+    <div class="inv-panel">
+      <div class="screen-kicker">OBJETOS DE VIAJE</div>
+      <h1>INVENTARIO</h1>
+      <h2>TUS OBJETOS</h2>
+      <div class="inv-grid" id="invGrid"></div>
+      <div class="inv-tip" id="invTip" aria-live="polite">Elige un objeto para ver qué hace.</div>
+      <div class="inv-help">FLECHAS · ELEGIR   ENTER · USAR   P · POCIÓN</div>
+      <div class="inv-stats">
+        <span>VIDA <strong id="invLife">3/3</strong></span>
+        <span>MEMORIA <strong id="invPts">0 pts</strong></span>
+        <span>FRAGMENTOS <strong id="invFrag">0/0</strong></span>
+      </div>
+      <button class="btn secondary" id="btnCloseInv">CERRAR · TAB / I / ESC</button>
     </div>
   </div>
-</section>
 
-<!-- EQUIPO -->
-<section class="team" id="equipo">
-  <div class="container">
-    <div class="section-kicker">Créditos</div>
-    <h2 class="section-title">Equipo</h2>
-    <div class="section-divider"></div>
-    <div class="team-grid">
-      <div class="team-card">
-        <div class="team-avatar">JU</div>
-        <div class="team-name">JHON DIDIER<br>URBANO H.</div>
-        <div class="team-role">Concepto · Historia · Pixel-art · Dirección</div>
+  <!-- CREDITS v13.20 — Rediseñado sin Kevin/Camila/Natalia -->
+  <div class="overlay" id="creditsScreen">
+    <div class="credits-roll" id="creditsRoll" tabindex="0" aria-label="Créditos; puedes desplazarte en ambas direcciones">
+      <div class="credits-content">
+        <div class="logo-final">EMO-SHIFT TRAVEL</div>
+        <div class="credit-section"><div class="credit-role">DIRECCIÓN Y DISEÑO</div><div class="credit-name">GRILLO STUDIO</div><div class="credit-detail">Concepto · Diseño de juego · Dirección artística</div></div>
+        <div class="credit-section"><div class="credit-role">CONCEPTO E HISTORIA</div><div class="credit-name">JHON DIDIER URBANO HERNANDEZ</div><div class="credit-detail">Guion · Personajes · Narrativa emocional</div></div>
+        <div class="credit-section"><div class="credit-role">ARTE PIXELART</div><div class="credit-name">JHON DIDIER URBANO HERNANDEZ</div><div class="credit-detail">Diseño de personajes · Tiles · Animaciones · Elementos originales</div></div>
+        <div class="credit-section"><div class="credit-role">INTELIGENCIAS ARTIFICIALES QUE APOYARON</div><div class="credit-name">Z.AI</div><div class="credit-detail">Asistencia en programación · Optimización · Estructura del proyecto</div></div>
+        <div class="credit-section"><div class="credit-name">OPENAI</div><div class="credit-detail">Asistencia en programación · Generación de contenido · Diseño de sistemas</div></div>
+        <div class="credit-section"><div class="credit-role">AUDIO</div><div class="credit-name">GOOGLE FLOW MUSIC</div><div class="credit-detail">Música · Efectos de sonido · Diseño sonoro</div></div>
+        <div class="credit-section"><div class="credit-role">NIVELES</div><div class="credit-detail">21 niveles de campaña · rutas alternativas · secretos · 4 jefes · 3 finales</div></div>
+        <div class="credit-section"><div class="credit-role">AGRADECIMIENTOS</div><div class="credit-detail">A quienes acompañan, cuidan y se atreven a preguntar cómo está alguien.</div></div>
+        <div class="credit-section"><div class="credit-role">RECURSOS DE TERCEROS</div><div class="credit-name">JASON KOTTKE — SILKSCREEN</div><div class="credit-detail">SIL Open Font License 1.1 · assets/fonts/</div></div>
+        <div class="credit-section"><div class="credit-detail">Recursos externos de itch.io. Consulta el registro de licencias del proyecto.</div></div>
+        <div class="credit-section"><div class="credit-detail">© 2026 Grillo Studio. Todos los recuerdos reservados.</div></div>
       </div>
     </div>
-    <div class="collab-list">
-      <h4>INTELIGENCIAS ARTIFICIALES QUE APOYARON</h4>
-      <ul>
-        <li><strong>Z.AI</strong> — Programación, optimización, estructura</li>
-        <li><strong>OpenAI</strong> — Programación, contenido, diseño de sistemas</li>
-        <li><strong>Google Flow Music</strong> — Música, efectos, diseño sonoro</li>
-      </ul>
-    </div>
-    <div class="collab-list">
-      <h4>RECURSOS DE TERCEROS</h4>
-      <ul>
-        <li><strong>Jason Kottke</strong> — Tipografía Silkscreen (SIL OFL 1.1)</li>
-        <li><strong>itch.io</strong> — Recursos externos</li>
-      </ul>
-    </div>
-    <div class="collab-list">
-      <h4>AGRADECIMIENTOS</h4>
-      <p>A quienes acompañan, cuidan y se atreven a preguntar cómo está alguien.</p>
-    </div>
+    <button class="btn secondary credits-back" id="btnBackFromCredits">VOLVER AL MENÚ</button>
   </div>
-</section>
-
-<!-- CONTACTO -->
-<section class="contact" id="contacto">
-  <div class="container-narrow">
-    <div class="section-kicker">Press</div>
-    <h2 class="section-title">Contacto y descargas</h2>
-    <div class="section-divider" style="margin-left:auto;margin-right:auto"></div>
-    <a href="mailto:Durbanoh@correo.usbcali.edu.co" class="contact-email">Durbanoh@correo.usbcali.edu.co</a>
-    <a href="mailto:jeiron122@outlook.es" class="contact-email" style="margin-top:8px">jeiron122@outlook.es</a>
-    <div class="social-row">
-      <a href="https://clarity-studio.itch.io/" class="social-btn" target="_blank" rel="noopener">ITCH.IO · CLARITY STUDIOS</a>
-    </div>
-    <div class="assets-list">
-      <h4>DESCARGAS</h4>
-      <ul>
-        <li><a href="EMO-SHIFT_PRESSKIT.docx" download><strong>Presskit completo (Word)</strong></a> <span class="size">DOCX · Todos los textos en un documento</span></li>
-        <li><a href="assets/promo/keyart-cover.png" download><strong>Portada / Key art</strong></a> <span class="size">PNG 1344×768</span></li>
-        <li><a href="assets/logos/logo-landscape.png" download><strong>Logo oficial</strong></a> <span class="size">PNG 1408×768 · landscape</span></li>
-        <li><a href="assets/logos/logo-512.png" download><strong>Logo cuadrado</strong></a> <span class="size">PNG 512×512</span></li>
-        <li><a href="assets/screenshots/menu.png" download><strong>Capturas</strong></a> <span class="size">21 PNG · descarga individual</span></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-</main>
-
-<footer class="footer">
-  <div class="footer-logo">EMO-SHIFT TRAVEL</div>
-  <p class="footer-copy">
-    © 2026 Grillo Studio. Todos los recuerdos reservados.<br>
-    Tipografía Silkscreen por Jason Kottke · SIL Open Font License 1.1.<br>
-    <a href="https://clarity-studio.itch.io/" target="_blank" rel="noopener">Clarity Studios en itch.io</a> · <a href="#hero">Volver arriba</a>
-  </p>
-</footer>
-
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
-  <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar">×</button>
-  <button class="lightbox-nav prev" id="lightboxPrev" aria-label="Anterior">‹</button>
-  <img class="lightbox-img" id="lightboxImg" src="" alt="">
-  <button class="lightbox-nav next" id="lightboxNext" aria-label="Siguiente">›</button>
-  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+<div id="tooSmallNotice">
+  <h2>VENTANA DEMASIADO PEQUEÑA</h2>
+  <p>EMO-SHIFT necesita al menos 480×270 px para ser legible.
+  Amplía la ventana del navegador o gira el dispositivo horizontalmente.</p>
 </div>
 
-<script src="js/presskit.js"></script>
-<script>
-// Trailer procedural: muestra capturas del juego con música
-function startTrailer(){
-  const canvas = document.getElementById('trailerCanvas');
-  const ctx = canvas.getContext('2d');
-  const images = [
-    'assets/screenshots/menu.png',
-    'assets/screenshots/prologue_hospital.png',
-    'assets/screenshots/l2.png',
-    'assets/screenshots/boss_l6.png',
-    'assets/screenshots/cinematica_casa_revision.png',
-    'assets/screenshots/tienda.png',
-    'assets/screenshots/mapa.png',
-    'assets/screenshots/boss_l12.png',
-    'assets/screenshots/cinematica_final_revision.png',
-  ];
-  const titles = [
-    'EMO-SHIFT TRAVEL',
-    'EL ACCIDENTE',
-    'EL ANDÉN CERO',
-    'GUARDIÁN DEL SILENCIO',
-    'LA CASA',
-    'TIENDA DE RECUERDOS',
-    'MAPA DE VIAJE',
-    'LA VOZ ORIGINAL',
-    'EL DESPERTAR',
-  ];
-  const subs = [
-    'Viaje de Recuerdos',
-    'Nara en coma',
-    'Una estación imposible',
-    'Jefe del Mundo 2',
-    'Recuerdos familiares',
-    'Mejoras y cosméticos',
-    '27 niveles',
-    'Jefe final · 4 fases',
-    '3 finales',
-  ];
-  let idx = 0;
-  let frame = 0;
-  const FRAMES_PER_SCENE = 180; // 3 segundos por escena a 60fps
-  
-  function drawScene(){
-    const img = new Image();
-    img.onload = function(){
-      ctx.fillStyle = '#0d1218';
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-      // Dibujar imagen centrada
-      const scale = Math.max(canvas.width/img.width, canvas.height/img.height);
-      const w = img.width * scale;
-      const h = img.height * scale;
-      ctx.drawImage(img, (canvas.width-w)/2, (canvas.height-h)/2, w, h);
-      // Fade in/out
-      const phase = frame / FRAMES_PER_SCENE;
-      let alpha = 1;
-      if(phase < 0.15) alpha = phase / 0.15;
-      else if(phase > 0.85) alpha = (1 - phase) / 0.15;
-      ctx.fillStyle = 'rgba(13,18,24,' + (1-alpha) + ')';
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-      // Texto
-      if(alpha > 0.3){
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = '#e09a72';
-        ctx.font = 'bold 28px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(titles[idx], canvas.width/2, canvas.height - 60);
-        ctx.fillStyle = '#d4cfae';
-        ctx.font = '14px monospace';
-        ctx.fillText(subs[idx], canvas.width/2, canvas.height - 30);
-        ctx.globalAlpha = 1;
-      }
-    };
-    img.src = images[idx];
-  }
-  
-  function loop(){
-    drawScene();
-    frame++;
-    if(frame >= FRAMES_PER_SCENE){
-      frame = 0;
-      idx = (idx + 1) % images.length;
-    }
-    requestAnimationFrame(loop);
-  }
-  loop();
-}
-</script>
+
+<!-- ============================================================
+     EMO-SHIFT TRAVEL v9.0 — Edición Nara (código modular separado)
+     El personaje ES el sprite real del autor (GIFs -> RLE) y el
+     mundo usa sprites de estación. Los scripts se cargan en orden
+     deliberado: datos -> motor -> lógica -> UI.
+     ============================================================ -->
+<script src="js/01_config.js"></script>
+<script src="js/02_audio.js"></script>
+<script src="js/03_controls.js"></script>
+<script src="js/04_palettes.js"></script>
+<script src="js/05_nara_data.js"></script>
+<script src="js/05_world_data.js"></script>
+<script src="js/05c2_sprite_engine.js"></script>
+<script src="js/05c3_nara_png.js"></script>
+<script src="js/05c4_enemy_png.js"></script>
+<script src="js/05c5_shadow_brother.js"></script>
+<script src="js/05c_asset_sprites.js"></script>
+<script src="js/05_sprites.js"></script>
+<script src="js/05_levels.js"></script>
+<script src="js/06_game_state.js"></script>
+<script src="js/07_player.js"></script>
+<script src="js/08_tiles.js"></script>
+<script src="js/09_world_art.js"></script>
+<script src="js/10_boss.js"></script>
+<script src="js/11_particles.js"></script>
+<script src="js/12_camera.js"></script>
+<script src="js/13_ui_helpers.js"></script>
+<script src="js/14_render.js"></script>
+<script src="js/15_level_manager.js"></script>
+<script src="js/16_cinematics.js"></script>
+<script src="js/18_input.js"></script>
+<script src="js/19_game_loop.js"></script>
+<script src="js/20_screens.js"></script>
+<script src="js/21_options.js"></script>
+<script src="js/22_controls_remap.js"></script>
+<script src="js/23_customize.js"></script>
+<script src="js/24_achievements.js"></script>
+<script src="js/25_upgrades.js"></script>
+<script src="js/26_multiplayer.js"></script>
+<script src="js/37_online_multiplayer.js"></script>
+<script src="js/27_ui_wireup.js"></script>
+<script src="js/29_shop.js"></script>
+<script src="js/30_memory_cinematics.js"></script>
+<script src="js/32_brother_npc.js"></script>
+<script src="js/33_inventory.js"></script>
+<script src="js/34_boss_intro_cinematics.js"></script>
+<script src="js/35_boss_sprites.js"></script>
+<script src="js/38_boss_animations.js"></script>
+<script src="js/36_enemy_sprites.js"></script>
+<script src="js/40_game_feel.js"></script>
+<script src="js/28_boot.js"></script>
 </body>
 </html>
+

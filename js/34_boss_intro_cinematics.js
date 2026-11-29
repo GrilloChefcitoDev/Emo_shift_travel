@@ -1,0 +1,299 @@
+/* ============================================================
+   EMO-SHIFT TRAVEL v11 — MÓDULO 34: INTROS DE JEFES
+   ------------------------------------------------------------
+   Cinemática breve ANTES de cada jefe, dentro del marco del
+   juego. NO toca las mecánicas (10_boss.js intacto).
+
+   Cada intro: fade-in → escena con silueta del jefe → título
+   grande + subtítulo → diálogo sincronizado → fade-out.
+   Es skippable (ESPACIO/ENTER/ESC). Se muestra 1 vez por
+   nivel (Game.bossIntroSeen[levelKey]).
+   ============================================================ */
+"use strict";
+
+const BOSS_INTROS = {
+  menor: {
+    title: 'ECO MENOR',
+    subtitle: 'A veces callar parece más fácil',
+    bg: '#0c1018',
+    accent: '#8e7cae',
+    lines: [
+      {speaker:'ECO MENOR', text:'No sabía cómo hablar de lo que pasaba en casa. Así que dejé de venir.'},
+      {speaker:'NARA',      text:'Yo convertí tu silencio en una respuesta. Pensé que ya no querías verme.'},
+      {speaker:'ECO MENOR', text:'No era justo pedirte que adivinaras. Si pudiera volver, te llamaría sin tener la frase perfecta.'},
+    ],
+    duration: 400,
+  },
+  guardian: {
+    title: 'GUARDIÁN DEL SILENCIO',
+    subtitle: 'No tenías que cargar con todo',
+    bg: '#15110e',
+    accent: '#b5573a',
+    lines: [
+      {speaker:'GUARDIÁN', text:'Entre las citas de mamá, el trabajo y las cuentas, todos esperaban que yo recordara todo.'},
+      {speaker:'NARA',     text:'Yo veía lo que faltaba y pensaba que no te importaba descansar conmigo.'},
+      {speaker:'GUARDIÁN', text:'Me daba miedo decepcionarlos si decía que ya no podía. Debí decirlo antes.'},
+    ],
+    duration: 380,
+  },
+  espejo: {
+    title: 'ESPEJO ROTO',
+    subtitle: 'El miedo también inventa respuestas',
+    bg: '#0a141a',
+    accent: '#3a7ca5',
+    lines: [
+      {speaker:'ESPEJO ROTO', text:'¿Qué pensaste cuando dejé de llamar?'},
+      {speaker:'NARA',        text:'Que te habías cansado de mí. Me dolió y no supe preguntarte si estabas bien.'},
+      {speaker:'ESPEJO ROTO', text:'Yo también pude haber llamado. Esperé a sentirme listo y el silencio creció.'},
+    ],
+    duration: 400,
+  },
+  final: {
+    title: 'LA VOZ ORIGINAL',
+    subtitle: 'No hace falta encontrar la frase perfecta',
+    bg: '#1a0a14',
+    accent: '#d2492a',
+    lines: [
+      {speaker:'LA VOZ', text:'Grabé esto y nunca encontré el momento para mandarlo. En el hospital no sé qué decir.'},
+      {speaker:'NARA',   text:'No tienes que decirlo perfecto. Yo tampoco sé por dónde empezar, pero sigo aquí.'},
+      {speaker:'LA VOZ', text:'Me da miedo que ya no sepamos cómo volver a hablar.'},
+    ],
+    duration: 460,
+  },
+};
+
+let _bossIntroActive = false;
+let _bossIntroT = 0;
+let _bossIntroData = null;
+let _bossIntroLevelKey = null;
+
+function startBossIntro(){
+  if(!Game.currentLevel || !Game.currentLevel.isBoss) return;
+  if(_bossIntroActive) return;
+  const bt = Game.currentLevel.bossType || 'menor';
+  const data = BOSS_INTROS[bt];
+  if(!data) return;
+  const lk = Game.levelKey;
+  if(Game.bossIntroSeen && Game.bossIntroSeen[lk]) return;
+  _bossIntroActive = true;
+  _bossIntroT = 0;
+  const lineFrames=data.lines.map(line=>Math.max(132,Math.min(270,42+line.text.split(/\s+/).length*17)));
+  _bossIntroData = {...data,lineFrames,duration:72+lineFrames.reduce((sum,n)=>sum+n,0)};
+  _bossIntroLevelKey = lk;
+  Game._prevState = Game.state;
+  Game.state = 'bossIntro';
+  Audio.sfx('bossArrival');
+}
+
+function isBossIntroActive(){ return _bossIntroActive; }
+
+function updateBossIntro(){
+  if(!_bossIntroActive) return;
+  _bossIntroT++;
+  if(_bossIntroT >= _bossIntroData.duration) finishBossIntro();
+}
+
+function finishBossIntro(){
+  if(!_bossIntroActive) return;
+  _bossIntroActive = false;
+  if(!Game.bossIntroSeen) Game.bossIntroSeen = {};
+  Game.bossIntroSeen[_bossIntroLevelKey] = true;
+  saveGame();
+  Game.state = Game._prevState || 'playing';
+  _bossIntroData = null;
+}
+
+function skipBossIntro(){
+  if(!_bossIntroActive) return;
+  finishBossIntro();
+  Audio.sfx('menu');
+}
+
+// Render del overlay de intro (encima del mundo).
+function drawBossIntro(c2, VW, VH){
+  if(!_bossIntroActive || !_bossIntroData) return;
+  const d = _bossIntroData;
+  const t = _bossIntroT;
+  const total = d.duration;
+  const fadeFrames = 30;
+  const textStart = fadeFrames + 16;
+  let sceneElapsed=t-textStart,sceneLineIdx=0;
+  while(sceneLineIdx<d.lineFrames.length&&sceneElapsed>=d.lineFrames[sceneLineIdx]){sceneElapsed-=d.lineFrames[sceneLineIdx];sceneLineIdx++;}
+  const sceneLine=d.lines[Math.min(sceneLineIdx,d.lines.length-1)];
+  const beatProgress=d.lineFrames[Math.min(sceneLineIdx,d.lineFrames.length-1)]
+    ? Math.max(0,Math.min(1,sceneElapsed/d.lineFrames[Math.min(sceneLineIdx,d.lineFrames.length-1)])) : 0;
+  let alpha = 1;
+  if(t < fadeFrames) alpha = t / fadeFrames;
+  else if(t > total - fadeFrames) alpha = Math.max(0, (total - t) / fadeFrames);
+
+  c2.save();
+  // Cada jefe aparece en el lugar emocional que representa; el plano y el
+  // utilero sustituyen el fondo de estación repetido.
+  c2.globalAlpha = alpha * 0.90;
+  c2.fillStyle = d.bg;
+  c2.fillRect(0, 0, VW, VH);
+  const cx = VW/2, cy = VH/2, floorY=VH*.72;
+  c2.globalAlpha=alpha;
+  c2.fillStyle='#151b20';c2.fillRect(0,0,VW,floorY);
+  const type=(Game.currentLevel&&Game.currentLevel.bossType)||'menor';
+  if(type==='espejo'){
+    c2.fillStyle='#273239';c2.fillRect(VW*.08,VH*.12,VW*.84,VH*.43);
+    for(let i=0;i<5;i++){
+      const x=VW*(.11+i*.16);c2.fillStyle='#121a20';c2.fillRect(x,VH*.16,VW*.13,VH*.35);
+      c2.fillStyle=i%2?'#43545a':'#33444b';c2.fillRect(x+5,VH*.16+5,VW*.13-10,VH*.35-10);
+      c2.fillStyle='#a59b84';c2.fillRect(x+VW*.065,VH*.16+5,2,VH*.35-10);
+    }
+    const glint=(t*1.3)%(VW*.72);c2.fillStyle='#d1c19e';c2.fillRect(VW*.14+glint,VH*.29,5,2);
+    // Las placas responden al movimiento del jefe, como un reflejo que llega tarde.
+    for(let i=0;i<4;i++){const x=VW*(.16+i*.18),shift=Math.sin(t*.045-i*.8)*3;c2.fillStyle='#718078';c2.globalAlpha=alpha*.44;c2.fillRect(x+shift,VH*.49,18,2);}
+    c2.globalAlpha=alpha;
+  } else if(type==='guardian'){
+    c2.fillStyle='#342d29';c2.fillRect(0,VH*.17,VW,VH*.39);
+    for(let i=0;i<8;i++){
+      const x=i*VW/7;c2.fillStyle=i%2?'#51443a':'#433a35';c2.fillRect(x,VH*.16,12,VH*.42);
+      c2.fillStyle='#8a7354';c2.fillRect(x+4,VH*.24,3,VH*.20);
+    }
+    c2.fillStyle='#73634c';c2.fillRect(VW*.15,VH*.48,VW*.70,4);
+    for(let i=0;i<6;i++){const dx=VW*(.2+i*.12);c2.fillStyle='#9b8061';c2.fillRect(dx,VH*.53+Math.sin(t*.03+i)*2,3,8);}
+    // Una lámpara cansada oscila sobre las marcas de turnos y consultas.
+    c2.strokeStyle='#8a7354';c2.lineWidth=2;c2.beginPath();c2.moveTo(VW*.78,0);c2.lineTo(VW*(.78+Math.sin(t*.018)*.018),VH*.20);c2.stroke();
+    c2.fillStyle='#c1a77a';c2.fillRect(VW*(.77+Math.sin(t*.018)*.018),VH*.19,13,7);
+  } else if(type==='final'){
+    c2.fillStyle='#26272b';c2.fillRect(0,VH*.12,VW,VH*.48);
+    for(let i=0;i<4;i++){
+      const x=VW*(.13+i*.21);c2.fillStyle='#171e22';c2.fillRect(x,VH*.19,VW*.15,VH*.37);
+      c2.fillStyle='#46504c';c2.fillRect(x+5,VH*.24,VW*.15-10,VH*.27);
+    }
+    // Luz de habitación al fondo, contenida y cálida.
+    c2.fillStyle='#b49a64';c2.fillRect(VW*.76,VH*.27,3,22);c2.fillRect(VW*.74,VH*.29,7,3);
+    // Las cuatro ventanas se encienden una por una conforme se oye la cinta.
+    const lights=Math.min(4,Math.floor(Math.max(0,t-textStart)/22));
+    for(let i=0;i<lights;i++){c2.fillStyle='#b49a64';c2.globalAlpha=alpha*.7;c2.fillRect(VW*(.15+i*.21)+8,VH*.48,10,3);}
+    c2.globalAlpha=alpha;
+  } else {
+    c2.fillStyle='#26343a';c2.fillRect(0,0,VW,VH*.56);
+    for(let i=0;i<5;i++){
+      const x=VW*(.10+i*.17);c2.fillStyle='#172328';c2.fillRect(x,VH*.13,VW*.14,VH*.32);
+      c2.fillStyle=i%2?'#44534e':'#3b4b50';c2.fillRect(x+4,VH*.13+4,VW*.14-8,VH*.32-8);
+    }
+    const trainX=((t*1.5)%(VW+VW*.3))-VW*.3;
+    c2.fillStyle='#2c3539';c2.fillRect(trainX,VH*.31,VW*.25,VH*.13);
+    c2.fillStyle='#a69774';c2.fillRect(trainX,VH*.31,VW*.25,3);
+    for(let i=0;i<3;i++){c2.fillStyle='#b5a67f';c2.fillRect(trainX+VW*.02+i*VW*.075,VH*.34,VW*.05,VH*.06);}
+  }
+  c2.fillStyle='#303034';c2.fillRect(0,floorY,VW,VH-floorY);
+  c2.fillStyle=d.accent;c2.fillRect(0,floorY,VW,3);
+  c2.fillStyle='#46413b';for(let x=0;x<VW;x+=64)c2.fillRect(x,floorY+VH*.13,30,8);
+  c2.fillStyle='#191f22';c2.fillRect(VW*.10,VH*.21,92,30);
+  c2.fillStyle='#d6c8ac';c2.font='12px Silkscreen';c2.textAlign='left';c2.fillText('ANDÉN 0  ·  PRÓXIMO TREN',VW*.10+8,VH*.21+19);
+  c2.fillStyle='#332c27';c2.fillRect(VW*.11,floorY-48,VW*.17,8);c2.fillRect(VW*.12,floorY-40,8,38);c2.fillRect(VW*.26,floorY-40,8,38);
+  // La casetera reposa en una banca; Nara se acerca y activa PLAY según
+  // avanza la conversación. Los carretes están dentro del objeto.
+  const tapeX=VW*.43,tapeY=floorY-62;
+  c2.fillStyle='#51483b';c2.fillRect(VW*.40,floorY-10,VW*.20,10);
+  c2.fillStyle='#2b2a2a';c2.fillRect(tapeX,tapeY,126,54);
+  c2.strokeStyle='#b49c69';c2.lineWidth=2;c2.strokeRect(tapeX,tapeY,126,54);
+  c2.fillStyle='#17191c';c2.fillRect(tapeX+8,tapeY+7,110,39);
+  for(const side of [-1,1]){
+    const rx=tapeX+63+side*25,ry=tapeY+26;
+    c2.save();c2.translate(rx,ry);c2.rotate(t*.018*side);
+    c2.fillStyle='#b5a184';c2.fillRect(-9,-2,18,4);c2.fillRect(-2,-9,4,18);
+    c2.fillStyle='#d2c0a0';c2.fillRect(-3,-3,6,6);c2.restore();
+  }
+  c2.fillStyle='#bd8067';c2.fillRect(tapeX+54,tapeY+41,14,(Math.floor(t/20)%2)?5:2);
+  // Turno médico, café y recibo: pistas pequeñas en la misma escena familiar.
+  c2.fillStyle='#d2c6aa';c2.fillRect(VW*.69,floorY-44,34,38);c2.fillStyle='#8d6451';c2.fillRect(VW*.70,floorY-35,22,2);c2.fillRect(VW*.70,floorY-27,18,2);
+  c2.fillStyle='#9a7b5a';c2.fillRect(VW*.78,floorY-16,18,11);c2.fillStyle='#d0b995';c2.fillRect(VW*.78-2,floorY-19,22,3);
+
+  // Nara y el jefe ocupan el mismo plano; sus cambios de pose siguen la voz.
+  const naraX=VW*.30 + (sceneLine.speaker==='NARA' ? Math.sin(beatProgress*Math.PI)*10 : 0);
+  const naraAnim=sceneLine.speaker==='NARA'?'interact':(beatProgress>.58?'idle':'lookup');
+  if(typeof drawNara==='function')drawNara(c2,naraX,floorY-74,naraAnim,t,'neutral',1,1,2.2,Game.accessory,null);
+  // Sprite propio convertido del GIF; el Espejo conserva su figura facetada.
+  const introSprite=typeof BOSS_PX_SPRITES!=='undefined'
+    ? BOSS_PX_SPRITES.get(type,'west',Math.floor(t*.08)%5,d.accent,sceneLine.speaker==='NARA'?'prepare':'intro') : null;
+  c2.globalAlpha=alpha;
+  if(introSprite){
+    const sh=VH*.32,sw=sh*introSprite.width/introSprite.height;
+    // Entrada en tres tiempos: el jefe ocupa el plano, se acerca al responder
+    // Nara y deja una distancia clara antes de que comience el combate.
+    const targetX=sceneLineIdx===0?VW*.80:(sceneLineIdx===1?VW*.59:VW*.72);
+    const approach=sceneLineIdx===1?Math.sin(beatProgress*Math.PI):Math.min(1,beatProgress*2);
+    const bossX=sceneLineIdx===1 ? VW*.80+(targetX-VW*.80)*approach : VW*.80+(targetX-VW*.80)*approach;
+    // Ataque anunciado, contenido dentro de la introducción: no golpea ni
+    // cambia reglas; solo hace legible el carácter y la distancia del jefe.
+    if(beatProgress>.68 && sceneLineIdx===0){
+      c2.globalAlpha=alpha*(1-beatProgress)*.7;c2.strokeStyle=d.accent;c2.lineWidth=3;
+      c2.beginPath();c2.moveTo(bossX-sw*.36,floorY-sh*.58);c2.lineTo(naraX+VW*.055,floorY-sh*.36);c2.stroke();
+      c2.globalAlpha=alpha;
+    }
+    c2.drawImage(introSprite,bossX-sw/2,floorY-sh,sw,sh);
+  } else {
+    const spriteKey={menor:'b_eco',guardian:'b_guardian',espejo:'b_espejo',final:'b_final'}[type];
+    if(typeof SpriteEngine!=='undefined'&&SpriteEngine.drawWorldAnchored)
+      SpriteEngine.drawWorldAnchored(c2,spriteKey,Math.floor(t*.1)%4,VW*.72,floorY,null,null,3.0);
+  }
+  c2.globalAlpha = alpha;
+
+  // La composición revela el espacio del enfrentamiento: una línea de
+  // baldosas y una marca de estación conectan ambos personajes con el suelo.
+  c2.fillStyle='#51483b';c2.globalAlpha=alpha*.8;
+  for(let x=VW*.31;x<VW*.78;x+=VW*.08){c2.fillRect(x,floorY+VH*.07,2,3);}
+  c2.fillStyle=d.accent;c2.globalAlpha=alpha*.65;c2.fillRect(VW*.49,floorY+VH*.035,28,2);
+  c2.globalAlpha=alpha;
+
+  // Título + subtítulo
+  c2.textAlign = 'center';
+  c2.textBaseline = 'middle';
+  const titleY = VH*0.26;
+  c2.font = 'bold 26px Silkscreen';
+  c2.fillStyle = '#000';
+  c2.fillText(d.title, cx+2, titleY+2);
+  c2.fillStyle = d.accent;
+  c2.fillText(d.title, cx, titleY);
+  c2.font = 'italic 12px Silkscreen';
+  c2.fillStyle = '#e8ddc4';
+  c2.fillText(d.subtitle, cx, titleY + 24);
+
+  // Diálogo sincronizado
+  const linesCount = d.lines.length;
+  let elapsed=t-textStart,lineIdx=0;
+  while(lineIdx<d.lineFrames.length&&elapsed>=d.lineFrames[lineIdx]){elapsed-=d.lineFrames[lineIdx];lineIdx++;}
+  if(lineIdx >= 0 && lineIdx < linesCount && t >= textStart){
+    const local=elapsed,lineDuration=d.lineFrames[lineIdx];
+    const lineA=Math.min(1,local/10)*Math.min(1,(lineDuration-local)/10);
+    const line = d.lines[lineIdx];
+    c2.globalAlpha = alpha * lineA;
+    const boxY = VH*0.79, boxH = 82;
+    c2.fillStyle = 'rgba(15,16,32,0.88)';
+    c2.fillRect(VW*0.10, boxY, VW*0.80, boxH);
+    c2.strokeStyle = d.accent;
+    c2.lineWidth = 1;
+    c2.strokeRect(VW*0.10, boxY, VW*0.80, boxH);
+    c2.textAlign = 'left';
+    c2.font = 'bold 13px Silkscreen';
+    c2.fillStyle = d.accent;
+    c2.fillText(line.speaker, VW*0.12, boxY + 20);
+    c2.font = '15px Silkscreen';
+    c2.fillStyle = '#f4e8d0';
+    const words = line.text.split(' ');
+    let cur = '';
+    const wrapped = [];
+    for(const w of words){
+      if((cur + ' ' + w).length > 72){ wrapped.push(cur); cur = w; }
+      else cur = cur ? cur + ' ' + w : w;
+    }
+    if(cur) wrapped.push(cur);
+    wrapped.forEach((lw, i) => c2.fillText(lw, VW*0.12, boxY + 40 + i*17));
+    c2.globalAlpha = alpha;
+  }
+
+  // [ESPACIO] SALTAR
+  c2.textAlign = 'right';
+  c2.textBaseline = 'bottom';
+  c2.font = '10px Silkscreen';
+  c2.fillStyle = '#e8ddc4';
+  c2.globalAlpha = alpha * (0.6 + Math.sin(t*0.1)*0.2);
+  c2.fillText('[ESPACIO] SALTAR', VW - 14, VH - 10);
+  c2.restore();
+}
