@@ -20,7 +20,7 @@ function makePlayer(){
     usedDoubleJump:false,
     crouching:false, lookingUp:false,
     interacting:false, interactCooldown:0,
-    hitFlash:0, invuln:0,
+    hitFlash:0, hitFlashColor:'#fff5dc', invuln:0,
     hurtTimer:0,      // v9.0: frames restantes de pose HERIDA (sprite hurt)
     noCut:0,          // v9.0: frames donde el salto NO se recorta (resorte)
     hp:3, maxHp:3,
@@ -78,7 +78,7 @@ function resetPlayer(p){
   p.usedDoubleJump=false;
   p.crouching=false; p.lookingUp=false;
   p.interacting=false; p.interactCooldown=0;
-  p.hitFlash=0; p.invuln=0; p.hurtTimer=0; p.noCut=0;
+  p.hitFlash=0; p.hitFlashColor='#fff5dc'; p.invuln=0; p.hurtTimer=0; p.noCut=0;
   p.runCycle=0; p.squash=0; p.stretch=0;
   p.trail=[]; p.scarf=null;
   p.crouchFrame=0;
@@ -708,6 +708,11 @@ function updatePlayer(p, ctrls){
         Game.stats.dashKills = (Game.stats.dashKills||0) + 1;
         if(Game.stats.dashKills === 30) unlockAchievement('cazador');
         Audio.sfx('enemyDeath');
+        if(typeof triggerHitStop === 'function') triggerHitStop(2);
+        if(typeof triggerImpactRing === 'function') triggerImpactRing(e.x, e.y, info.glow, {r0:6, r1:30, life:14});
+        if(Game.settings && Game.settings.shakeAmount > 0){
+          Game.camera.shake = Math.max(Game.camera.shake || 0, 3.5 * Game.settings.shakeAmount);
+        }
         for(let i=0;i<24;i++){
           const a = (i/24)*Math.PI*2;
           Game.particles.push({x:e.x, y:e.y, vx:Math.cos(a)*3, vy:Math.sin(a)*3, color:'#6b5b95', life:32, maxLife:32, size:2, gravity:0.05});
@@ -789,12 +794,21 @@ function updatePlayer(p, ctrls){
 // absorbe el golpe (consume 1 escudo, no recibe daño).
 function damagePlayer(p, dmg){
   if(p.dead || p.invuln>0) return;
+  const shakeMul = Number(Game.settings && Game.settings.shakeAmount != null ? Game.settings.shakeAmount : 0.8);
   // v9.6 — Escudo: absorbe 1 golpe y se consume
   if(dmg < 99 && (Game.inventory.shield || 0) > 0){
     Game.inventory.shield--;
     saveGame();
     Audio.sfx('switch');
+    p.hitFlash = 8;
+    p.hitFlashColor = '#9ee8ea';
     p.invuln = 30;
+    if(shakeMul > 0){
+      Game.camera.shake = Math.max(Game.camera.shake || 0, 4 * shakeMul);
+    } else {
+      Game.camera.shake = 0;
+    }
+    if(typeof triggerImpactRing === 'function') triggerImpactRing(p.x+p.w/2, p.y+p.h/2, '#9ee8ea', {r0:6, r1:32, life:16, essential:true});
     showToast('ESCUDO ABSORBIDO', 'Quedan ' + Game.inventory.shield + ' escudo(s).');
     for(let i=0;i<16;i++) spawnParticle(p.x+p.w/2, p.y+p.h/2, '#37ebf3',
       {spread: 2.5, life: 22, size: 2, gravity: 0, skipReduceFx: true});
@@ -802,7 +816,8 @@ function damagePlayer(p, dmg){
   }
   if(dmg >= 99){ killPlayer(p); return; }
   p.hp -= dmg;
-  p.hitFlash = 8;
+  p.hitFlash = 10;
+  p.hitFlashColor = '#fff5dc';
   p.invuln = 40;
   p.hurtTimer = 20;   // v9.0: pose herida visible ~0.33s
   // v13.21 — Game feel: hit-stop breve, viñeta roja, knockback y
@@ -814,6 +829,9 @@ function damagePlayer(p, dmg){
     // Comité (FASE 2.D prohibe ralentí >80 ms). v13.22 usaba 5 (83 ms).
     if(typeof triggerHitStop === 'function')        triggerHitStop(4);
     if(typeof triggerDamageVignette === 'function') triggerDamageVignette(20);
+    if(typeof triggerImpactRing === 'function'){
+      triggerImpactRing(p.x + p.w/2, p.y + p.h/2, '#ff8e6e', {r0:5, r1:30, life:16, essential:true});
+    }
     if(typeof spawnFloatingText === 'function'){
       spawnFloatingText(p.x + p.w/2, p.y - 6, '-' + dmg, '#ff6a4a',
         {vy:-0.6, life:34, size:11, weight:'bold'});
@@ -830,8 +848,18 @@ function damagePlayer(p, dmg){
   // v7.0: contador para el logro 'impecable' (vencer a un jefe sin recibir daño)
   if(Game.currentLevel && Game.currentLevel.isBoss && Boss && Boss.alive) Game.stats.bossHits = (Game.stats.bossHits||0) + 1;
   Audio.sfx('hurt');
-  Game.camera.shake = 6 * Game.settings.shakeAmount;
-  for(let i=0;i<12;i++) spawnParticle(p.x+p.w/2, p.y+p.h/2, '#d2492a', {spread:3, life:24, size:2, gravity:0.1});
+  if(shakeMul > 0){
+    const hitShake = (6 + Math.min(3, dmg) * 1.5) * shakeMul;
+    Game.camera.shake = Math.max(Game.camera.shake || 0, hitShake);
+  } else {
+    Game.camera.shake = 0;
+  }
+  if(typeof spawnImpactFlashBurst === 'function'){
+    spawnImpactFlashBurst(p.x + p.w/2, p.y + p.h/2, '#e26c4c', 14);
+  } else {
+    for(let i=0;i<12;i++) spawnParticle(p.x+p.w/2, p.y+p.h/2, '#d2492a', {spread:3, life:24, size:2, gravity:0.1});
+  }
+  if(!p.isP2 && typeof updateHpBar === 'function') updateHpBar();
   if(p.hp <= 0) killPlayer(p);
 }
 
@@ -849,10 +877,13 @@ function killPlayer(p){
     // Revive en sitio con vida plena
     p.hp = p.maxHp;
     p.invuln = 60;
-    p.hitFlash = 0;
+    p.hitFlash = 10;
+    p.hitFlashColor = '#a8d888';
+    if(typeof triggerImpactRing === 'function') triggerImpactRing(p.x+p.w/2, p.y+p.h/2, '#7fa650', {r0:8, r1:40, life:18, essential:true});
     // Partículas verdes curativas
     for(let i=0;i<28;i++) spawnParticle(p.x+p.w/2, p.y+p.h/2, '#7fa650',
       {spread: 3.5, life: 32, size: 2, gravity: -0.05, upward: 1, skipReduceFx: true});
+    if(!p.isP2 && typeof updateHpBar === 'function') updateHpBar();
     return;
   }
   p.dead = true;

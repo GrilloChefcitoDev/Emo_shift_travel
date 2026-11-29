@@ -68,8 +68,20 @@ function drawCityBackdrop(camX, camY, cFar, cMid, info, reduce, world){
   const warm = lerpColor(D.lit,info.glow,.18), cool = lerpColor(D.cool,info.accent,.14);
   const plant = lerpColor(D.plant,info.accent,.12);
 
-  // Cielo con silueta pixelada de luna y nubes bajas; colores planos, no bloom.
+  // Cielo con estrellas sutiles y silueta pixelada de luna y nubes bajas; colores planos, no bloom.
   const cloud=lerpColor(D.wall2,cFar,.22), moon=lerpColor(D.lit,info.glow,.12);
+  if(!reduce){
+    for(let s=0;s<22;s++){
+      const sx=((cityRand(s,91)*W) - (camX*0.012)) % W;
+      const drawSx = sx < 0 ? sx + W : sx;
+      const sy=18+Math.floor(cityRand(s,92)*(H*0.32));
+      const tw=0.22+Math.sin(Game.time*0.035+s*1.7)*0.16;
+      ctx.fillStyle=s%4===0?cool:moon;
+      ctx.globalAlpha=Math.max(0.08,tw);
+      ctx.fillRect(Math.round(drawSx),sy,s%5===0?2:1,s%5===0?2:1);
+    }
+    ctx.globalAlpha=1;
+  }
   const cloudOffset=-((camX*.035)%318);
   ctx.fillStyle=cloud;ctx.globalAlpha=.48;
   for(let i=-1;i<Math.ceil(W/318)+2;i++){
@@ -211,8 +223,26 @@ function drawCityBackdrop(camX, camY, cFar, cMid, info, reduce, world){
   }
   ctx.globalAlpha=1;
 
-  // Puente de tranvía con pilares cuadrados; conserva la lectura de estación sin túneles repetidos.
+  // Puente de tranvía con pilares cuadrados y silueta ocasional de tren lejano.
   const deckY=H*.73-camY*.08;
+  if(!reduce && (world===1 || world===3 || world===5)){
+    const trainSpan = W + 360;
+    const tx = ((Game.time * 0.75 - camX * 0.16) % trainSpan) - 180;
+    const drawTx = tx < -180 ? tx + trainSpan : tx;
+    ctx.fillStyle = deep;
+    ctx.fillRect(drawTx, deckY - 16, 128, 16);
+    ctx.fillStyle = roof;
+    ctx.fillRect(drawTx + 2, deckY - 16, 124, 2);
+    ctx.fillStyle = warm;
+    ctx.globalAlpha = 0.65;
+    for(let c=0;c<4;c++){
+      ctx.fillRect(drawTx + 8 + c*30, deckY - 11, 20, 5);
+      ctx.fillStyle = deep;
+      ctx.fillRect(drawTx + 17 + c*30, deckY - 11, 2, 5);
+      ctx.fillStyle = warm;
+    }
+    ctx.globalAlpha = 1;
+  }
   ctx.fillStyle=lerpColor(D.wall2,cMid,.45);ctx.fillRect(0,deckY,W,8);ctx.fillStyle=roof;ctx.fillRect(0,deckY,W,2);
   const pierStep=228, pierOffset=-((camX*.29)%pierStep);
   for(let i=-1;i<Math.ceil(W/pierStep)+2;i++){
@@ -243,14 +273,12 @@ function drawBackground(){
   ctx.fillStyle=lerpColor(skyBot,info.parallaxFar,.5);ctx.fillRect(0,CFG.VIEW_H*.57,CFG.VIEW_W,CFG.VIEW_H*.43);
   const camX=Game.camera.x,camY=Game.camera.y;
   const cFar=lerpColor(prev.parallaxFar,info.parallaxFar,blend), cMid=lerpColor(prev.parallaxMid,info.parallaxMid,blend);
-  drawCityBackdrop(camX,camY,cFar,cMid,info,Game.settings.reduceFx,Game.currentLevel?.world||1);
-  // Motas escasas en el aire; los detalles fijos de fachada llevan el peso visual.
-  if(!Game.settings.reduceFx){
-    for(let i=0;i<18;i++){
-      const px=((i*97+Game.time*.24)%CFG.VIEW_W),py=((i*53+Game.time*.12)%CFG.VIEW_H);
-      ctx.fillStyle=info.glow;ctx.globalAlpha=.08+Math.sin(Game.time*.02+i)*.035;ctx.fillRect(px,py,2,2);
-    }
-  }
+  const world = Game.currentLevel?.world || 1;
+  drawCityBackdrop(camX,camY,cFar,cMid,info,Game.settings.reduceFx,world);
+
+  // El clima ambiental (niebla, lluvia tenue y polvo luminoso) ahora vive en
+  // 11_particles.js (drawWeatherParticles back/front) con reacción por nivel.
+
   // Vía y faroles al borde inferior: no pisan plataformas ni la silueta de los personajes.
   const railY=CFG.VIEW_H*.945;
   ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(0,railY,CFG.VIEW_W,CFG.VIEW_H-railY);
@@ -420,18 +448,19 @@ function drawTile(t, sx, sy, tx, ty, em, info, st){
       }
     }
   } else if(t==='^'){
-    ctx.globalAlpha = em==='alegria' ? 0.7 : 0.35;
-    ctx.fillStyle = '#809372';
+    ctx.globalAlpha = em==='alegria' ? 0.8 : 0.4;
     for(let i=0;i<3;i++){
-      const yy = sy + (i*CFG.TILE/3) + ((Game.time*1.5)%8);
-      ctx.fillRect(sx+4, yy%CFG.TILE + sy - sy, CFG.TILE-8, 1);
+      const off = (i*9 + Game.time*1.35) % CFG.TILE;
+      const yy = sy + CFG.TILE - 1 - off;
+      ctx.fillStyle = i%2 ? '#a9b58a' : '#809372';
+      ctx.fillRect(sx+4+(i*3)%5, yy, CFG.TILE-10, 1);
     }
     for(let i=0;i<2;i++){
-      const yy = sy + i*14 + ((Game.time*1.2)%(CFG.TILE));
-      ctx.fillStyle = '#a9b58a';
-      ctx.fillRect(sx+CFG.TILE-8, yy, 4, 1);
-      ctx.fillRect(sx+CFG.TILE-6, yy-1, 2, 1);
-      ctx.fillRect(sx+CFG.TILE-6, yy+1, 2, 1);
+      const off = (i*14 + Game.time*1.65) % CFG.TILE;
+      const yy = sy + CFG.TILE - 1 - off;
+      ctx.fillStyle = '#d2bd84';
+      ctx.fillRect(sx+CFG.TILE-9-i*8, yy, 3, 1);
+      ctx.fillRect(sx+CFG.TILE-8-i*8, Math.max(sy, yy-1), 1, 1);
     }
     ctx.globalAlpha = 1;
   } else if(t==='V'){
@@ -494,11 +523,17 @@ function drawTile(t, sx, sy, tx, ty, em, info, st){
     const c = Game.checkpoints.find(c=>c.tx===tx && c.ty===ty);
     const on = c && c.activated;
     const cx = sx + CFG.TILE/2;
-    // aura encendida
+    // aura encendida con puntillado cálido pixel-art
     if(on && !Game.settings.reduceFx){
       ctx.fillStyle = '#e89a5a';
-      ctx.globalAlpha = 0.22 + Math.sin(Game.time*0.1)*0.1;
+      ctx.globalAlpha = 0.20 + Math.sin(Game.time*0.1)*0.08;
       ctx.beginPath(); ctx.arc(cx, sy+8, 22, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#f4e8d0';
+      for(let d=0; d<4; d++){
+        const a = Game.time*0.03 + d*(Math.PI/2);
+        ctx.globalAlpha = 0.35 + Math.sin(Game.time*0.12+d)*0.15;
+        ctx.fillRect(Math.round(cx + Math.cos(a)*14), Math.round(sy+8 + Math.sin(a)*10), 2, 2);
+      }
       ctx.globalAlpha = 1;
     }
     SpriteEngine.drawWorldAnchored(ctx, on ? 'checkpoint1' : 'checkpoint0', 0, cx, sy+CFG.TILE, null, null, 1.4);
@@ -529,12 +564,20 @@ function drawTile(t, sx, sy, tx, ty, em, info, st){
     if(Game.exitAnim) dFrame = Math.min(3, Math.floor(exitK * 3.99));
     else if(open) dFrame = 1;
     SpriteEngine.drawWorldAnchored(ctx, 'door', dFrame, cx, sy+CFG.TILE, null, null, 1.3);
-    // cerradura con hueco de fragmento cuando falta memoria
+    // cerradura con hueco de fragmento cuando falta memoria, o rombo de salida al abrir
     if(!open){
       ctx.fillStyle = '#b49a64';
       ctx.fillRect(cx-2, sy+CFG.TILE-22, 5, 4);
       ctx.fillStyle = '#14101c';
       ctx.fillRect(cx-1, sy+CFG.TILE-21, 3, 2);
+    } else if(!Game.exitAnim){
+      const bob = Math.sin(Game.time*0.09)*2;
+      ctx.fillStyle = '#f4e8d0';
+      ctx.globalAlpha = 0.72 + Math.sin(Game.time*0.14)*0.22;
+      ctx.fillRect(cx-1, sy-CFG.TILE-14+bob, 3, 3);
+      ctx.fillStyle = '#d2bd84';
+      ctx.fillRect(cx-3, sy-CFG.TILE-13+bob, 7, 1);
+      ctx.globalAlpha = 1;
     }
   } else if(t==='G'){
     // v9.0 — COMPUERTA con sprite: barras metálicas (gate0) que se retraen
@@ -915,7 +958,7 @@ function drawBossMenor(cx, cy, info, flash){
     ctx.beginPath(); ctx.arc(px, py, 4+t*6, 0, Math.PI*2); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  if(flash) ctx.filter = 'brightness(1.35) saturate(.72)';
+  if(flash) ctx.filter = 'brightness(1.85) saturate(.45)';
   // v11.1+ — sprite procedural lateral (módulo 35)
   const tgt = getActivePlayers()[0];
   const facing = (tgt && (tgt.x + tgt.w/2) > Boss.x + Boss.w/2) ? 1 : -1;
@@ -959,7 +1002,7 @@ function drawBossGuardian(sx, sy, info, flash){
   const fi = Boss.state === 'slam' || Boss.state === 'slam_tell'
     ? Math.min(4, 1 + Math.floor(Game.time*0.2) % 4)
     : (Boss.state === 'charge' ? 3 : Math.floor(Game.time*0.08) % 2);
-  if(flash) ctx.filter = 'brightness(1.35) saturate(.72)';
+  if(flash) ctx.filter = 'brightness(1.85) saturate(.45)';
   // v11.1+ — sprite procedural lateral
   const tgtG = getActivePlayers()[0];
   let facingG = (tgtG && (tgtG.x + tgtG.w/2) > Boss.x + Boss.w/2) ? 1 : -1;
@@ -1007,7 +1050,7 @@ function drawBossEspejo(cx, cy, info, flash){
     ctx.fillRect(px, py, 2, 2);
   }
   ctx.globalAlpha = 1;
-  if(flash) ctx.filter = 'brightness(1.35) saturate(.72)';
+  if(flash) ctx.filter = 'brightness(1.85) saturate(.45)';
   // v11.1+ — sprite procedural lateral
   const tgtE = getActivePlayers()[0];
   const facingE = (tgtE && (tgtE.x + tgtE.w/2) > Boss.x + Boss.w/2) ? 1 : -1;
@@ -1061,7 +1104,7 @@ function drawBossFinal(cx, cy, info, flash){
   }
   ctx.globalAlpha = 1;
   ctx.lineWidth = 1;
-  if(flash) ctx.filter = 'brightness(1.35) saturate(.72)';
+  if(flash) ctx.filter = 'brightness(1.85) saturate(.45)';
   // v11.1+ — sprite procedural lateral
   const tgtF = getActivePlayers()[0];
   const facingF = (tgtF && (tgtF.x + tgtF.w/2) > Boss.x + Boss.w/2) ? 1 : -1;
@@ -1152,11 +1195,57 @@ function drawBoss(){
   if(Boss.alive){
     ctx.save();
     ctx.globalAlpha = Boss.tpAlpha;                      // teletransporte espejo/final
-    // v9.0 — INDICADOR DE SISMO: círculo pulsante donde caerá el Guardián
+    // Telegrafía previa al disparo (Eco Menor / Final fase 1)
+    if(Boss.state === 'shot_tell'){
+      const k = Math.min(1, Boss.stateT / Math.max(1, Boss.shotTell || 22));
+      const r = 42 - k * 24;
+      ctx.strokeStyle = info.glow;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.45 + k * 0.45;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(6, r), 0, Math.PI*2);
+      ctx.stroke();
+      // Núcleo luminoso de disparo inminente
+      ctx.fillStyle = '#fff5dc';
+      ctx.globalAlpha = 0.25 + k * 0.65;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3 + k * 6, 0, Math.PI*2);
+      ctx.fill();
+      for(let i=0;i<4;i++){
+        const a = Game.time*0.14 + i*(Math.PI/2);
+        ctx.fillStyle = '#d2bd84';
+        ctx.fillRect(cx + Math.cos(a)*r - 2, cy + Math.sin(a)*r - 2, 4, 4);
+      }
+      ctx.globalAlpha = Boss.tpAlpha;
+    }
+    // Telegrafía de embestida en el suelo (Guardián)
+    if(Boss.state === 'charge_tell'){
+      const dir = Boss.chargeDir || 1;
+      const laneY = sy + Boss.h - 10;
+      const pulse = 0.45 + 0.35 * Math.sin(Game.time*0.35);
+      ctx.globalAlpha = pulse;
+      for(let i=0;i<5;i++){
+        const lx = cx + dir * (38 + i*26 + ((Game.time*2)%18));
+        ctx.fillStyle = '#bd775d';
+        ctx.fillRect(lx - 4, laneY, 8, 2);
+        ctx.fillRect(lx + dir*3, laneY - 2, 3, 6);
+      }
+      ctx.globalAlpha = Boss.tpAlpha;
+    }
+    // v9.0 — INDICADOR DE SISMO: círculo pulsante + línea guía vertical donde caerá el Guardián
     if(Boss.state === 'slam_tell'){
       const ix = Boss.x + Boss.w/2 - Game.camera.x;
       const iy = Boss.slamTargetY - Game.camera.y;
       const k = Math.min(1, Boss.stateT / 34);
+      ctx.globalAlpha = 0.24 + 0.2*k;
+      ctx.strokeStyle = '#d2bd84';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(ix, sy + Boss.h);
+      ctx.lineTo(ix, iy - 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
       ctx.globalAlpha = 0.35 + 0.3*Math.sin(Game.time*0.3);
       ctx.strokeStyle = '#9b583e';
       ctx.lineWidth = 3;
@@ -1184,25 +1273,97 @@ function drawBoss(){
     else if(Boss.type === 'guardian') drawBossGuardian(sx, sy, info, flash);
     else if(Boss.type === 'espejo') drawBossEspejo(cx, cy, info, flash);
     else drawBossFinal(cx, cy, info, flash);
+
+    // Enlace cristalino sutil entre Espejo/Final y sus clones activos
+    if(Boss.clones.length){
+      ctx.strokeStyle = 'rgba(170,180,173,0.22)';
+      ctx.lineWidth = 1;
+      for(const c of Boss.clones){
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(c.x - Game.camera.x + 9, c.y - Game.camera.y + 13);
+        ctx.stroke();
+      }
+    }
     ctx.restore();
-    // barra de vida del jefe
-    const hpW = 220, hpH = 8;
+
+    // QTE interactivo de resonancia en fase final
+    if(Boss.qte && Boss.qte.active){
+      const k = Boss.qte.t / Boss.qte.maxT;
+      const inSweet = k >= Boss.qte.hitStart && k <= Boss.qte.hitEnd;
+      const sweetR = 34;
+      const curR = 96 - k * 74;
+      ctx.save();
+      // Anillo objetivo fijo
+      ctx.strokeStyle = inSweet ? '#d2bd84' : '#718078';
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.arc(cx, cy, sweetR, 0, Math.PI*2); ctx.stroke();
+      // Anillo que se contrae
+      ctx.strokeStyle = inSweet ? '#f2ece1' : info.glow;
+      ctx.lineWidth = inSweet ? 3 : 2;
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath(); ctx.arc(cx, cy, Math.max(10, curR), 0, Math.PI*2); ctx.stroke();
+      // Aviso legible al pie de la arena
+      const bw = 274, bh = 28, bx = CFG.VIEW_W/2 - bw/2, by = CFG.VIEW_H - 74;
+      ctx.fillStyle = 'rgba(16,23,27,0.92)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = inSweet ? '#d2bd84' : '#586268';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.fillStyle = inSweet ? '#d2bd84' : '#f2ece1';
+      ctx.font = 'bold 11px Silkscreen';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(inSweet ? '¡AHORA! PULSA [E] · RESONANCIA' : 'PULSA [E] AL CERRAR EL ANILLO', CFG.VIEW_W/2, by + bh/2);
+      ctx.restore();
+    }
+
+    // Barra de vida del jefe (mineral pixel-art, fases, hpTrail y ventana de castigo)
+    const maxPhMap = { menor:3, guardian:3, espejo:3, final:4 };
+    const totalPh = maxPhMap[Boss.type] || 3;
+    const hpW = 248, hpH = 9;
     const hpX = CFG.VIEW_W/2 - hpW/2;
-    const hpY = 50;
-    ctx.fillStyle = 'rgba(16,19,17,0.88)';
-    ctx.fillRect(hpX-2, hpY-2, hpW+4, hpH+4);
-    ctx.fillStyle = '#3a3144';
+    const hpY = 48;
+    ctx.fillStyle = 'rgba(16,23,27,0.90)';
+    ctx.fillRect(hpX-4, hpY-4, hpW+8, hpH+8);
+    ctx.strokeStyle = '#586268';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(hpX-3, hpY-3, hpW+6, hpH+6);
+    ctx.fillStyle = '#222e31';
     ctx.fillRect(hpX, hpY, hpW, hpH);
-    const hpFill = (Boss.hp / Boss.maxHp) * hpW;
+    const trailFill = Math.max(0, Math.min(1, (Boss.hpTrail ?? Boss.hp) / Boss.maxHp)) * hpW;
+    ctx.fillStyle = '#d2bd84';
+    ctx.fillRect(hpX, hpY, trailFill, hpH);
+    const hpFill = Math.max(0, Math.min(1, Boss.hp / Boss.maxHp)) * hpW;
     ctx.fillStyle = info.primary;
     ctx.fillRect(hpX, hpY, hpFill, hpH);
     ctx.fillStyle = info.glow;
     ctx.fillRect(hpX, hpY, hpFill, 2);
-    ctx.fillStyle = '#f4e8d0';
+
+    // Pips de fase a la derecha de la barra
+    for(let ph=1; ph<=totalPh; ph++){
+      const px = hpX + hpW + 10 + (ph-1)*10;
+      const alivePh = ph <= (totalPh - Boss.phase + 1);
+      ctx.fillStyle = alivePh ? info.glow : '#394045';
+      ctx.fillRect(px, hpY+1, 6, 7);
+    }
+    // Escudo de emoción a la izquierda
+    ctx.fillStyle = info.primary;
+    ctx.fillRect(hpX - 16, hpY, 10, hpH);
+    ctx.strokeStyle = '#d2bd84';
+    ctx.strokeRect(hpX - 16, hpY, 10, hpH);
+
+    ctx.fillStyle = '#f2ece1';
     ctx.font = '11px Silkscreen';
     ctx.textAlign = 'center';
     const bossNames = { menor:'ECO MENOR', guardian:'GUARDIÁN DEL SILENCIO', espejo:'ESPEJO ROTO', final:'LA VOZ ORIGINAL' };
-    ctx.fillText((bossNames[Boss.type]||'BOSS')+' · FASE '+Boss.phase, CFG.VIEW_W/2, hpY - 6);
+    ctx.fillText((bossNames[Boss.type]||'BOSS')+' · FASE '+Boss.phase+'/'+totalPh, CFG.VIEW_W/2, hpY - 8);
+    if(Boss.state === 'recover'){
+      ctx.fillStyle = '#d2bd84';
+      ctx.font = '9px Silkscreen';
+      ctx.fillText('VULNERABLE · DASH DE IRA', CFG.VIEW_W/2, hpY + hpH + 12);
+    }
   }
   // ---- ondas de choque (Guardián/Final): cresta que corre por el suelo ----
   for(const w of Boss.shockwaves){
@@ -1592,12 +1753,15 @@ function drawPlayer(p){
     // sutil: el personaje subía y bajaba 1px cada ~2s. La respiración
     // ya está en los 4 frames del GIF idle; el bob extra no aportaba
     // nada y rompía la sensación de "anclado al suelo".
+    const isHitFlashing = p.hitFlash > 0 && (p.hitFlash >= 6 || p.hitFlash % 2 === 1);
     const fx = {
       squash: p.squash || 0,
       stretch: p.stretch || 0,
       tilt: p.state==='run' ? Math.max(-0.12, Math.min(0.12, p.vx*0.028))
           : (p.state==='dash' ? p.facing*0.08 : 0),
       bob: 0,
+      hitFlashColor: isHitFlashing ? (p.hitFlashColor || '#fff5dc') : null,
+      hitFlashAlpha: isHitFlashing ? Math.min(0.9, 0.45 + (p.hitFlash / 10) * 0.45) : 0,
     };
     const animFrame = (p.state==='run' || p.state==='walk') ? p.runCycle
                     : (p.state==='crouch' ? p.crouchFrame : p.animTime);
@@ -1610,12 +1774,42 @@ function drawPlayer(p){
       else if(A.phase === 'fade'){ drawAlpha = alpha * Math.max(0, 1 - A.k); }
     }
     // v5.0: P2 tiene look propio (azul) para distinguirlo de un vistazo
-    drawNara(ctx, sx, sy, p.state, animFrame, p.emotion, p.facing, drawAlpha, drawScale,
-      p.isP2 ? P2_LOOK : Game.accessory, fx);
+    // Brillo de impacto (hitFlash) con tinte de silueta + filtro de luminosidad
+    if(isHitFlashing){
+      ctx.save();
+      ctx.filter = 'brightness(2.5) contrast(1.15) saturate(0.25)';
+      drawNara(ctx, sx, sy, p.state, animFrame, p.emotion, p.facing, Math.max(0.88, drawAlpha), drawScale,
+        p.isP2 ? P2_LOOK : Game.accessory, fx);
+      ctx.restore();
+    } else {
+      drawNara(ctx, sx, sy, p.state, animFrame, p.emotion, p.facing, drawAlpha, drawScale,
+        p.isP2 ? P2_LOOK : Game.accessory, fx);
+    }
     // El pelo base sigue teñido por la emoción activa. El mechón/silueta
     // gráfica extra solo aparece durante el pulso de activación.
     const pulse=emotionPulseAlpha(p);
     if(pulse>0)drawNaraHairOverlay(ctx, p, sx, sy, drawAlpha*pulse, drawScale, fx);
+    // Destello pixel-art del brillo de impacto sobre Nara
+    if(p.hitFlash > 0){
+      const hitK = Math.min(1, p.hitFlash / 10);
+      const flashCol = p.hitFlashColor || '#fff5dc';
+      const hcx = Math.round(sx + p.w * 0.5);
+      const hcy = Math.round(sy + p.h * 0.45);
+      const arm = Math.round(10 + (1 - hitK) * 10);
+      ctx.save();
+      ctx.globalAlpha = 0.35 * hitK;
+      ctx.fillStyle = flashCol;
+      ctx.beginPath();
+      ctx.arc(hcx, hcy, Math.round(11 + (1 - hitK) * 7), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.85 * hitK;
+      ctx.fillStyle = '#fff5dc';
+      ctx.fillRect(hcx - arm, hcy - 1, arm * 2, 2);
+      ctx.fillRect(hcx - 1, hcy - arm, 2, arm * 2);
+      ctx.fillStyle = flashCol;
+      ctx.fillRect(hcx - 3, hcy - 3, 6, 6);
+      ctx.restore();
+    }
     // Tomás (Recuerdo): tableau (1 frame, p.tomásTableau) tiene prioridad;
     // si no, presencia mientras dure Miedo + 1 frame de gracia al soltar.
     if(p.tomásTableau === true){
@@ -1644,6 +1838,7 @@ function drawHUDCooldowns(){
 // Carteles compactos, planos y anclados al suelo real del nivel.
 function drawTutorialSigns(){
   ctx.save();
+  const players = typeof getActivePlayers === 'function' ? getActivePlayers() : [Player];
   for(const sign of Game.tutorialSigns||[]){
     const x=sign.worldX-Game.camera.x,y=sign.groundY-Game.camera.y;
     if(x<-24||x>CFG.VIEW_W+24) continue;
@@ -1652,11 +1847,24 @@ function drawTutorialSigns(){
     ctx.fillStyle='#c8b27d';ctx.fillRect(x-14,y-49,28,16);
     ctx.fillStyle='#3b3630';ctx.font='bold 9px Silkscreen';ctx.textAlign='center';
     ctx.fillText('E',x,y-38);
+    let near = false;
+    for(const p of players){
+      if(p && !p.dead && Math.abs((p.x+p.w/2) - sign.worldX) < 64 && Math.abs((p.y+p.h/2) - sign.groundY) < 64){
+        near = true; break;
+      }
+    }
+    if(near){
+      ctx.fillStyle='#e2d2ac';
+      ctx.globalAlpha=0.75 + Math.sin(Game.time*0.18)*0.25;
+      ctx.font='7px Silkscreen';
+      ctx.fillText('LEER',x,y-58);
+      ctx.globalAlpha=1;
+    }
   }
   ctx.restore();
 }
 
-// FUNCIÓN MAESTRA de dibujo: ordena fondo -> tren -> tiles -> decor -> guías -> entidades -> jugadores -> partículas -> niebla -> paneles.
+// FUNCIÓN MAESTRA de dibujo: ordena fondo -> clima atrás -> tren -> tiles -> decor -> guías -> entidades -> jugadores -> partículas -> clima frente -> niebla -> paneles.
 function render(){
   if(typeof updateLevelTimerHUD === 'function') updateLevelTimerHUD();
   ctx.fillStyle = '#131726';
@@ -1674,6 +1882,7 @@ function render(){
   if(Game.state === 'bossIntro'){
     if(Game.currentLevel){
       drawBackground();
+      if(typeof drawWeatherParticles === 'function') drawWeatherParticles(ctx, Game.camera.x, Game.camera.y, CFG.VIEW_W, CFG.VIEW_H, 'back');
       drawTrain();
       drawTiles();
       // v13.24 — GAP A: olas minerales de Ira-sobre-agua-Calma (definidas en
@@ -1685,6 +1894,7 @@ function render(){
       drawFragments();
       drawEchoes();
       drawParticles();
+      if(typeof drawWeatherParticles === 'function') drawWeatherParticles(ctx, Game.camera.x, Game.camera.y, CFG.VIEW_W, CFG.VIEW_H, 'front');
     }
     if(typeof drawBossIntro === 'function') drawBossIntro(ctx, CFG.VIEW_W, CFG.VIEW_H);
     return;
@@ -1695,6 +1905,7 @@ function render(){
   ctx.save();
   ctx.translate(shakeX, shakeY);
   drawBackground();
+  if(typeof drawWeatherParticles === 'function') drawWeatherParticles(ctx, Game.camera.x, Game.camera.y, CFG.VIEW_W, CFG.VIEW_H, 'back');
   // v5.0: tren independiente (espacio-mundo, velocidad constante)
   drawTrain();
   drawTiles();
@@ -1714,6 +1925,8 @@ function render(){
   if(typeof drawBrotherNPC === 'function') drawBrotherNPC();
   for(const p of getActivePlayers()) drawPlayer(p);
   drawParticles();
+  if(typeof drawImpactRings === 'function') drawImpactRings(ctx);
+  if(typeof drawWeatherParticles === 'function') drawWeatherParticles(ctx, Game.camera.x, Game.camera.y, CFG.VIEW_W, CFG.VIEW_H, 'front');
   // v13.21 — Textos flotantes de combate (coords de mundo, dentro
   // del bloque con shake aplicado para que se muevan con la cámara).
   if(typeof drawFloatingTexts === 'function') drawFloatingTexts(ctx);
@@ -1724,12 +1937,12 @@ function render(){
     ctx.fillRect(0,0,CFG.VIEW_W,CFG.VIEW_H);
     ctx.globalAlpha = 1;
   }
-  // v4.0: niebla ambiental inferior (profundidad atmosférica)
+  // v4.0: niebla ambiental inferior contenida (el clima dinámico aporta profundidad por capas)
   {
     const info = EMOTION_INFO[Player.emotion];
-    ctx.globalAlpha=0.24;
+    ctx.globalAlpha=0.15;
     ctx.fillStyle = info.fog;
-    ctx.fillRect(0, CFG.VIEW_H*0.58, CFG.VIEW_W, CFG.VIEW_H*0.42);
+    ctx.fillRect(0, CFG.VIEW_H*0.62, CFG.VIEW_W, CFG.VIEW_H*0.38);
     ctx.globalAlpha=1;
   }
   ctx.restore();

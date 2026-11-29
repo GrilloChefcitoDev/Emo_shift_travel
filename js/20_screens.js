@@ -15,16 +15,63 @@ function hideAllOverlays(){
   document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
 }
 
-let _creditsTimer=null,_creditsLastTime=0,_creditsPauseUntil=0;
+let _creditsTimer=null,_creditsLastTime=0,_creditsPauseUntil=0,_creditsSpeed=1,_creditsPaused=false,_creditsBgRaf=null;
 let _journeyResizeObserver=null;
-function stopCreditsRoll(){if(_creditsTimer){clearInterval(_creditsTimer);_creditsTimer=null;}}
+function stopCreditsRoll(){
+  if(_creditsTimer){clearInterval(_creditsTimer);_creditsTimer=null;}
+  if(_creditsBgRaf){cancelAnimationFrame(_creditsBgRaf);_creditsBgRaf=null;}
+}
+function drawCreditsBackdrop(nowSec){
+  const cv=document.getElementById('creditsBgCanvas');
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  const W=cv.width,H=cv.height;
+  ctx.fillStyle='#0d1418';ctx.fillRect(0,0,W,H);
+  // Bandas nocturnas de cielo mineral
+  ctx.fillStyle='#131e24';ctx.fillRect(0,H*0.25,W,H*0.35);
+  ctx.fillStyle='#19262b';ctx.fillRect(0,H*0.60,W,H*0.40);
+  // Estrellas con titileo suave
+  for(let i=0;i<54;i++){
+    const a=0.22+0.45*(0.5+0.5*Math.sin(nowSec*1.4+i*1.9));
+    ctx.fillStyle=i%4===0?`rgba(210,189,132,${a.toFixed(2)})`:`rgba(220,214,196,${(a*0.75).toFixed(2)})`;
+    ctx.fillRect((i*137)%W,(i*59)%Math.floor(H*0.62),i%6===0?2:1,i%6===0?2:1);
+  }
+  // Viaducto y tren silencioso de fin de viaje
+  const vy=Math.floor(H*0.78);
+  ctx.fillStyle='#10181c';ctx.fillRect(0,vy,W,6);
+  for(let x=24;x<W;x+=96)ctx.fillRect(x,vy+6,14,H-vy);
+  const tx=((nowSec*28)%(W+320))-320;
+  ctx.fillStyle='#243136';ctx.fillRect(tx,vy-20,220,18);
+  ctx.fillStyle='#68746b';ctx.fillRect(tx,vy-22,220,2);
+  for(let c=0;c<5;c++){
+    ctx.fillStyle='#b89e61';ctx.fillRect(tx+14+c*40,vy-16,22,8);
+    ctx.fillStyle='#182226';ctx.fillRect(tx+16+c*40,vy-14,18,4);
+  }
+}
 function showCreditsScreen(){
   hideAllOverlays();
   const screen=document.getElementById('creditsScreen'),roll=document.getElementById('creditsRoll');
   if(!screen||!roll)return;
   screen.classList.add('show');roll.scrollTop=0;roll.focus({preventScroll:true});
-  _creditsPauseUntil=performance.now()+1800;_creditsLastTime=performance.now();stopCreditsRoll();
-  const pause=()=>{_creditsPauseUntil=performance.now()+3200;};
+  _creditsSpeed=1;_creditsPaused=false;
+  _creditsPauseUntil=performance.now()+1100;_creditsLastTime=performance.now();stopCreditsRoll();
+  const pauseBtn=document.getElementById('btnCreditsPause');
+  const speedBtn=document.getElementById('btnCreditsSpeed');
+  const syncBtns=()=>{
+    if(pauseBtn) pauseBtn.textContent=_creditsPaused?'REANUDAR':'PAUSAR';
+    if(speedBtn) speedBtn.textContent=_creditsSpeed+'×';
+  };
+  syncBtns();
+  if(pauseBtn && !pauseBtn.dataset.bound){
+    pauseBtn.addEventListener('click',()=>{_creditsPaused=!_creditsPaused;syncBtns();});
+    pauseBtn.dataset.bound='true';
+  }
+  if(speedBtn && !speedBtn.dataset.bound){
+    speedBtn.addEventListener('click',()=>{_creditsSpeed=_creditsSpeed===1?2:1;syncBtns();});
+    speedBtn.dataset.bound='true';
+  }
+  const pause=()=>{_creditsPauseUntil=performance.now()+2600;};
   if(!roll.dataset.controlsBound){
     roll.addEventListener('wheel',pause,{passive:true});roll.addEventListener('touchstart',pause,{passive:true});
     roll.addEventListener('pointerdown',pause);roll.addEventListener('keydown',pause);roll.dataset.controlsBound='true';
@@ -32,10 +79,16 @@ function showCreditsScreen(){
   _creditsTimer=setInterval(()=>{
     const now=performance.now(),dt=Math.min(80,now-_creditsLastTime);_creditsLastTime=now;
     if(!screen.classList.contains('show')){stopCreditsRoll();return;}
-    if(now<_creditsPauseUntil)return;
+    if(_creditsPaused||now<_creditsPauseUntil)return;
     const max=roll.scrollHeight-roll.clientHeight;
-    if(roll.scrollTop<max)roll.scrollTop=Math.min(max,roll.scrollTop+dt*.007);
-  },50);
+    if(roll.scrollTop<max)roll.scrollTop=Math.min(max,roll.scrollTop+dt*0.022*_creditsSpeed);
+  },32);
+  const animBg=(now)=>{
+    if(!screen.classList.contains('show')){_creditsBgRaf=null;return;}
+    drawCreditsBackdrop(now*0.001);
+    _creditsBgRaf=requestAnimationFrame(animBg);
+  };
+  _creditsBgRaf=requestAnimationFrame(animBg);
 }
 
 // Muestra el menú principal y oculta el resto de pantallas.
@@ -175,9 +228,16 @@ function showLevelSelect(){
     const mark=completed?'✓':(lvl.isBoss?'✦':(lvl.isSecret?'◇':'◆'));
     const name=document.createElement('span');name.className='lvl-copy world-map-node-copy';
     const label=lvl.isSecret?'RECUERDO OCULTO':(lvl.isBoss?'ENCUENTRO · ':'')+'CAPÍTULO '+lvl.world+' · '+(worldNamesShort[lvl.world]||'ESTACIÓN');
-    name.innerHTML='<span class="lvl-num"></span><span class="lvl-name"></span>'+(lvl.subtitle?'<span class="lvl-sub"></span>':'')+(lvl.isRoute?'<span class="lvl-chip">RUTA ALTERNA</span>':'');
+    const bestSec = Game.bestTimes && Game.bestTimes[k];
+    const hasKeepsake = lvl.keepsakeName && Game.keepsakesFound && Game.keepsakesFound.some(x=>x.startsWith(k+':'));
+    const metaParts = [];
+    if(lvl.subtitle) metaParts.push(lvl.subtitle);
+    if(typeof bestSec === 'number' && bestSec > 0 && typeof formatLevelTime === 'function') metaParts.push(formatLevelTime(bestSec));
+    if(lvl.keepsakeName) metaParts.push(hasKeepsake ? '◆ Reliquia' : '◇ Reliquia');
+    const subText = metaParts.join(' · ');
+    name.innerHTML='<span class="lvl-num"></span><span class="lvl-name"></span>'+(subText?'<span class="lvl-sub"></span>':'')+(lvl.isRoute?'<span class="lvl-chip">RUTA ALTERNA</span>':'');
     name.querySelector('.lvl-num').textContent=label;name.querySelector('.lvl-name').textContent=lvl.name;
-    if(lvl.subtitle)name.querySelector('.lvl-sub').textContent=lvl.subtitle;
+    if(subText)name.querySelector('.lvl-sub').textContent=subText;
     const icon=document.createElement('span');icon.className='lvl-mark';icon.textContent=unlocked?mark:'· · ·';
     card.append(icon,name);card.setAttribute('aria-label',(unlocked?'Abrir ':'Nivel bloqueado: ')+lvl.name+(completed?', completado':''));
     // Los destinos cerrados siguen siendo enfocables para leer su nombre y
@@ -190,10 +250,11 @@ function showLevelSelect(){
   let boardHeight=28;
   worlds.forEach((world,worldIndex)=>{
     const biomeKeys=mainKeys.filter(key=>LEVELS[key].world===world).sort((a,b)=>(rankMap.get(a)-rankMap.get(b))||(orderIndex.get(a)-orderIndex.get(b)));
+    const doneBiome=biomeKeys.filter(key=>Game.completedLevels.includes(key)).length;
     const rows=Math.ceil(biomeKeys.length/3),top=boardHeight,regionHeight=Math.max(300,rows*180+108);
     const biome=document.createElement('section');biome.className='world-map-biome biome-'+world;biome.dataset.world=String(world);biome.style.top=top+'px';biome.style.height=regionHeight+'px';
     biome.setAttribute('aria-label','Bioma '+world+': '+(worldNames[world]||'Estación'));
-    const title=document.createElement('h3');title.className='world-map-biome-label';title.textContent='ZONA '+String(world).padStart(2,'0')+' · '+(worldNames[world]||'ESTACIÓN');biome.appendChild(title);board.appendChild(biome);
+    const title=document.createElement('h3');title.className='world-map-biome-label';title.textContent='ZONA '+String(world).padStart(2,'0')+' · '+(worldNames[world]||'ESTACIÓN')+' · '+doneBiome+'/'+biomeKeys.length;biome.appendChild(title);board.appendChild(biome);
     biomeKeys.forEach((key,index)=>{
       const row=Math.floor(index/3),rawColumn=index%3,column=row%2===0?rawColumn:2-rawColumn;
       const point={world,x:xColumns[column],y:top+102+row*180,row,column};
@@ -252,8 +313,6 @@ function drawJourneyLinks(map){
   if(!map?.isConnected)return;
   map.querySelector('.journey-links, .world-map-links')?.remove();
   const mapRect=map.getBoundingClientRect();
-  const viewport=map.parentElement?.getBoundingClientRect();
-  const onScreen=rect=>!viewport||(rect.top>=viewport.top+8&&rect.bottom<=viewport.bottom-8);
   const width=Math.max(map.scrollWidth,mapRect.width),height=Math.max(map.scrollHeight,mapRect.height);
   if(!width||!height)return;
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -274,9 +333,7 @@ function drawJourneyLinks(map){
     const source=map.querySelector(`[data-level-key="${sourceKey}"]`),target=map.querySelector(`[data-level-key="${targetKey}"]`);
     if(!source||!target)return;
     const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
-    // Solo dibuja el tramo cuando sus dos estaciones están dentro del área
-    // visible; al desplazarse, el evento de scroll reconstruye el recorrido.
-    if(!onScreen(a)||!onScreen(b))return;
+    if(!a.width||!b.width)return;
     const x1=a.left-mapRect.left+a.width/2,y1=a.top-mapRect.top+a.height/2;
     const x2=b.left-mapRect.left+b.width/2,y2=b.top-mapRect.top+b.height/2;
     const dx=x2-x1,dy=y2-y1;

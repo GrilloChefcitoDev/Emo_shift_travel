@@ -69,8 +69,13 @@ function initUI(){
   document.getElementById('btnCredits').addEventListener('click', () => { Audio.init(); Audio.resume(); Audio.sfx('menuSelect'); showCreditsScreen(); });
 
   // Story
-  document.getElementById('storyNext').addEventListener('click', () => { Audio.sfx('menu'); storyIndex++; renderStoryFrame(); });
+  document.getElementById('storyNext').addEventListener('click', () => {
+    if(typeof advanceStoryBeat === 'function') advanceStoryBeat();
+    else { Audio.sfx('menu'); storyIndex++; renderStoryFrame(); }
+  });
   document.getElementById('storySkip').addEventListener('click', () => { Audio.sfx('menu'); storyIndex = STORY_INTRO.length; renderStoryFrame(); });
+  const storyQteBtn = document.getElementById('storyQteBtn');
+  if(storyQteBtn) storyQteBtn.addEventListener('click', () => { if(typeof triggerStoryQTE === 'function') triggerStoryQTE(); });
 
   // Difficulty
   document.querySelectorAll('#difficultySelect .diff-card').forEach(card => {
@@ -149,7 +154,10 @@ function initUI(){
   document.getElementById('btnQuitToMenu').addEventListener('click', () => { Audio.sfx('menuSelect'); quitToMenu(); });
 
   // Cinematic
-  document.getElementById('cinemaNext').addEventListener('click', () => { Audio.sfx('menu'); cinemaIndex++; renderCinematicFrame(); });
+  document.getElementById('cinemaNext').addEventListener('click', () => {
+    if(typeof advanceCinematic === 'function') advanceCinematic();
+    else { Audio.sfx('menu'); cinemaIndex++; renderCinematicFrame(); }
+  });
 
   // Game over
   document.getElementById('btnRetry').addEventListener('click', () => { Audio.sfx('menuSelect'); hideAllOverlays(); restartLevel(); });

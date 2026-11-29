@@ -1306,3 +1306,141 @@ body{font-family:var(--font-pixel);font-size:14px}
   #inventoryScreen .inv-name{font-size:9px;min-height:24px}
   #inventoryScreen .inv-stats{gap:5px 9px}
 }
+
+/* v13.28 — Story QTE & progreso, Tienda Kiosk + equipar, Inventario 3 pestañas, Créditos con escenario */
+#storyIntro .story-meta{
+  width:min(94vw,1024px);display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px
+}
+#storyIntro .story-meta .chapter{margin:0!important;text-align:left!important}
+#storyIntro .story-progress{font:700 11px/1.4 var(--font-pixel);color:var(--gold);white-space:nowrap}
+#storyIntro .story-progress-bar{
+  width:min(94vw,1024px);height:6px;background:#192326;border:1px solid #4e5d5b;margin-bottom:10px
+}
+#storyIntro #storyBarFill{height:100%;width:0%;background:var(--gold);transition:width .2s steps(6,end)}
+#storyIntro .story-qte{
+  width:min(94vw,760px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
+  margin:0 auto 10px;padding:8px 12px;background:#192326;border:2px solid #9a8059;box-shadow:3px 3px 0 #0c1215
+}
+#storyIntro .story-qte.hit{border-color:#75948a;background:#20302b}
+#storyIntro .story-qte-text{font:700 10px/1.4 var(--font-pixel);color:#e7dfc9}
+#storyIntro .story-qte-track{position:relative;flex:1 1 180px;min-width:160px;height:14px;background:#10171b;border:2px solid #4e5d5b}
+#storyIntro .story-qte-sweet{position:absolute;left:30%;width:42%;top:0;bottom:0;background:rgba(184,158,97,.32);border-left:2px solid #d2bd84;border-right:2px solid #d2bd84}
+#storyIntro .story-qte-cursor{position:absolute;top:-2px;bottom:-2px;width:12%;left:0%;background:#bd775d;border:1px solid #e7dfc9}
+#storyIntro #storyQteBtn{min-height:36px;white-space:nowrap}
+#storyIntro .story-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+#storyIntro .story-actions .btn{margin:0;white-space:nowrap}
+
+/* Tienda: cabecera animada, niveles y equipar cosméticos */
+.shop-kiosk-canvas{
+  width:128px;height:48px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges;
+  border:2px solid #71836a;background:#152024;box-shadow:2px 2px 0 #10171b
+}
+.shop-tabs button{white-space:nowrap}
+.shop-pips{display:flex;gap:4px;margin-top:6px}
+.shop-pip{width:14px;height:6px;background:#192326;border:1px solid #58665b}
+.shop-pip.filled{background:#d2bd84;border-color:#f0dfbd}
+.shop-card.equipped{border-color:#d2bd84!important;background:#31423e!important}
+.shop-card.just-bought{animation:shopFlash .45s steps(4,end)}
+@keyframes shopFlash{
+  0%{transform:translateY(-3px);border-color:#f6eccb}
+  50%{transform:translateY(0);border-color:#d2bd84}
+  100%{transform:translateY(0)}
+}
+.shop-buy{white-space:nowrap}
+.shop-buy.shop-equip{background:#34504a!important;border-color:#9db9a3!important;color:#f3e5be!important}
+.shop-buy.shop-equip:hover{background:#476a61!important;border-color:#d2bd84!important}
+
+/* Inventario: 3 pestañas, poderes, mejoras y reliquias */
+#inventoryScreen .inv-panel{width:min(94vw,660px);max-height:min(88dvh,590px)}
+.inv-tabs{
+  display:flex;gap:6px;justify-content:center;margin:0 auto 12px;width:min(100%,520px)
+}
+.inv-tab{
+  flex:1;min-height:40px;padding:6px 8px;background:#222e31;border:2px solid #4e5d5b;
+  color:#c2bca8;font:700 10px/1.4 var(--font-pixel);white-space:nowrap;cursor:pointer
+}
+.inv-tab:hover{background:#2d3d40;border-color:#9aa08a;color:#e7dfc9}
+.inv-tab.active{background:#3a4b45;border-color:#d2bd84;color:#f5ecd6;box-shadow:inset 0 -3px #638f83}
+.inv-tab:focus-visible{outline:2px solid #d2bd84;outline-offset:2px}
+#inventoryScreen .inv-grid[data-tab="powers"],
+#inventoryScreen .inv-grid[data-tab="relics"]{
+  display:block!important;width:min(100%,540px)!important;grid-auto-rows:auto!important;margin:0 auto 12px!important
+}
+.inv-canvas-wrap{display:flex;align-items:center;justify-content:center;height:40px;margin:6px auto 2px}
+.inv-icon-canvas{width:36px;height:36px;image-rendering:pixelated;image-rendering:crisp-edges}
+.inv-icon-canvas.empty-icon{opacity:.38;filter:grayscale(1)}
+.inv-icon-glyph{font-size:24px;color:var(--gold)}
+.inv-powers-view,.inv-relics-view{display:flex;flex-direction:column;gap:10px;text-align:left}
+.inv-emotions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.inv-power-card{
+  padding:8px 10px;background:#222e31;border:2px solid #5a675f;box-shadow:2px 2px 0 #10171b
+}
+.inv-power-card.active{background:#2d3d3c;box-shadow:inset 0 -3px #d2bd84,2px 2px 0 #10171b}
+.inv-power-card.locked{opacity:.5;border-style:dashed}
+.inv-power-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font:700 10px/1.4 var(--font-pixel);color:#e7dfc9}
+.inv-power-key{color:#d2bd84}
+.inv-power-sub{margin-top:4px;font:10px/1.4 var(--font-reading);color:#c2bca8}
+.inv-upgrades-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:8px 10px;background:#192326;border:2px solid #4e5d5b}
+.inv-upg-row{display:flex;align-items:center;gap:6px;font:10px/1.4 var(--font-pixel);color:#d0d2c8}
+.inv-upg-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv-upg-pips{display:flex;gap:3px}
+.inv-pip{width:9px;height:6px;background:#10171b;border:1px solid #4e5d5b}
+.inv-pip.filled{background:#d2bd84;border-color:#f0dfbd}
+.inv-upg-lvl{color:#d2bd84;min-width:26px;text-align:right}
+.inv-relics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.inv-relic-card{
+  padding:10px 8px;background:#222e31;border:2px dashed #5a675f;text-align:center;color:#9aa08a
+}
+.inv-relic-card.found{border-style:solid;border-color:#d2bd84;background:#2c3b36;color:#e7dfc9}
+.inv-relic-mark{font-size:20px;color:#d2bd84;margin-bottom:4px}
+.inv-relic-title{font:700 10px/1.4 var(--font-pixel);min-height:28px}
+.inv-relic-loc{margin-top:4px;font:9px/1.4 var(--font-pixel);color:#9db9a3}
+.inv-memories-summary{padding:10px 12px;background:#192326;border:2px solid #4e5d5b;text-align:center}
+.inv-mem-count{font:700 11px/1.5 var(--font-pixel);color:#d2bd84;margin-bottom:4px}
+.inv-mem-list{font:11px/1.5 var(--font-reading);color:#c2bca8}
+
+/* Créditos: lienzo nocturno y barra de controles */
+#creditsScreen{padding:0 16px 84px!important}
+#creditsBgCanvas{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0;
+  image-rendering:pixelated;image-rendering:crisp-edges;opacity:.88
+}
+#creditsScreen .credits-roll{position:relative;z-index:1;background:transparent!important}
+#creditsScreen .credits-controls{
+  position:absolute;right:20px;bottom:14px;z-index:4;display:flex;align-items:center;gap:8px;
+  padding:6px 8px;background:rgba(16,23,27,.92);border:2px solid #4e5d5b;box-shadow:3px 3px 0 #0a0f12
+}
+#creditsScreen .credits-controls .btn{position:static!important;margin:0!important;min-height:40px;white-space:nowrap;box-shadow:none!important}
+
+@media(max-width:720px){
+  .shop-kiosk-canvas{display:none}
+  .inv-tabs{gap:4px}
+  .inv-tab{font-size:9px;min-height:44px;padding:4px}
+  .inv-emotions-grid,.inv-upgrades-strip,.inv-relics-grid{grid-template-columns:1fr}
+  #creditsScreen .credits-controls{left:10px;right:10px;bottom:8px;justify-content:center;flex-wrap:wrap}
+}
+
+/* v13.29 — Polish AAA UI/UX: tabular-nums, vista previa de sacudida y tactilidad mineral */
+.opt-row .val,.shop-wallet strong,#upgPts,.v-stats,.death-stats,#fragCount,#fragTotal{font-variant-numeric:tabular-nums}
+.opt-row .val{min-width:72px}
+#optionsScreen .options-list.shake-preview{animation:optShakePreview .16s steps(4,end)}
+@keyframes optShakePreview{
+  0%{transform:translate(var(--preview-px,2px),calc(var(--preview-px,2px)*-0.5))}
+  25%{transform:translate(calc(var(--preview-px,2px)*-1),var(--preview-px,2px))}
+  50%{transform:translate(var(--preview-px,2px),0)}
+  75%{transform:translate(calc(var(--preview-px,2px)*-0.6),calc(var(--preview-px,2px)*-0.6))}
+  100%{transform:translate(0,0)}
+}
+#optionsScreen .opt-row{transition:border-color 140ms ease,background-color 140ms ease}
+#optionsScreen .opt-row:hover{border-color:#8a7d62;background:#202b2f}
+.btn,.btn-v19,.shop-buy,.shop-close,.inv-tab{transition:transform 120ms steps(2),border-color 140ms ease,background-color 140ms ease,color 140ms ease}
+.level-timer{box-shadow:2px 2px 0 rgba(10,14,18,.65)}
+.hp-bar{transition:border-color 140ms ease,background-color 140ms ease}
+.hp-bar.hp-hurt{animation:hpBarHurt .18s steps(3,end);border-color:var(--ira-light);background:rgba(72,22,20,.9)}
+@keyframes hpBarHurt{
+  0%{transform:translate(-2px,0)}
+  35%{transform:translate(2px,-1px)}
+  70%{transform:translate(-1px,1px)}
+  100%{transform:translate(0,0)}
+}
+

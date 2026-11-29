@@ -45,6 +45,8 @@ function loadLevel(key){
   Game.checkpoints = [];
   Game.echoes = [];
   Game.particles = [];
+  Game.floatingTexts = [];
+  Game.impactRings = [];
   Game.steamColumns = {};
   Game.valveState = {};
   Game.camera = {x:0,y:0,shake:0};
@@ -55,6 +57,7 @@ function loadLevel(key){
   initTileState();
   initGuides();   // v5.0: faroles-guía del nivel
   initTrain();    // v5.0: tren independiente en espacio-mundo
+  if(typeof initLevelWeather === 'function') initLevelWeather();
   const data = Game.currentLevel.data;
   for(let y=0;y<data.length;y++){
     for(let x=0;x<data[y].length;x++){
@@ -122,6 +125,8 @@ function loadLevel(key){
   // v13.15 — Actualizar candados de emociones bloqueadas
   if(typeof updateEmotionLocksUI === 'function') updateEmotionLocksUI();
   if(typeof updateLevelTimerHUD === 'function') updateLevelTimerHUD();
+  const _hpResetEl = document.getElementById('hpBar');
+  if(_hpResetEl){ _hpResetEl.dataset.renderedKey = ''; delete _hpResetEl.dataset.lastHp; _hpResetEl.classList.remove('hp-hurt'); }
   updateHpBar();
   document.getElementById('p2Hud').classList.toggle('show', Game.coopMode);
   // v9.0 — MÚSICA REAL: cada tipo de nivel tiene su pista MP3.
@@ -139,6 +144,7 @@ function loadLevel(key){
       L10:'garden', L11:'garden', L12:'home', L13:'archive',
       L14:'garden', L15:'water', L16:'home', L17:'archive',
       L18:'bus', L19:'home', L20:'hospital', L21:'hospital',
+      L22:'archive', L23:'garden', L24:'station',
       S1:'home', S2:'station', S3:'station', S4:'archive',
       S5:'mirror', S6:'mirror'
     };
@@ -170,6 +176,11 @@ function readTutorialSign(p){
 // Corazones pixel-art: la condición se vuelve más frágil al bajar la salud.
 function updateHpBar(){
   const hpBar=document.getElementById('hpBar'); if(!hpBar)return;
+  const key = Player.hp + '|' + Player.maxHp;
+  if(hpBar.dataset.renderedKey === key) return;
+  const prevHp = Number(hpBar.dataset.lastHp);
+  hpBar.dataset.renderedKey = key;
+  hpBar.dataset.lastHp = String(Player.hp);
   hpBar.innerHTML='';
   for(let i=0;i<Player.maxHp;i++){
     const heart=document.createElement('img');
@@ -185,6 +196,11 @@ function updateHpBar(){
     hpBar.appendChild(heart);
   }
   hpBar.setAttribute('aria-label','Vida '+Player.hp+' de '+Player.maxHp);
+  if(!isNaN(prevHp) && Player.hp < prevHp){
+    hpBar.classList.remove('hp-hurt');
+    void hpBar.offsetWidth;
+    hpBar.classList.add('hp-hurt');
+  }
 }
 
 // ============================================================

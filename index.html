@@ -62,11 +62,25 @@
   <!-- STORY INTRO -->
   <div class="overlay" id="storyIntro">
     <div class="story-scene">
+      <div class="story-meta">
+        <div class="chapter" id="storyChapter">PRÓLOGO</div>
+        <span class="story-progress" id="storyProgress">1 / 15</span>
+      </div>
+      <div class="story-progress-bar" aria-hidden="true"><div id="storyBarFill"></div></div>
       <canvas id="storyCanvas" width="640" height="300" style="image-rendering:pixelated;border:1px solid var(--border);margin-bottom:12px;"></canvas>
-      <div class="chapter" id="storyChapter">PRÓLOGO</div>
+      <div class="story-qte" id="storyQte" style="display:none">
+        <span class="story-qte-text" id="storyQteText">PULSO DE CINTA · PULSA [E] AL PASAR POR EL CENTRO</span>
+        <div class="story-qte-track" aria-hidden="true">
+          <div class="story-qte-sweet"></div>
+          <div class="story-qte-cursor" id="storyQteCursor"></div>
+        </div>
+        <button type="button" class="btn small" id="storyQteBtn">SINCRONIZAR [E]</button>
+      </div>
       <div class="story-text" id="storyText"></div>
-      <button class="btn secondary" id="storyNext">CONTINUAR</button>
-      <button class="btn small" id="storySkip" style="margin-top:8px;">SALTAR</button>
+      <div class="story-actions">
+        <button class="btn secondary" id="storyNext">CONTINUAR</button>
+        <button class="btn small" id="storySkip">SALTAR</button>
+      </div>
     </div>
   </div>
 
@@ -242,6 +256,7 @@
       <header class="shop-header">
         <div class="shop-sign" aria-hidden="true"><span>✦</span></div>
         <div class="shop-title-wrap"><div class="shop-kicker">PUESTO DEL ANDÉN</div><h1>RECUERDOS ÚTILES</h1><div id="shopLocationName">MÁQUINA EXPENDEDORA</div></div>
+        <canvas class="shop-kiosk-canvas" id="shopKioskCanvas" width="128" height="48" aria-hidden="true"></canvas>
         <div class="shop-wallet"><span class="wallet-token" aria-hidden="true">◆</span><span><small>TUS PTS</small><strong id="shopMemoryPts">0</strong></span></div>
       </header>
       <nav class="shop-tabs" aria-label="Categorías de la tienda">
@@ -254,15 +269,20 @@
     </section>
   </div>
 
-  <!-- INVENTORY: pausa translúcida sobre el mundo, sin ranuras vacías -->
+  <!-- INVENTORY: pausa translúcida sobre el mundo con 3 pestañas -->
   <div class="overlay" id="inventoryScreen" aria-label="Inventario; el mundo permanece visible detrás">
     <div class="inv-panel">
-      <div class="screen-kicker">OBJETOS DE VIAJE</div>
+      <div class="screen-kicker">CUADERNO DE VIAJE</div>
       <h1>INVENTARIO</h1>
-      <h2>TUS OBJETOS</h2>
+      <h2>CONSUMIBLES DE VIAJE</h2>
+      <nav class="inv-tabs" aria-label="Secciones del inventario">
+        <button type="button" class="inv-tab active" data-inv-tab="items" aria-pressed="true">[1] OBJETOS</button>
+        <button type="button" class="inv-tab" data-inv-tab="powers" aria-pressed="false">[2] PODERES</button>
+        <button type="button" class="inv-tab" data-inv-tab="relics" aria-pressed="false">[3] RELIQUIAS</button>
+      </nav>
       <div class="inv-grid" id="invGrid"></div>
       <div class="inv-tip" id="invTip" aria-live="polite">Elige un objeto para ver qué hace.</div>
-      <div class="inv-help">FLECHAS · ELEGIR   ENTER · USAR   P · POCIÓN</div>
+      <div class="inv-help">1-3 · PESTAÑAS   FLECHAS · ELEGIR   ENTER · USAR   P · POCIÓN</div>
       <div class="inv-stats">
         <span>VIDA <strong id="invLife">3/3</strong></span>
         <span>MEMORIA <strong id="invPts">0 pts</strong></span>
@@ -272,8 +292,9 @@
     </div>
   </div>
 
-  <!-- CREDITS v13.20 — Rediseñado sin Kevin/Camila/Natalia -->
+  <!-- CREDITS v13.26 — Fondo viaducto + controles interactivos -->
   <div class="overlay" id="creditsScreen">
+    <canvas id="creditsBgCanvas" width="960" height="540" aria-hidden="true"></canvas>
     <div class="credits-roll" id="creditsRoll" tabindex="0" aria-label="Créditos; puedes desplazarte en ambas direcciones">
       <div class="credits-content">
         <div class="logo-final">EMO-SHIFT TRAVEL</div>
@@ -283,14 +304,18 @@
         <div class="credit-section"><div class="credit-role">INTELIGENCIAS ARTIFICIALES QUE APOYARON</div><div class="credit-name">Z.AI</div><div class="credit-detail">Asistencia en programación · Optimización · Estructura del proyecto</div></div>
         <div class="credit-section"><div class="credit-name">OPENAI</div><div class="credit-detail">Asistencia en programación · Generación de contenido · Diseño de sistemas</div></div>
         <div class="credit-section"><div class="credit-role">AUDIO</div><div class="credit-name">GOOGLE FLOW MUSIC</div><div class="credit-detail">Música · Efectos de sonido · Diseño sonoro</div></div>
-        <div class="credit-section"><div class="credit-role">NIVELES</div><div class="credit-detail">21 niveles de campaña · rutas alternativas · secretos · 4 jefes · 3 finales</div></div>
+        <div class="credit-section"><div class="credit-role">NIVELES</div><div class="credit-detail">24 niveles de campaña · rutas alternativas · 6 secretos · 4 jefes · 3 finales</div></div>
         <div class="credit-section"><div class="credit-role">AGRADECIMIENTOS</div><div class="credit-detail">A quienes acompañan, cuidan y se atreven a preguntar cómo está alguien.</div></div>
         <div class="credit-section"><div class="credit-role">RECURSOS DE TERCEROS</div><div class="credit-name">JASON KOTTKE — SILKSCREEN</div><div class="credit-detail">SIL Open Font License 1.1 · assets/fonts/</div></div>
         <div class="credit-section"><div class="credit-detail">Recursos externos de itch.io. Consulta el registro de licencias del proyecto.</div></div>
         <div class="credit-section"><div class="credit-detail">© 2026 Grillo Studio. Todos los recuerdos reservados.</div></div>
       </div>
     </div>
-    <button class="btn secondary credits-back" id="btnBackFromCredits">VOLVER AL MENÚ</button>
+    <div class="credits-controls">
+      <button class="btn small" id="btnCreditsPause" type="button">PAUSAR</button>
+      <button class="btn small" id="btnCreditsSpeed" type="button">1×</button>
+      <button class="btn secondary credits-back" id="btnBackFromCredits" type="button">VOLVER AL MENÚ</button>
+    </div>
   </div>
 </div>
 <div id="tooSmallNotice">

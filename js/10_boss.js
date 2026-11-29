@@ -30,6 +30,10 @@ const Boss = {
   pylons:[],           // pilares de silencio (Guardián fase 3)
   tpAlpha:1,           // transparencia durante el teletransporte
   defeatTimer:0,       // v12.9 — permite terminar la disolución del Eco Menor
+  hpTrail:12,          // estela suave de daño en barra HUD
+  shotTell:0,          // duración de telegrafía previa al disparo
+  pendingShotPhase:1,  // fase pendiente del disparo
+  qte:null,            // QTE de resonancia al quebrar hacia la última fase
 };
 
 // Prepara la pelea de jefe al entrar al nivel: vida, fase, posición, estado inicial y contadores del logro "impecable".
@@ -53,6 +57,7 @@ function initBoss(){
   Boss.vx = 0; Boss.vy = 0;
   Boss.maxHp = d.hp;
   Boss.hp = Boss.maxHp;
+  Boss.hpTrail = Boss.maxHp;
   Boss.phase = 1;
   Boss.stateTimer = 0;
   Boss.attackTimer = 90;
@@ -66,6 +71,9 @@ function initBoss(){
   Boss.pylons = [];
   Boss.tpAlpha = 1;
   Boss.defeatTimer = 0;
+  Boss.shotTell = 0;
+  Boss.pendingShotPhase = 1;
+  Boss.qte = null;
   Boss.espejoSide = -1;
   Boss.espejoAttackIndex = 0;
   Boss.slamTargetY = 0;   // v9: Y del suelo donde caerá el sismo (indicador)
@@ -84,11 +92,19 @@ function bossPhaseEmotion(){
   return phases[Boss.phase-1] || 'ira';
 }
 
+function startShotTell(ph){
+  Boss.state = 'shot_tell';
+  Boss.stateT = 0;
+  Boss.pendingShotPhase = ph;
+  Boss.shotTell = ph >= 3 ? 26 : 22;
+  Audio.sfx('crouch');
+}
+
 // Elige el ataque siguiente según el TIPO de jefe y su fase (mecánicas únicas por jefe).
 function chooseAttack(){
   const ph = Boss.phase;
   if(Boss.type === 'menor'){
-    bossShotPattern(ph);                                   // identidad: DISPAROS
+    startShotTell(ph);                                     // identidad: DISPAROS con telegrafía
   } else if(Boss.type === 'guardian'){
     // identidad: FÍSICO — nunca dispara
     const r = Math.random();
@@ -107,7 +123,7 @@ function chooseAttack(){
     }
     Boss.espejoAttackIndex++;
   } else { // final: MEZCLA de las 3 mecánicas, una por fase + todo en la 4
-    if(ph === 1) bossShotPattern(1);
+    if(ph === 1) startShotTell(1);
     else if(ph === 2) startSlam();
     else if(ph === 3){ Math.random() < 0.5 ? startTeleport() : spawnClones(1); }
     else {
@@ -181,7 +197,12 @@ function spawnShockwaves(cx){
     Boss.shockwaves.push({ x:cx, y:gy, dir:dir, life:110, r:0 });
   }
   Audio.sfx('landHard');
-  Game.camera.shake = Math.max(Game.camera.shake, 10*Game.settings.shakeAmount);
+  if(Game.settings && Game.settings.shakeAmount > 0){
+    Game.camera.shake = Math.max(Game.camera.shake || 0, 10 * Game.settings.shakeAmount);
+  }
+  if(typeof triggerImpactRing === 'function'){
+    triggerImpactRing(cx, gy - 4, '#d2bd84', {r0:8, r1:44, life:20, essential:true});
+  }
   for(let i=0;i<24;i++){
     spawnParticle(cx, gy, '#c9b8a0', {spread:3.2, life:24, size:2, gravity:0.25, upward:0.5});
   }
@@ -265,11 +286,24 @@ function updateBoss(){
   Boss.stateTimer++;
   Boss.stateT++;
   if(Boss.hitFlash>0) Boss.hitFlash--;
+  if(Boss.hpTrail > Boss.hp) Boss.hpTrail = Math.max(Boss.hp, Boss.hpTrail - 0.08);
+  else if(Boss.hpTrail < Boss.hp) Boss.hpTrail = Boss.hp;
+
+  // QTE de resonancia en quiebre a última fase (breve ventana activa sin bloquear combate largo)
+  if(Boss.qte && Boss.qte.active){
+    Boss.qte.t++;
+    if(Boss.qte.t >= Boss.qte.maxT){
+      Boss.qte.active = false;
+      Boss.qte.resolved = true;
+    }
+  }
+  if(Boss.qte && Boss.qte.flash > 0) Boss.qte.flash--;
+
   // v9.1 FIX CRÍTICO: el attackTimer JAMÁS se decrementaba — el jefe
   // se quedaba en 'idle' indefinidamente y NUNCA atacaba. Ahora baja 1
   // por frame SOLO cuando está en idle (durante un sub-estado de
   // ataque como slam/charge/tp/recover ya hay maquinaria propia).
-  if(Boss.state === 'idle' && Boss.attackTimer > 0) Boss.attackTimer--;
+  if(Boss.state === 'idle' && Boss.attackTimer > 0 && !(Boss.qte && Boss.qte.active)) Boss.attackTimer--;
 
   const maxPhases = { menor:3, guardian:3, espejo:3, final:4 };
   const info = EMOTION_INFO[bossPhaseEmotion()];
@@ -302,8 +336,14 @@ function updateBoss(){
     if(target && Boss.state === 'idle') Boss.x += Math.sign(target.x - Boss.x) * Math.min(Math.abs(target.x - Boss.x)*0.01, 1);
   }
 
-  // ---------- SUB-ESTADOS DE ATAQUE (Guardián/Espejo/Final) ----------
-  if(Boss.state === 'resonance_tell'){
+  // ---------- SUB-ESTADOS DE ATAQUE (Eco Menor/Guardián/Espejo/Final) ----------
+  if(Boss.state === 'shot_tell'){
+    if(Boss.stateT >= (Boss.shotTell || 22)){
+      bossShotPattern(Boss.pendingShotPhase || Boss.phase);
+      Boss.state = 'recover';
+      Boss.stateT = 0;
+    }
+  } else if(Boss.state === 'resonance_tell'){
     // Cuatro pulsos, uno por emoción. El jugador puede cruzar los huecos
     // entre ondas; no es un ataque inevitable por estar en la arena.
     if(Boss.stateT === 1) spawnParticle(Boss.x+Boss.w/2, Boss.y+Boss.h/2, '#d8c88f', {spread:2, life:46, size:4, gravity:0});
@@ -461,6 +501,10 @@ function updateBoss(){
           Game.stats.dashKills = (Game.stats.dashKills||0) + 1;
           if(Game.stats.dashKills === 30) unlockAchievement('cazador');
           Audio.sfx('enemyDeath');
+          if(typeof triggerHitStop === 'function') triggerHitStop(2);
+          if(typeof triggerImpactRing === 'function'){
+            triggerImpactRing(c.x+9, c.y+13, EMOTION_INFO[c.emotion].glow, {r0:6, r1:28, life:15});
+          }
           for(let j=0;j<18;j++) spawnParticle(c.x+9, c.y+13, EMOTION_INFO[c.emotion].glow, {spread:3, life:24, size:2, gravity:0.05});
           break;
         } else {
@@ -517,9 +561,19 @@ function updateBoss(){
         if(Boss.hitFlash <= 0){
           Boss.hp--;
           Boss.hitFlash = 12;
-          Game.camera.shake = 6*Game.settings.shakeAmount;
+          if(Game.settings && Game.settings.shakeAmount > 0){
+            Game.camera.shake = Math.max(Game.camera.shake || 0, 6 * Game.settings.shakeAmount);
+          }
           Audio.sfx('bossHit');
-          for(let i=0;i<20;i++) spawnParticle(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, {spread:4, life:30, size:2, gravity:0.05});
+          if(typeof triggerHitStop === 'function') triggerHitStop(3);
+          if(typeof triggerImpactRing === 'function'){
+            triggerImpactRing(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, {r0:10, r1:46, life:18, essential:true});
+          }
+          if(typeof spawnImpactFlashBurst === 'function'){
+            spawnImpactFlashBurst(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, 16);
+          } else {
+            for(let i=0;i<20;i++) spawnParticle(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, {spread:4, life:30, size:2, gravity:0.05});
+          }
           if(Boss.hp <= 0) bossPhaseDown(p, maxPhases[Boss.type] || 3);
         }
       }
@@ -548,28 +602,88 @@ function updateBoss(){
   }
 }
 
+// Respuesta interactiva al QTE de resonancia del jefe ([E] o clic sobre el aviso)
+function triggerBossQTE(){
+  if(!Boss.alive || !Boss.qte || !Boss.qte.active) return false;
+  const k = Boss.qte.t / Boss.qte.maxT;
+  const perfect = k >= Boss.qte.hitStart && k <= Boss.qte.hitEnd;
+  Boss.qte.active = false;
+  Boss.qte.resolved = true;
+  Boss.qte.success = perfect;
+  Boss.qte.flash = 28;
+  const info = EMOTION_INFO[bossPhaseEmotion()];
+  if(perfect){
+    Audio.sfx('resonance');
+    if(Game.settings && Game.settings.shakeAmount > 0){
+      Game.camera.shake = Math.max(Game.camera.shake || 0, 7 * Game.settings.shakeAmount);
+    }
+    Boss.state = 'recover';
+    Boss.stateT = -30; // amplia la ventana de castigo
+    Boss.hitFlash = 14;
+    if(Boss.hp > 2) Boss.hp--;
+    if(Player.hp < Player.maxHp){
+      Player.hp = Math.min(Player.maxHp, Player.hp + 1);
+      if(typeof updateHpBar === 'function') updateHpBar();
+    }
+    Game.score += 50;
+    if(typeof triggerImpactRing === 'function'){
+      triggerImpactRing(Boss.x+Boss.w/2, Boss.y+Boss.h/2, '#d2bd84', {r0:14, r1:64, life:24, essential:true});
+    }
+    if(typeof spawnImpactFlashBurst === 'function'){
+      spawnImpactFlashBurst(Boss.x+Boss.w/2, Boss.y+Boss.h/2, '#d2bd84', 18);
+    }
+    showToast('RESONANCIA PERFECTA', 'Ritmo sincronizado · +1 corazón y apertura de ataque.');
+    for(let i=0;i<28;i++){
+      const a = (i/28)*Math.PI*2;
+      Game.particles.push({x:Boss.x+Boss.w/2, y:Boss.y+Boss.h/2, vx:Math.cos(a)*4.2, vy:Math.sin(a)*4.2, color:i%2?'#d2bd84':info.glow, life:38, maxLife:38, size:2.5, gravity:0});
+    }
+  } else {
+    Audio.sfx('menu');
+    Boss.state = 'recover';
+    Boss.stateT = 0;
+    Game.score += 10;
+    showToast('PULSO PARCIAL', 'El eco vacila un instante.');
+  }
+  return true;
+}
+
 // El jefe se queda sin vida en la fase actual: sube de fase (y recupera) o muere del todo.
 function bossPhaseDown(p, maxPh){
   const info = EMOTION_INFO[bossPhaseEmotion()];
   if(Boss.phase < maxPh){
     Boss.phase++;
     Boss.hp = Boss.maxHp;
+    Boss.hpTrail = Boss.maxHp;
     Boss.state = 'recover'; Boss.stateT = 0;   // respiro tras el cambio
     Boss.projectiles = [];
     Audio.sfx('bossPhase');
-    if(!p.isP2) showToast('FASE '+Boss.phase, 'El jefe cambia de emoción... y de táctica.');
+    if(typeof triggerImpactRing === 'function'){
+      triggerImpactRing(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, {r0:14, r1:62, life:24, essential:true});
+    }
+    if(Boss.phase === maxPh){
+      Boss.qte = { active:true, t:0, maxT:145, hitStart:0.38, hitEnd:0.76, resolved:false, success:false, flash:0 };
+      if(!p.isP2) showToast('FASE FINAL · RESONANCIA', 'Pulsa [E] cuando el anillo dorado cierre sobre el núcleo.');
+    } else if(!p.isP2){
+      showToast('FASE '+Boss.phase, 'El jefe cambia de emoción... y de táctica.');
+    }
     for(let i=0;i<40;i++){
       const a = (i/40)*Math.PI*2;
       Game.particles.push({x:Boss.x+Boss.w/2, y:Boss.y+Boss.h/2, vx:Math.cos(a)*5, vy:Math.sin(a)*5, color: info.glow, life:50, maxLife:50, size:3, gravity:0});
     }
   } else {
     Boss.alive = false;
+    Boss.qte = null;
     Boss.state = 'defeat';
     // Todos los jefes dejan ver su disolución. Antes solo Eco Menor tenía
     // tiempo de salida y los otros desaparecían en el mismo frame.
     Boss.defeatTimer = Boss.type === 'final' ? 150 : 100;
     Audio.sfx('bossPhase');
-    Game.camera.shake = 20*Game.settings.shakeAmount;
+    if(Game.settings && Game.settings.shakeAmount > 0){
+      Game.camera.shake = Math.max(Game.camera.shake || 0, 20 * Game.settings.shakeAmount);
+    }
+    if(typeof triggerImpactRing === 'function'){
+      triggerImpactRing(Boss.x+Boss.w/2, Boss.y+Boss.h/2, '#f4e8d0', {r0:16, r1:82, life:28, essential:true});
+    }
     for(let i=0;i<60;i++){
       const a = (i/60)*Math.PI*2;
       Game.particles.push({x:Boss.x+Boss.w/2, y:Boss.y+Boss.h/2, vx:Math.cos(a)*6, vy:Math.sin(a)*6, color: i%2===0?'#e89a5a':'#f4e8d0', life:70, maxLife:70, size:3, gravity:0.05});

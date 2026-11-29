@@ -367,34 +367,54 @@ function drawMushroom(x, y, P){
 // Guías por nivel: tx = columna del mapa (el suelo se busca solo)
 const GUIDES = {
   L1: [
-    { tx:4,  title:'BIENVENIDA AL ANDÉN', lines:['Muévete con  A  /  D','Salta con  ESPACIO','Mantén  S  para agacharte'] },
-    { tx:30, title:'FRAGMENTOS DE MEMORIA', lines:['Las ESTRELLAS doradas son fragmentos.','Recógelos TODOS para abrir la puerta.','Cada 10 desbloquean ropa nueva.'] },
-    { tx:40, title:'DASH DE IRA', lines:['Pulsa  1  para sentir IRA','Lanza el dash con  SHIFT','Rompe las barreras agrietadas (BB)'] },
-    { tx:54, title:'PUNTO DE CONTROL', lines:['Los postes encendidos guardan','tu progreso. Si caes, vuelves aquí.'] },
-    { tx:108,title:'LA PUERTA DE SALIDA', lines:['Se abre solo con todos los','fragmentos del nivel. ¡Suerte!'] },
+    { tx:6,  title:'BIENVENIDA AL ANDÉN', lines:['Muévete con  A  /  D','Salta con  ESPACIO','Mantén  S  para agacharte'] },
+    { tx:28, title:'FRAGMENTOS DE MEMORIA', lines:['Las ESTRELLAS doradas son fragmentos.','Recógelos TODOS para abrir la puerta.','Cada 10 desbloquean ropa nueva.'] },
+    { tx:41, title:'DASH DE IRA', lines:['Pulsa  1  para sentir IRA','Lanza el dash con  SHIFT','Rompe las barreras agrietadas (BB)'] },
+    { tx:60, title:'PUNTO DE CONTROL', lines:['Los faroles encendidos guardan','tu progreso. Si caes, vuelves aquí.'] },
+    { tx:109,title:'LA PUERTA DE SALIDA', lines:['Se abre solo con todos los','fragmentos del nivel. ¡Suerte!'] },
   ],
   L2: [
-    { tx:15, title:'LOS ECOS', lines:['Sombras moradas que patrullan.','Solo el DASH de IRA (1 + SHIFT)','los destruye. No los toques sin él.'] },
-    { tx:33, title:'CUIDADO: PINCHOS', lines:['Las puntas doradas quitan vida.','Sáltalas con cuidado o rodéelas.'] },
+    { tx:18, title:'RESORTES Y ECOS', lines:['Pisa los resortes (J) para impulsarte','y recargar el doble salto.', 'Solo el DASH de IRA destruye ecos.'] },
+    { tx:42, title:'BARRERAS FRÁGILES', lines:['Pulsa SHIFT con IRA para romper (BB)','y abrir nuevos atajos en el recorrido.'] },
   ],
   L4: [
-    { tx:14, title:'VÁLVULAS DE VAPOR', lines:['Calienta la válvula con IRA (dash encima)','Cambia a CALMA (2) e invoca VAPOR','que te impulsa hacia arriba.'] },
+    { tx:44, title:'VÁLVULAS DE VAPOR', lines:['Calienta la válvula (V) con IRA + Dash','Cambia a CALMA (2) para flotar','y subir por la columna de vapor.'] },
   ],
   L6: [
-    { tx:12, title:'PLATAFORMAS OCULTAS', lines:['Pulsa  3  (MIEDO) para revelar','las plataformas fantasma (H).','Avanza con cuidado: parpadean.'] },
+    { tx:11, title:'EL GUARDIÁN', lines:['Espera su salto o embestida.','Cuando descanse tras el golpe,','ataca rápido con Dash de IRA.'] },
+  ],
+  L7: [
+    { tx:20, title:'PLATAFORMAS OCULTAS', lines:['Pulsa  3  (MIEDO) para revelar','las plataformas fantasma (H).','Al cambiar de emoción aguantan 400 ms.'] },
+  ],
+  L8: [
+    { tx:20, title:'TODAS LAS EMOCIONES', lines:['Combina IRA (1), CALMA (2),','MIEDO (3) y ALEGRÍA (4)', 'para dominar el pasillo inverso.'] },
   ],
   L10: [
     { tx:12, title:'DOBLE SALTO', lines:['Pulsa  4  (ALEGRÍA)','Y salta OTRA vez en el aire.','¡Cada emoción es un poder!'] },
-    { tx:52, title:'CORRIENTES DE VIENTO', lines:['Con ALEGRÍA (4), el viento (^)','te sostiene y te impulsa alto.','Combínalo con el doble salto.'] },
+    { tx:41, title:'CORRIENTES DE VIENTO', lines:['Con ALEGRÍA (4), el viento (^)','te sostiene y te impulsa alto.','Combínalo con el doble salto.'] },
   ],
-  // v7.0 — guías de los niveles de ruta alternativa
   L13: [
-    { tx:22, title:'BOTÓN Y COMPUERTA', lines:['PISA el botón (O) para abrir','la compuerta (G). Queda abierta','para siempre. Mira el pulso.'] },
-    { tx:60, title:'PUENTE DE CRISTAL', lines:['Los cristales (Y) se quiebran','al pisarlos. ¡NO te detengas!','Mantén el impulso y cruza.'] },
+    { tx:83, title:'BOTÓN Y COMPUERTA', lines:['Pisa el botón (O) para abrir','la compuerta (G). Queda abierta','para siempre y libera la salida.'] },
+    { tx:56, title:'PUENTE DE CRISTAL', lines:['Los cristales (Y) se quiebran','al pisarlos. ¡NO te detengas!','Mantén el impulso y cruza.'] },
   ],
   L14: [
-    { tx:8, title:'RESORTES', lines:['Los resortes (J) te lanzan','MUY alto. Sostén una dirección','en el aire para dirigirte.'] },
-    { tx:70, title:'VÍA AÉREA', lines:['Salta entre islas con el doble','salto (4). El vacío te devuelve','al último farol encendido.'] },
+    { tx:22, title:'RESORTES AÉREOS', lines:['Los resortes (J) te lanzan alto.','Sostén dirección en el aire y usa','ALEGRÍA (4) sobre el viento (^).'] },
+    { tx:56, title:'CRISTALES EN EL CIELO', lines:['Cruza rápido los puentes (Y)','antes de que se fracturen.'] },
+  ],
+  L15: [
+    { tx:54, title:'CALDERA Y AGUA', lines:['Con CALMA (2) cruzas el agua (W).','Calienta V con IRA + Dash y vuelve','a CALMA para ascender en el vapor.'] },
+  ],
+  L17: [
+    { tx:36, title:'CÁMARAS DE CONTROL', lines:['Calienta las válvulas (V) con IRA','y usa CALMA para alcanzar repisas.'] },
+  ],
+  L18: [
+    { tx:20, title:'CAMINOS DE MIEDO', lines:['Activa MIEDO (3) cerca de las','plataformas H para cruzar el pasillo.'] },
+  ],
+  S1: [
+    { tx:20, title:'HABITACIÓN 0', lines:['Activa MIEDO (3) para revelar','las plataformas ocultas (H).'] },
+  ],
+  S3: [
+    { tx:83, title:'COMPUERTA NEGATIVA', lines:['Encuentra el botón (O) antes','de la compuerta (G) para abrir paso.'] },
   ],
 };
 
@@ -406,10 +426,11 @@ function initGuides(){
   for(const g of list){
     // busca el suelo más alto con aire encima en esa columna (o cerca)
     let ty = -1, tx = g.tx;
-    for(let attempt=0; attempt<10 && ty<0; attempt++){
-      const cx = Math.min(data[0].length-2, Math.max(1, tx + (attempt%2===0 ? attempt/2 : -(attempt+1)/2)));
-      for(let y=2;y<data.length-1;y++){
-        if(data[y][cx]==='#' && data[y-1][cx]!=='#' && data[y-1][cx]!=='B'){ ty = y; tx = Math.round(cx); break; }
+    for(let attempt=0; attempt<14 && ty<0; attempt++){
+      const offset = attempt%2===0 ? attempt/2 : -(attempt+1)/2;
+      const cx = Math.round(Math.min(data[0].length-3, Math.max(2, tx + offset)));
+      for(let y=3;y<data.length-1;y++){
+        if(data[y][cx]==='#' && data[y-1][cx]==='.' && data[y-2]?.[cx]==='.'){ ty = y; tx = cx; break; }
       }
     }
     if(ty < 0) continue;

@@ -130,13 +130,10 @@ function loop(now){
     accumulator = 0;
   }
 
-  // v9.2: estados no jugables (cinematic/menu/story) avanzan 1
-  // paso por frame real, igual que antes (sin acumular).
-  if(Game.state === 'cinematic' || Game.state === 'menu' || Game.state === 'story'){
-    if(Game.state === 'cinematic' && Game.time % 6 === 0) renderCinematicFrame();
-    if(Game.state === 'story' && Game.time % 4 === 0 && STORY_INTRO[storyIndex])
-      drawStoryVignette(STORY_INTRO[storyIndex]);
-  }
+  // Estados narrativos animan a 60 FPS fluidos; la simulación de texto evita
+  // reescribir el DOM en cada tick desde los módulos de cinemática.
+  if(Game.state === 'cinematic' && typeof renderCinematicFrame === 'function') renderCinematicFrame();
+  if(Game.state === 'story' && typeof tickStoryFrame === 'function') tickStoryFrame();
 
   // Render siempre: aunque la simulación no avance, dibujamos el
   // estado actual. Esto separa update de render.

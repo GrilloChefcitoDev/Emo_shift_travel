@@ -65,18 +65,27 @@ window.addEventListener('keydown', e => {
 
   Audio.resume();
   if(Game.state === 'cinematic'){
-    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+    if(kLegacy === ' ' || kLegacy === 'enter'){
       e.preventDefault();
-      cinemaIndex++;
-      Audio.sfx('menu');
-      renderCinematicFrame();
+      if(typeof advanceCinematic === 'function') advanceCinematic();
+      else { cinemaIndex++; Audio.sfx('menu'); renderCinematicFrame(); }
+    } else if(kLegacy === 'escape'){
+      e.preventDefault();
+      if(typeof closeCinematic === 'function') closeCinematic();
     }
     return;
   }
   if(Game.state === 'story'){
-    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+    if(kLegacy === 'e'){
       e.preventDefault();
-      storyIndex++;
+      if(typeof triggerStoryQTE === 'function') triggerStoryQTE();
+    } else if(kLegacy === ' ' || kLegacy === 'enter'){
+      e.preventDefault();
+      if(typeof advanceStoryBeat === 'function') advanceStoryBeat();
+      else { storyIndex++; Audio.sfx('menu'); renderStoryFrame(); }
+    } else if(kLegacy === 'escape'){
+      e.preventDefault();
+      storyIndex = STORY_INTRO.length;
       Audio.sfx('menu');
       renderStoryFrame();
     }
@@ -93,18 +102,26 @@ window.addEventListener('keydown', e => {
     return;
   }
 
-  // v9.7 — CINEMÁTICA DE RECUERDO: saltar con ESPACIO/ENTER/ESC
+  // v9.7 — CINEMÁTICA DE RECUERDO: ESPACIO/ENTER avanza, ESC salta
   if(Game.state === 'memoryCinematic'){
-    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+    if(kLegacy === ' ' || kLegacy === 'enter'){
+      e.preventDefault();
+      if(typeof advanceMemoryCinematic === 'function') advanceMemoryCinematic();
+      else skipMemoryCinematic();
+    } else if(kLegacy === 'escape'){
       e.preventDefault();
       skipMemoryCinematic();
     }
     return;
   }
 
-  // v11 — INTRO DE JEFE: saltar con ESPACIO/ENTER/ESC
+  // v11 — INTRO DE JEFE: ESPACIO/ENTER avanza, ESC salta
   if(Game.state === 'bossIntro'){
-    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+    if(kLegacy === ' ' || kLegacy === 'enter'){
+      e.preventDefault();
+      if(typeof advanceBossIntro === 'function') advanceBossIntro();
+      else if(typeof skipBossIntro === 'function') skipBossIntro();
+    } else if(kLegacy === 'escape'){
       e.preventDefault();
       if(typeof skipBossIntro === 'function') skipBossIntro();
     }
@@ -123,11 +140,17 @@ window.addEventListener('keydown', e => {
     return;
   }
 
-  // v11 — INVENTARIO: TAB/I cierra; flechas navegan; ENTER/SPACE usa
+  // v11 — INVENTARIO: TAB/I cierra; 1/2/3 cambia pestaña; flechas navegan; ENTER/SPACE usa
   if(Game.state === 'inventory'){
     if(code === 'Tab' || kLegacy === 'escape' || code === 'KeyI'){
       e.preventDefault();
       if(typeof closeInventory === 'function') closeInventory();
+    } else if(kLegacy === '1' && typeof setInventoryTab === 'function'){
+      e.preventDefault(); setInventoryTab('items');
+    } else if(kLegacy === '2' && typeof setInventoryTab === 'function'){
+      e.preventDefault(); setInventoryTab('powers');
+    } else if(kLegacy === '3' && typeof setInventoryTab === 'function'){
+      e.preventDefault(); setInventoryTab('relics');
     } else if(code === 'ArrowLeft'){
       e.preventDefault();
       if(typeof moveInvSel === 'function') moveInvSel(-1, 0);
@@ -160,9 +183,10 @@ window.addEventListener('keydown', e => {
       if(typeof isInventoryOpen === 'function' && isInventoryOpen() &&
          typeof renderInventory === 'function') renderInventory();
     }
-    // v11 — HABLAR CON EL HERMANO con E (sólo cerca del NPC)
-    if(kLegacy === 'e' && typeof talkToBrother === 'function'){
-      talkToBrother();
+    // QTE de resonancia de jefe o diálogo con el hermano con [E]
+    if(kLegacy === 'e'){
+      if(typeof triggerBossQTE === 'function' && triggerBossQTE()) return;
+      if(typeof talkToBrother === 'function') talkToBrother();
     }
     // P1 emotions
     if(Controls.wasJustPressed('p1', 'emotion1', justPressed)) switchEmotion(Player, 'ira');
@@ -191,7 +215,12 @@ window.addEventListener('keyup', e => {
   justPressed[code] = false;
   justPressed[e.key.toLowerCase()] = false;
 });
-canvas.addEventListener('click', () => { Audio.init(); Audio.resume(); });
+canvas.addEventListener('click', () => {
+  Audio.init(); Audio.resume();
+  if(Game.state === 'playing' && typeof triggerBossQTE === 'function' && triggerBossQTE()) return;
+  if(Game.state === 'bossIntro' && typeof advanceBossIntro === 'function') advanceBossIntro();
+  else if(Game.state === 'memoryCinematic' && typeof advanceMemoryCinematic === 'function') advanceMemoryCinematic();
+});
 
 // v9.2 — Helper para uso desde otros módulos: chequea si un código
 // físico está pulsado (sin pasar por Controls).

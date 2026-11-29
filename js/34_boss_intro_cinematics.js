@@ -109,13 +109,51 @@ function skipBossIntro(){
   Audio.sfx('menu');
 }
 
+function advanceBossIntro(){
+  if(!_bossIntroActive || !_bossIntroData) return;
+  const d = _bossIntroData;
+  const textStart = 46;
+  if(_bossIntroT < textStart){
+    _bossIntroT = textStart;
+    Audio.sfx('menu');
+    return;
+  }
+  let elapsed = _bossIntroT - textStart;
+  let lineIdx = 0;
+  let lineStartT = textStart;
+  while(lineIdx < d.lineFrames.length && elapsed >= d.lineFrames[lineIdx]){
+    elapsed -= d.lineFrames[lineIdx];
+    lineStartT += d.lineFrames[lineIdx];
+    lineIdx++;
+  }
+  if(lineIdx >= d.lines.length){
+    finishBossIntro();
+    Audio.sfx('menu');
+    return;
+  }
+  const line = d.lines[lineIdx];
+  const revealed = Math.floor(elapsed * 1.45);
+  if(revealed < line.text.length){
+    // Primer toque completa la línea actual
+    _bossIntroT = lineStartT + Math.ceil(line.text.length / 1.45) + 4;
+    Audio.sfx('menu');
+  } else if(lineIdx + 1 < d.lines.length){
+    // Segundo toque salta a la siguiente línea
+    _bossIntroT = lineStartT + d.lineFrames[lineIdx] + 2;
+    Audio.sfx('menu');
+  } else {
+    finishBossIntro();
+    Audio.sfx('menu');
+  }
+}
+
 // Render del overlay de intro (encima del mundo).
 function drawBossIntro(c2, VW, VH){
   if(!_bossIntroActive || !_bossIntroData) return;
   const d = _bossIntroData;
   const t = _bossIntroT;
   const total = d.duration;
-  const fadeFrames = 30;
+  const fadeFrames = 26;
   const textStart = fadeFrames + 16;
   let sceneElapsed=t-textStart,sceneLineIdx=0;
   while(sceneLineIdx<d.lineFrames.length&&sceneElapsed>=d.lineFrames[sceneLineIdx]){sceneElapsed-=d.lineFrames[sceneLineIdx];sceneLineIdx++;}
@@ -132,7 +170,7 @@ function drawBossIntro(c2, VW, VH){
   c2.globalAlpha = alpha * 0.90;
   c2.fillStyle = d.bg;
   c2.fillRect(0, 0, VW, VH);
-  const cx = VW/2, cy = VH/2, floorY=VH*.72;
+  const cx = VW/2, floorY=VH*.72;
   c2.globalAlpha=alpha;
   c2.fillStyle='#151b20';c2.fillRect(0,0,VW,floorY);
   const type=(Game.currentLevel&&Game.currentLevel.bossType)||'menor';
@@ -144,7 +182,6 @@ function drawBossIntro(c2, VW, VH){
       c2.fillStyle='#a59b84';c2.fillRect(x+VW*.065,VH*.16+5,2,VH*.35-10);
     }
     const glint=(t*1.3)%(VW*.72);c2.fillStyle='#d1c19e';c2.fillRect(VW*.14+glint,VH*.29,5,2);
-    // Las placas responden al movimiento del jefe, como un reflejo que llega tarde.
     for(let i=0;i<4;i++){const x=VW*(.16+i*.18),shift=Math.sin(t*.045-i*.8)*3;c2.fillStyle='#718078';c2.globalAlpha=alpha*.44;c2.fillRect(x+shift,VH*.49,18,2);}
     c2.globalAlpha=alpha;
   } else if(type==='guardian'){
@@ -155,7 +192,6 @@ function drawBossIntro(c2, VW, VH){
     }
     c2.fillStyle='#73634c';c2.fillRect(VW*.15,VH*.48,VW*.70,4);
     for(let i=0;i<6;i++){const dx=VW*(.2+i*.12);c2.fillStyle='#9b8061';c2.fillRect(dx,VH*.53+Math.sin(t*.03+i)*2,3,8);}
-    // Una lámpara cansada oscila sobre las marcas de turnos y consultas.
     c2.strokeStyle='#8a7354';c2.lineWidth=2;c2.beginPath();c2.moveTo(VW*.78,0);c2.lineTo(VW*(.78+Math.sin(t*.018)*.018),VH*.20);c2.stroke();
     c2.fillStyle='#c1a77a';c2.fillRect(VW*(.77+Math.sin(t*.018)*.018),VH*.19,13,7);
   } else if(type==='final'){
@@ -164,9 +200,7 @@ function drawBossIntro(c2, VW, VH){
       const x=VW*(.13+i*.21);c2.fillStyle='#171e22';c2.fillRect(x,VH*.19,VW*.15,VH*.37);
       c2.fillStyle='#46504c';c2.fillRect(x+5,VH*.24,VW*.15-10,VH*.27);
     }
-    // Luz de habitación al fondo, contenida y cálida.
     c2.fillStyle='#b49a64';c2.fillRect(VW*.76,VH*.27,3,22);c2.fillRect(VW*.74,VH*.29,7,3);
-    // Las cuatro ventanas se encienden una por una conforme se oye la cinta.
     const lights=Math.min(4,Math.floor(Math.max(0,t-textStart)/22));
     for(let i=0;i<lights;i++){c2.fillStyle='#b49a64';c2.globalAlpha=alpha*.7;c2.fillRect(VW*(.15+i*.21)+8,VH*.48,10,3);}
     c2.globalAlpha=alpha;
@@ -187,8 +221,6 @@ function drawBossIntro(c2, VW, VH){
   c2.fillStyle='#191f22';c2.fillRect(VW*.10,VH*.21,92,30);
   c2.fillStyle='#d6c8ac';c2.font='12px Silkscreen';c2.textAlign='left';c2.fillText('ANDÉN 0  ·  PRÓXIMO TREN',VW*.10+8,VH*.21+19);
   c2.fillStyle='#332c27';c2.fillRect(VW*.11,floorY-48,VW*.17,8);c2.fillRect(VW*.12,floorY-40,8,38);c2.fillRect(VW*.26,floorY-40,8,38);
-  // La casetera reposa en una banca; Nara se acerca y activa PLAY según
-  // avanza la conversación. Los carretes están dentro del objeto.
   const tapeX=VW*.43,tapeY=floorY-62;
   c2.fillStyle='#51483b';c2.fillRect(VW*.40,floorY-10,VW*.20,10);
   c2.fillStyle='#2b2a2a';c2.fillRect(tapeX,tapeY,126,54);
@@ -201,7 +233,6 @@ function drawBossIntro(c2, VW, VH){
     c2.fillStyle='#d2c0a0';c2.fillRect(-3,-3,6,6);c2.restore();
   }
   c2.fillStyle='#bd8067';c2.fillRect(tapeX+54,tapeY+41,14,(Math.floor(t/20)%2)?5:2);
-  // Turno médico, café y recibo: pistas pequeñas en la misma escena familiar.
   c2.fillStyle='#d2c6aa';c2.fillRect(VW*.69,floorY-44,34,38);c2.fillStyle='#8d6451';c2.fillRect(VW*.70,floorY-35,22,2);c2.fillRect(VW*.70,floorY-27,18,2);
   c2.fillStyle='#9a7b5a';c2.fillRect(VW*.78,floorY-16,18,11);c2.fillStyle='#d0b995';c2.fillRect(VW*.78-2,floorY-19,22,3);
 
@@ -209,19 +240,14 @@ function drawBossIntro(c2, VW, VH){
   const naraX=VW*.30 + (sceneLine.speaker==='NARA' ? Math.sin(beatProgress*Math.PI)*10 : 0);
   const naraAnim=sceneLine.speaker==='NARA'?'interact':(beatProgress>.58?'idle':'lookup');
   if(typeof drawNara==='function')drawNara(c2,naraX,floorY-74,naraAnim,t,'neutral',1,1,2.2,Game.accessory,null);
-  // Sprite propio convertido del GIF; el Espejo conserva su figura facetada.
   const introSprite=typeof BOSS_PX_SPRITES!=='undefined'
     ? BOSS_PX_SPRITES.get(type,'west',Math.floor(t*.08)%5,d.accent,sceneLine.speaker==='NARA'?'prepare':'intro') : null;
   c2.globalAlpha=alpha;
   if(introSprite){
     const sh=VH*.32,sw=sh*introSprite.width/introSprite.height;
-    // Entrada en tres tiempos: el jefe ocupa el plano, se acerca al responder
-    // Nara y deja una distancia clara antes de que comience el combate.
     const targetX=sceneLineIdx===0?VW*.80:(sceneLineIdx===1?VW*.59:VW*.72);
     const approach=sceneLineIdx===1?Math.sin(beatProgress*Math.PI):Math.min(1,beatProgress*2);
-    const bossX=sceneLineIdx===1 ? VW*.80+(targetX-VW*.80)*approach : VW*.80+(targetX-VW*.80)*approach;
-    // Ataque anunciado, contenido dentro de la introducción: no golpea ni
-    // cambia reglas; solo hace legible el carácter y la distancia del jefe.
+    const bossX=VW*.80+(targetX-VW*.80)*approach;
     if(beatProgress>.68 && sceneLineIdx===0){
       c2.globalAlpha=alpha*(1-beatProgress)*.7;c2.strokeStyle=d.accent;c2.lineWidth=3;
       c2.beginPath();c2.moveTo(bossX-sw*.36,floorY-sh*.58);c2.lineTo(naraX+VW*.055,floorY-sh*.36);c2.stroke();
@@ -235,65 +261,98 @@ function drawBossIntro(c2, VW, VH){
   }
   c2.globalAlpha = alpha;
 
-  // La composición revela el espacio del enfrentamiento: una línea de
-  // baldosas y una marca de estación conectan ambos personajes con el suelo.
   c2.fillStyle='#51483b';c2.globalAlpha=alpha*.8;
   for(let x=VW*.31;x<VW*.78;x+=VW*.08){c2.fillRect(x,floorY+VH*.07,2,3);}
   c2.fillStyle=d.accent;c2.globalAlpha=alpha*.65;c2.fillRect(VW*.49,floorY+VH*.035,28,2);
   c2.globalAlpha=alpha;
 
-  // Título + subtítulo
+  // Título + subtítulo con filete mineral
   c2.textAlign = 'center';
   c2.textBaseline = 'middle';
-  const titleY = VH*0.26;
+  const titleY = VH*0.20;
   c2.font = 'bold 26px Silkscreen';
-  c2.fillStyle = '#000';
+  c2.fillStyle = '#090d10';
   c2.fillText(d.title, cx+2, titleY+2);
   c2.fillStyle = d.accent;
   c2.fillText(d.title, cx, titleY);
-  c2.font = 'italic 12px Silkscreen';
+  c2.fillStyle = '#b89e61';
+  c2.fillRect(cx - 84, titleY + 14, 168, 2);
+  c2.font = '12px Silkscreen';
   c2.fillStyle = '#e8ddc4';
-  c2.fillText(d.subtitle, cx, titleY + 24);
+  c2.fillText(d.subtitle, cx, titleY + 28);
 
-  // Diálogo sincronizado
+  // Diálogo sincronizado con máquina de escribir, emblema de hablante y pips de progreso
   const linesCount = d.lines.length;
   let elapsed=t-textStart,lineIdx=0;
   while(lineIdx<d.lineFrames.length&&elapsed>=d.lineFrames[lineIdx]){elapsed-=d.lineFrames[lineIdx];lineIdx++;}
   if(lineIdx >= 0 && lineIdx < linesCount && t >= textStart){
     const local=elapsed,lineDuration=d.lineFrames[lineIdx];
-    const lineA=Math.min(1,local/10)*Math.min(1,(lineDuration-local)/10);
+    const lineA=Math.min(1,local/8)*Math.min(1,(lineDuration-local)/8);
     const line = d.lines[lineIdx];
+    const isNara = line.speaker === 'NARA';
     c2.globalAlpha = alpha * lineA;
-    const boxY = VH*0.79, boxH = 82;
-    c2.fillStyle = 'rgba(15,16,32,0.88)';
-    c2.fillRect(VW*0.10, boxY, VW*0.80, boxH);
-    c2.strokeStyle = d.accent;
+    const boxX = VW*0.09, boxY = VH*0.77, boxW = VW*0.82, boxH = 90;
+    c2.fillStyle = 'rgba(13,18,22,0.92)';
+    c2.fillRect(boxX, boxY, boxW, boxH);
+    c2.strokeStyle = isNara ? '#d2bd84' : d.accent;
+    c2.lineWidth = 2;
+    c2.strokeRect(boxX, boxY, boxW, boxH);
+    c2.strokeStyle = 'rgba(255,255,255,0.08)';
     c2.lineWidth = 1;
-    c2.strokeRect(VW*0.10, boxY, VW*0.80, boxH);
+    c2.strokeRect(boxX+3, boxY+3, boxW-6, boxH-6);
+
+    // Emblema pixel del hablante a la izquierda
+    const crestX = boxX + 14, crestY = boxY + 14;
+    c2.fillStyle = '#1d272c';
+    c2.fillRect(crestX, crestY, 26, 26);
+    c2.strokeStyle = isNara ? '#d2bd84' : d.accent;
+    c2.strokeRect(crestX, crestY, 26, 26);
+    c2.fillStyle = isNara ? '#bd775d' : d.accent;
+    c2.fillRect(crestX+6, crestY+6, 14, 14);
+    c2.fillStyle = '#f2ece1';
+    c2.fillRect(crestX+10, crestY+10, 6, 6);
+
     c2.textAlign = 'left';
+    c2.textBaseline = 'middle';
     c2.font = 'bold 13px Silkscreen';
-    c2.fillStyle = d.accent;
-    c2.fillText(line.speaker, VW*0.12, boxY + 20);
-    c2.font = '15px Silkscreen';
-    c2.fillStyle = '#f4e8d0';
-    const words = line.text.split(' ');
+    c2.fillStyle = isNara ? '#d2bd84' : d.accent;
+    c2.fillText(line.speaker, crestX + 36, boxY + 21);
+
+    // Pips de progreso arriba a la derecha del cuadro
+    for(let p=0;p<linesCount;p++){
+      const px = boxX + boxW - 18 - (linesCount - 1 - p)*14;
+      c2.fillStyle = p === lineIdx ? '#d2bd84' : (p < lineIdx ? '#638f83' : '#334045');
+      c2.fillRect(px, boxY + 17, 9, 5);
+    }
+
+    const revealed = Math.min(line.text.length, Math.floor(local * 1.45));
+    const shownText = line.text.slice(0, revealed);
+    c2.font = '14px Silkscreen';
+    c2.fillStyle = '#f2ece1';
+    const words = shownText.split(' ');
     let cur = '';
     const wrapped = [];
     for(const w of words){
-      if((cur + ' ' + w).length > 72){ wrapped.push(cur); cur = w; }
+      if((cur + ' ' + w).length > 64){ wrapped.push(cur); cur = w; }
       else cur = cur ? cur + ' ' + w : w;
     }
     if(cur) wrapped.push(cur);
-    wrapped.forEach((lw, i) => c2.fillText(lw, VW*0.12, boxY + 40 + i*17));
+    wrapped.slice(0, 3).forEach((lw, i) => c2.fillText(lw, crestX + 36, boxY + 42 + i*18));
     c2.globalAlpha = alpha;
   }
 
-  // [ESPACIO] SALTAR
+  // Barra inferior de progreso y controles
+  const progW = 140, progX = 16, progY = VH - 18;
+  c2.fillStyle = '#222e31';
+  c2.fillRect(progX, progY, progW, 4);
+  c2.fillStyle = d.accent;
+  c2.fillRect(progX, progY, progW * Math.min(1, t / Math.max(1, total)), 4);
+
   c2.textAlign = 'right';
   c2.textBaseline = 'bottom';
   c2.font = '10px Silkscreen';
   c2.fillStyle = '#e8ddc4';
-  c2.globalAlpha = alpha * (0.6 + Math.sin(t*0.1)*0.2);
-  c2.fillText('[ESPACIO] SALTAR', VW - 14, VH - 10);
+  c2.globalAlpha = alpha * (0.65 + Math.sin(t*0.1)*0.2);
+  c2.fillText('[ESPACIO] AVANZAR · [ESC] SALTAR', VW - 14, VH - 10);
   c2.restore();
 }

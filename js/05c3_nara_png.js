@@ -154,6 +154,28 @@ const NARA_PNG = {
     return cv;
   },
 
+  flashCache: {},
+  getFlashImage(img, src, dir, fi, flashColor){
+    const col = flashColor || '#fff5dc';
+    const key = `${src}|${dir}|${fi}|${col}`;
+    if(this.flashCache[key]) return this.flashCache[key];
+    const cv = document.createElement('canvas');
+    cv.width = this.frameW; cv.height = this.frameH;
+    const cc = cv.getContext('2d');
+    try {
+      cc.drawImage(img, 0, 0);
+      cc.globalCompositeOperation = 'source-atop';
+      cc.fillStyle = col;
+      cc.fillRect(0, 0, cv.width, cv.height);
+      cc.globalCompositeOperation = 'source-over';
+    } catch(e){
+      this.flashCache[key] = null;
+      return null;
+    }
+    this.flashCache[key] = cv;
+    return cv;
+  },
+
   // ===== Resolución de estado -> animación =====
   // Mismo contrato que la drawNara original para que 14_render siga
   // funcionando sin tocarla:
@@ -242,6 +264,15 @@ const NARA_PNG = {
 
     const colored = this.getEmotionImage(img, anim.src, dir, fi, emotion);
     ctx.drawImage(colored, dx, dy, drawW, drawH);
+    if(fx && fx.hitFlashColor && fx.hitFlashAlpha > 0){
+      const flashCv = this.getFlashImage(colored, anim.src, dir, fi, fx.hitFlashColor);
+      if(flashCv){
+        ctx.save();
+        ctx.globalAlpha *= Math.min(1, fx.hitFlashAlpha);
+        ctx.drawImage(flashCv, dx, dy, drawW, drawH);
+        ctx.restore();
+      }
+    }
 
     // ===== Gorro (si lleva) — v9.3: pasa las métricas PNG (48x48,
     // baseline 38) para que drawHat lo ubique correctamente =====

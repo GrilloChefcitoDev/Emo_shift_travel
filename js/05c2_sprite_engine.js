@@ -233,6 +233,15 @@ const SpriteEngine = {
       if(fx.bob) ctx.translate(0, -fx.bob * s);
     }
     ctx.drawImage(cv, dx, dy, drawW, drawH);
+    if(fx && fx.hitFlashColor && fx.hitFlashAlpha > 0){
+      const flashCv = this.naraCanvas(anim, facing < 0 ? 'west' : 'east', fi, emotion, outfit, scarf, 'flash');
+      if(flashCv){
+        ctx.save();
+        ctx.globalAlpha *= Math.min(1, fx.hitFlashAlpha);
+        ctx.drawImage(flashCv, dx, dy, drawW, drawH);
+        ctx.restore();
+      }
+    }
     // 5) gorro equipado (overlay de píxeles sobre la cabeza)
     if(acc && acc.hat && acc.hat !== 'none'){
       drawHat(ctx, cx, footY, acc.hat, emotion, s);

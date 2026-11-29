@@ -271,14 +271,15 @@ const LEVELS = {
     "........................................................................................................................",
     "........................................................................................................................",
     "........................................................................................................................",
-    "...........................................F............................................................................",
-    "........................................#######...........................................................................",
     "........................................................................................................................",
-    "..............................F...................................................F......................................",
-    ".............................####.................................................####................................",
-    ".......................####..............................V..............................####............................",
-    "............F..........................####............######.......................................F..................",
-    ".T.P....C.....E..............E..............................###...........V........E................C..T.........D.....",
+    "........................................F......................F........................................................",
+    ".....................................#######...............########.....................................................",
+    ".............................................^..........................................................................",
+    "..............................F..............^....HHHHH.......................F.........................................",
+    ".............................####............^..............................####........................................",
+    ".......................####..................^.............V..............................####..........................",
+    "............F..........................####..^...........######.............BB.........................F................",
+    ".T.P....C.....E..............E...............^..............###...........V.BB.....E................C..T.........D......",
     "#####################WWWWWWWWWWWWWWWWWWWWWW#####################WWWWWWWWWWWWWWWWWWWWWW##################################",
     "#####################WWWWWWWWWWWWWWWWWWWWWW#####################WWWWWWWWWWWWWWWWWWWWWW##################################",
     "#####################WWWWWWWWWWWWWWWWWWWWWW#####################WWWWWWWWWWWWWWWWWWWWWW##################################",
@@ -418,13 +419,13 @@ const LEVELS = {
     "........................................................................................................................",
     "........................................................................................................................",
     "........................................................................................................................",
-    "...........................................F................................................F..........................",
-    "........................................#######........................................#######...........................",
-    "........................................................................................................................",
-    "..............................F...................................................F......................................",
-    ".............................####.................................................####................................",
-    ".......................####..............................V..............................####............................",
-    ".T.P....C.....E..............E..............................###...........V........E................C..T.........D.....",
+    "...........................................F................................................F...........................",
+    "........................................#######........................................#######..........................",
+    "...........................................................................................................G............",
+    "..............................F..........................YYYYYY...................F........................G............",
+    ".............................####.................................................####.....................G............",
+    ".......................####...................J...........................................####.............G............",
+    ".T.P....C.....E..............E.............######......M.....O......E.......J.......................C..T.........D......",
     "########################################################################################################################",
     "########################################################################################################################",
     "########################################################################################################################",
@@ -443,13 +444,13 @@ const LEVELS = {
     "........................................................................................................................",
     "........................................................................................................................",
     "........................................................................................................................",
-    "...........................................F................................................F..........................",
-    "........................................#######........................................#######...........................",
-    "........................................................................................................................",
-    "..............................F...................................................F......................................",
-    ".............................####.................................................####................................",
-    ".......................####..............................V..............................####............................",
-    ".T.P....C.....E..............E..............................###...........V........E................C..T.........D.....",
+    "...........................................F................................................F...........................",
+    "........................................#######...........^............................#######..........................",
+    "..........................................................^.............................................................",
+    "..............................F...........................^...YYYYYY..............F......................................",
+    ".............................####.........................^.......................####..................................",
+    ".......................####.....................J.........^...............................####..........................",
+    ".T.P....C.....E..............E......................................J........E......................C..T.........D......",
     "########################################################################################################################",
     "########################################################################################################################",
     "########################################################################################################################",
@@ -545,7 +546,7 @@ const LEVELS = {
     ".................F...............F...............F...............F...............F....................###...............",
     "........................................E............................................................###................",
     "....F...E........BB..............BB..............BB..............BB..............BB.....................................",
-    ".T.P........^^^..BB...C...^^.....BB......E......BB..J.C..^^....^^BB.....^^C.J.............BB..E......C....T.CTD.........",
+    ".T.P........^^^..BB...C...^^.....BB......E......BB..J.C..^^..XX^^BB.....^^C.J...XX........BB..E......C....T.CTD.........",
     "##########################....##############....#####################....###############################################",
     "##########################....##############....#####################....###############################################",
     "##########################....##############....#####################....###############################################",
@@ -568,13 +569,13 @@ const LEVELS = {
     "........................................................................................................................",
     "........................................................................................................................",
     "........................................................................................................................",
-    "...........................................F................................................F..........................",
-    "........................................#######........................................#######...........................",
+    "...........................................F................................................F...........................",
+    "........................................#######........................................#######..........................",
     "........................................................................................................................",
     "..............................F...................................................F......................................",
     ".............................####.................................................####................................",
-    ".......................####..............................V..............................####............................",
-    ".T.P....C.....E..............E..............................###...........V........E................C..T.........D.....",
+    ".......................####.............BB...............V..............................####............................",
+    ".T.P....C.....E..............E..........BB..................###...........V........E................C..T.........D......",
     "########################################################################################################################",
     "########################################################################################################################",
     "########################################################################################################################",
@@ -600,13 +601,13 @@ const LEVELS = {
     "........................................................................................................................",
     "........................................................................................................................",
     "........................................................................................................................",
-    "...........................................F................................................F..........................",
-    "........................................#######........................................#######...........................",
+    "...........................................F................................................F...........................",
+    "........................................#######.........HHHHH..........................#######..........................",
     "........................................................................................................................",
-    "..............................F...................................................F......................................",
-    ".............................####.................................................####................................",
+    "..............................F..................HHHHH............................F......................................",
+    ".............................####.................................................####........HHHHH.....................",
     ".......................####..............................V..............................####............................",
-    ".T.P....C.....E..............E..............................###...........V........E................C..T.........D.....",
+    ".T.P....C.....E..............E..............................###...........V........E................C..T.........D......",
     "########################################################################################################################",
     "########################################################################################################################",
     "########################################################################################################################",
@@ -876,12 +877,10 @@ const LEVEL_REBUILD_GAPS={
   S4:[[27,28],[75,76]],S5:[[36,37],[80,81]],
   L22:[[24,25],[53,55],[84,85]],L23:[[34,36],[67,68],[99,101]],L24:[[27,28],[58,60],[91,92]]
 };
-// Los objetos de movimiento se reparten por el recorrido; no aparecen en
-// pares porque sobraran símbolos en el mapa original.
 const LEVEL_MECHANIC_POINTS={
-  J:{L2:[22],L10:[60],L13:[58],L14:[26,92],L15:[19],L16:[68],S3:[68],S4:[56],L23:[56]},
-  V:{L4:[48],L5:[30,90],L11:[30,90],L15:[60],L17:[40,84],L18:[22,98],L20:[60],L21:[60],L22:[61],L24:[70],S5:[22,98],S6:[60]},
-  M:{L5:[75],L7:[72],L10:[72],L13:[69],L16:[72]}
+  J:{L2:[22],L10:[60],L13:[48,78],L14:[26,92],L15:[19],L16:[68],S3:[68],S4:[56],L23:[56]},
+  V:{L4:[48],L5:[30,90],L8:[52],L11:[30,90],L15:[60],L17:[40,84],L18:[22,98],L20:[60],L21:[60],L22:[61],L24:[70],S5:[22,98],S6:[60]},
+  M:{L5:[75],L7:[72],L10:[72],L13:[65],L16:[72]}
 };
 const LEVEL_REBUILD_SHELVES=[
   [[15,10,7],[40,9,8],[68,10,7],[94,9,8]],
@@ -955,11 +954,10 @@ function rebuildLevelRoute(key,level,index){
   const shelfPlan=levelShelfPlan(style,design.shelfMode);
   let surfaceAt;
   // L19 tiene un trazado hecho a mano: cuatro saltos cortos, descansos con
-  // faroles y un desvío opcional de Miedo. No debe pasar por la plantilla
-  // común, que borraba su secuencia narrativa y repetía terrazas genéricas.
+  // faroles y un desvío opcional de Miedo.
   if(key==='L19') return level.data;
   if(boss){
-    // Arena despejada: piso continuo, dos repisas laterales y una grada central.
+    // Arena despejada: piso continuo, repisas simétricas con columnas de apoyo.
     for(let y=0;y<3;y++)rows[y].fill('#');
     for(let y=3;y<H;y++){put(0,y,'#');put(1,y,'#');put(118,y,'#');put(119,y,'#');}
     for(let x=2;x<118;x++)for(let y=14;y<H;y++)put(x,y,'#');
@@ -975,13 +973,8 @@ function rebuildLevelRoute(key,level,index){
     for(const [a,b] of (design.gaps || LEVEL_REBUILD_GAPS[key] || []))
       for(let x=a;x<=b;x++)for(let y=surfaceAt(x);y<H;y++)put(x,y,'.');
     for(const [x,y,w] of shelfPlan){
-      const safeY=Math.max(7,Math.min(y,surfaceAt(x)-3));stamp(x,safeY,w,'#');
-      // Toda repisa alta tiene una lectura estructural: dos apoyos visibles
-      // la conectan con el suelo para que no parezca suspendida.
-      if(safeY < surfaceAt(x)-2){
-        const left=x+1,right=x+w-2;
-        for(let yy=safeY+1;yy<surfaceAt(x);yy++){put(left,yy,'#');put(right,yy,'#');}
-      }
+      const safeY=Math.max(7,Math.min(y,surfaceAt(x)-3));
+      stamp(x,safeY,w,'#');
     }
     // Escaleras cortas entre cotas: lectura de silueta y acceso sin salto ciego.
     for(let s=1;s<6;s++){
@@ -992,32 +985,33 @@ function rebuildLevelRoute(key,level,index){
     }
   }
   const reserved=new Set(),reservedXs=[];
-  const reserve=(ch,want,offset=1)=>{
+  const isSolidFloor=(x)=>rows[surfaceAt(x)]?.[x]==='#';
+  const reserve=(ch,want,offset=1,minSpacing=null)=>{
     const candidates=[];
-    for(let d=0;d<=18;d++){candidates.push(want+d);if(d)candidates.push(want-d);}
+    for(let d=0;d<=22;d++){candidates.push(want+d);if(d)candidates.push(want-d);}
+    const spacing=minSpacing ?? (['J','V','M','O','Z'].includes(ch)?8:4);
     for(const x of candidates){
-      const y=Math.max(4,surfaceAt(x)-offset),key=x+':'+y;
-      const spacing=['J','V','M','O','Z'].includes(ch)?10:4;
-      let clear=true;for(let dy=1;dy<=(ch==='J'?6:2);dy++)if(rows[y-dy]?.[x]!=='.'){clear=false;break;}
-      if(x<3||x>116||reserved.has(key)||reservedXs.some(rx=>Math.abs(rx-x)<spacing)||!clear||rows[y][x]!=='.'||rows[surfaceAt(x)]?.[x]!=='#')continue;
-      reserved.add(key);reservedXs.push(x);put(x,y,ch);return x;
+      const y=Math.max(4,surfaceAt(x)-offset),rk=x+':'+y;
+      let clear=true;for(let dy=1;dy<=(ch==='J'?6:(ch==='V'?5:2));dy++)if(rows[y-dy]?.[x]!=='.'){clear=false;break;}
+      if(x<3||x>115||reserved.has(rk)||reservedXs.some(rx=>Math.abs(rx-x)<spacing)||!clear||rows[y][x]!=='.'||!isSolidFloor(x))continue;
+      reserved.add(rk);reservedXs.push(x);put(x,y,ch);return x;
     }
     return -1;
   };
   const route=(ch,count,positions,offset=1)=>{
+    const placedList=[];
     for(let i=0;i<count;i++){
       const placed=reserve(ch,positions[i%positions.length]+Math.floor(i/positions.length)*4,offset);
-      // La válvula siempre abre una subida cercana: el vapor tiene una
-      // repisa de llegada y no queda como obstáculo aislado en el suelo.
+      if(placed>=0) placedList.push(placed);
+      // La válvula queda abierta arriba para que el vapor suba libremente, con
+      // una repisa de llegada elevada a la derecha sin bloquear el paso inferior.
       if(ch==='V' && placed>=0){
         const liftY=Math.max(6,surfaceAt(placed)-4);
-        stamp(Math.max(3,placed-2),liftY,5,'#');
-        for(let yy=liftY+1;yy<surfaceAt(placed);yy++){
-          put(Math.max(3,placed-2),yy,'#');
-          put(Math.min(116,placed+2),yy,'#');
-        }
+        const landX=Math.min(109,placed+3);
+        stamp(landX,liftY,5,'#');
       }
     }
+    return placedList;
   };
   // Inicio y salida quedan siempre sobre suelo; puerta de dos tiles de alto.
   const spawnX=5,exitX=115,spawnY=surfaceAt(spawnX),exitY=surfaceAt(exitX);
@@ -1029,52 +1023,165 @@ function rebuildLevelRoute(key,level,index){
   for(const ch of ['J','V','M']){
     const points=LEVEL_MECHANIC_POINTS[ch]?.[key]||[];
     const limit=ch==='J'&&key==='L14'?2:points.length;
-    // Los puntos declarados en el plano son la fuente de verdad: si el mapa
-    // antiguo no tenía el símbolo (L2/J), la reconstrucción igual debe ponerlo.
     route(ch,Math.min(Math.max(count(ch),points.length),limit),points,1);
   }
   route('Q',count('Q'),[14],1);
-  route('F',count('F'),[19,35,55,75,94,109],1);
-  route('E',count('E'),boss?[30,53,83,99]:[26,58,88,105],1);
   route('T',count('T'),[9,22,39,57,76,94,110],1);
+  route('Z',count('Z'),[57],1);
+
+  // Puentes elevados de Miedo (H) y Cristal (Y) entre repisas, con aire debajo
+  // y altura libre de 2 tiles arriba para que funcionen como plataformas reales.
+  if(!boss && count('H')>0){
+    const anchors=[[24,9,5],[50,8,5],[76,9,5],[97,8,4]];
+    let hLeft=count('H');
+    for(const [hx,hy,hw] of anchors){
+      if(hLeft<=0) break;
+      const span=Math.min(hw,hLeft);
+      for(let i=0;i<span;i++){
+        const xx=hx+i, yy=Math.max(6,Math.min(hy,surfaceAt(xx)-3));
+        if(rows[yy][xx]==='.' && rows[yy-1]?.[xx]==='.' && rows[yy-2]?.[xx]==='.' && rows[yy+1]?.[xx]==='.'){
+          put(xx,yy,'H'); hLeft--;
+        }
+      }
+    }
+    if(hLeft>0){
+      for(let x=20;x<106&&hLeft>0;x+=2){
+        const yy=Math.max(6,surfaceAt(x)-3);
+        if(rows[yy][x]==='.'&&rows[yy-1]?.[x]==='.'&&rows[yy-2]?.[x]==='.'&&rows[yy+1]?.[x]==='.'){put(x,yy,'H');hLeft--;}
+      }
+    }
+  }
+  if(!boss && count('Y')>0){
+    const ySpans=[[32,9,4],[60,8,5],[85,9,4]];
+    let yLeft=count('Y');
+    for(const [yx,yyBase,yw] of ySpans){
+      if(yLeft<=0) break;
+      const span=Math.min(yw,yLeft);
+      const yy=Math.max(6,Math.min(yyBase,surfaceAt(yx)-3));
+      if(rows[yy-1]?.[yx]==='.' && rows[yy-2]?.[yx]==='.'){
+        put(yx-1,yy,'#');
+        for(let i=0;i<span;i++) if(rows[yy][yx+i]==='.'&&rows[yy-1]?.[yx+i]==='.'){put(yx+i,yy,'Y');yLeft--;}
+        put(yx+span,yy,'#');
+      }
+    }
+  }
+
   // Las láminas de agua quedan sobre un cauce ancho con fondo firme; el
-  // viento se distribuye por el aire a lo largo de la ruta, fuera del salto.
+  // viento se distribuye en columnas verticales limpias.
   let waterLeft=count('W');
   for(const span of [[47,59],[83,101]])for(let x=span[0];x<=span[1]&&waterLeft>0;x++){
     const y=Math.max(4,surfaceAt(x)-1);if(rows[y][x]==='.'&&!reserved.has(x+':'+y)){put(x,y,'W');reserved.add(x+':'+y);waterLeft--;}
   }
-  let windLeft=count('^');for(let x=10;x<112&&windLeft>0;x+=4){const y=Math.max(4,surfaceAt(x)-4);if(rows[y][x]==='.') {put(x,y,'^');windLeft--;}}
-  // R es un recuerdo opcional: queda sobre una repisa lateral alcanzable,
-  // separado del carril principal. El runtime consume sus metadatos del nivel.
+  let windLeft=count('^');
+  const windCols=[24,44,68,90];
+  for(const wx of windCols){
+    for(let dy=2;dy<=6&&windLeft>0;dy++){
+      const wy=Math.max(3,surfaceAt(wx)-dy);
+      if(rows[wy][wx]==='.'){put(wx,wy,'^');windLeft--;}
+    }
+  }
+  for(let x=14;x<110&&windLeft>0;x+=6){const y=Math.max(4,surfaceAt(x)-4);if(rows[y][x]==='.'){put(x,y,'^');windLeft--;}}
+
+  // R es un recuerdo opcional: queda sobre una repisa lateral alcanzable.
   if(count('R')&&shelfPlan.length){
     const shelf=shelfPlan[Math.min(design.keepsakeShelf||0,shelfPlan.length-1)];
     const sx=shelf[0],safeY=Math.max(7,Math.min(shelf[1],surfaceAt(sx)-3));
     const rx=sx+Math.min(Math.max(1,design.keepsakeOffset||1),shelf[2]-2),ry=safeY-1;
     if(rows[ry]?.[rx]==='.'&&rows[safeY]?.[rx]==='#')put(rx,ry,'R');
   }
-  route('O',count('O'),[86,89],1);route('Z',count('Z'),[57],1);
-  // Superficies de miedo/cristal y peligro quedan en desvíos elevados.
-  const shelves=shelfPlan;
-  const putOnShelf=(ch,n,offset=0)=>{for(let i=0;i<n;i++){const s=shelves[i%shelves.length],x=s[0]+Math.min(s[2]-1,1+Math.floor(i/shelves.length)),y=Math.max(4,s[1]-1-offset);put(x,y,ch);}};
-  // Los desvíos solo reciben peligros/secretos cuando el perfil los preparó.
-  // Así no aparecen pinchos o cristales como decoración sin contexto.
-  if(design.shelfMode!=='calm'){
-    putOnShelf('H',count('H'));putOnShelf('Y',count('Y'));putOnShelf('X',count('X'));
-  }
-  // Barreras visibles ocupan el carril principal y se pueden romper con Ira.
-  const bCount=count('B');for(let i=0;i<bCount;i++){
-    let x=i<Math.ceil(bCount/2)?45:81,sy=surfaceAt(x),tier=i%2;
-    for(let tries=0;tries<10&&(reserved.has(x+':'+(sy-1))||rows[sy-1][x]!=='.'||rows[sy-2][x]!=='.');tries++){
-      x+=i%2?1:-1;sy=surfaceAt(x);
+
+  // Compuerta (G) y Botón (O): la compuerta forma un arco cerrado de piso a
+  // techo en x~103-105 y su pulsador O queda garantizado antes (x~84-94).
+  const gCount=count('G');
+  if(!boss && gCount>0){
+    let gx=104;
+    while(gx>95 && (!isSolidFloor(gx) || !isSolidFloor(gx-1) || !isSolidFloor(gx+1) || surfaceAt(gx)!==surfaceAt(gx-1))) gx--;
+    const gy=surfaceAt(gx);
+    for(let yy=0;yy<=gy-3;yy++) put(gx,yy,'#');
+    put(gx-1,gy-3,'#');put(gx+1,gy-3,'#');
+    put(gx,gy-2,'G');put(gx,gy-1,'G');
+    reservedXs.push(gx-1,gx,gx+1);
+    let oPlaced=reserve('O',88,1,3);
+    if(oPlaced<0){
+      for(let ox=93;ox>=68;ox--){
+        const oy=surfaceAt(ox)-1;
+        if(isSolidFloor(ox) && rows[oy][ox]==='.' && rows[oy-1]?.[ox]==='.'){
+          put(ox,oy,'O');reservedXs.push(ox);oPlaced=ox;break;
+        }
+      }
     }
-    if(!reserved.has(x+':'+(sy-1))&&rows[sy-1][x]==='.')put(x,sy-1-tier,'B');
+  } else {
+    route('O',count('O'),[86,89],1);
   }
-  // Una compuerta solo aparece con su pulsador; ambas quedan separadas y visibles.
-  const gCount=count('G');for(let i=0;i<gCount;i++){
-    let x=104;while(x>90&&(reserved.has(x+':'+(surfaceAt(x)-1))||rows[surfaceAt(x)-1][x]!=='.'))x--;
-    put(x,surfaceAt(x)-1-(i%2),'G');
+
+  // Pinchos (X) solo en zonas planas con espacio de salto, lejos de mecánicas.
+  if(!boss && design.shelfMode!=='calm' && count('X')>0){
+    let xLeft=Math.min(count('X'),4);
+    for(const sx of [21,34,47,60,72,85,96]){
+      for(let dx=0;dx<2&&xLeft>0;dx++){
+        const xx=sx+dx, xy=surfaceAt(xx)-1;
+        if(isSolidFloor(xx) && isSolidFloor(xx-1) && isSolidFloor(xx+1) &&
+           surfaceAt(xx)===surfaceAt(xx-1) && surfaceAt(xx)===surfaceAt(xx+1) &&
+           rows[xy][xx]==='.' && rows[xy-1]?.[xx]==='.' && rows[xy-2]?.[xx]==='.' &&
+           !reservedXs.some(rx=>Math.abs(rx-xx)<4)){
+          put(xx,xy,'X'); reservedXs.push(xx); xLeft--;
+        }
+      }
+    }
   }
-  if(!boss && gCount && !count('O'))put(90,surfaceAt(90)-1,'O');
+
+  // Barreras rompibles (B) ocupan el carril principal (2 tiles de alto) para Ira+Dash.
+  const bCount=count('B');
+  if(bCount>0){
+    const bCols=bCount>2?[44,79]:[45];
+    let bPlaced=0;
+    for(const targetX of bCols){
+      if(bPlaced>=bCount) break;
+      let bx=targetX;
+      for(let tries=0;tries<12;tries++){
+        const cand=targetX+(tries%2?Math.ceil(tries/2):-Math.floor(tries/2));
+        const sy=surfaceAt(cand);
+        if(isSolidFloor(cand) && !reservedXs.some(rx=>Math.abs(rx-cand)<3) &&
+           rows[sy-1]?.[cand]==='.' && rows[sy-2]?.[cand]==='.'){
+          bx=cand; break;
+        }
+      }
+      const sy=surfaceAt(bx);
+      if(isSolidFloor(bx) && rows[sy-1]?.[bx]==='.'){
+        put(bx,sy-1,'B'); bPlaced++;
+        if(bPlaced<bCount && rows[sy-2]?.[bx]==='.'){put(bx,sy-2,'B');bPlaced++;}
+        reservedXs.push(bx);
+      }
+    }
+  }
+
+  // Enemigos (E) y Fragmentos (F) se colocan al final sobre superficies firmes.
+  route('E',count('E'),boss?[30,53,83,99]:[26,58,88,105],1);
+  // Fragmentos: reparte entre repisas altas y puntos de ruta firmes (# o H).
+  let fLeft=count('F');
+  const fFloorSpots=[];
+  for(const s of shelfPlan){
+    const sx=s[0]+Math.floor(s[2]/2);
+    const sy=Math.max(7,Math.min(s[1],surfaceAt(sx)-3));
+    if(rows[sy]?.[sx]==='#' && rows[sy-1]?.[sx]==='.') fFloorSpots.push([sx,sy-1]);
+  }
+  for(const fx of [19,36,55,74,94,108]){
+    const fy=surfaceAt(fx)-1;
+    if(isSolidFloor(fx) && rows[fy]?.[fx]==='.' && rows[fy+1]?.[fx]==='#') fFloorSpots.push([fx,fy]);
+  }
+  // Para niveles con H o Y, incluir al menos 1 fragmento encima de una plataforma H o extremo de Y
+  for(let y=4;y<14;y++) for(let x=14;x<108;x++){
+    if(rows[y][x]==='H' && rows[y-1]?.[x]==='.' && x%5===2) fFloorSpots.unshift([x,y-1]);
+  }
+  for(const [fx,fy] of fFloorSpots){
+    if(fLeft<=0) break;
+    if(rows[fy]?.[fx]==='.' && ['#','B','H','W','J'].includes(rows[fy+1]?.[fx]) &&
+       !reservedXs.some(rx=>Math.abs(rx-fx)<2)){
+      put(fx,fy,'F'); reservedXs.push(fx); fLeft--;
+    }
+  }
+  if(fLeft>0) route('F',fLeft,[16,32,48,66,84,99,111],1);
+
   return rows.map(r=>r.join(''));
 }
 LEVEL_REBUILD_ORDER.forEach((key,index)=>{if(LEVELS[key])LEVELS[key].data=rebuildLevelRoute(key,LEVELS[key],index);});

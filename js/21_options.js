@@ -11,6 +11,11 @@
    ============================================================ */
 "use strict";
 
+function formatShakeLabel(pct){
+  const n = Math.round(Number(pct) || 0);
+  return n <= 0 ? '0% · OFF' : n + '%';
+}
+
 function showOptions(){
   hideAllOverlays();
   document.getElementById('optionsScreen').classList.add('show');
@@ -18,8 +23,9 @@ function showOptions(){
   document.getElementById('volMusicVal').textContent = Math.round(Game.settings.musicVol * 100);
   document.getElementById('volSfx').value = Game.settings.sfxVol * 100;
   document.getElementById('volSfxVal').textContent = Math.round(Game.settings.sfxVol * 100);
-  document.getElementById('shakeAmount').value = Math.round(Game.settings.shakeAmount * 100);
-  document.getElementById('shakeAmountVal').textContent = Math.round(Game.settings.shakeAmount * 100) + '%';
+  const shakePct = Math.round(Game.settings.shakeAmount * 100);
+  document.getElementById('shakeAmount').value = shakePct;
+  document.getElementById('shakeAmountVal').textContent = formatShakeLabel(shakePct);
   document.getElementById('assistJump').value = Game.settings.assistJump * 100;
   document.getElementById('assistJumpVal').textContent = Math.round(Game.settings.assistJump * 100);
   document.getElementById('showFps').value = Game.settings.showFps ? 'yes' : 'no';
@@ -28,6 +34,7 @@ function showOptions(){
   if(dbgEl) dbgEl.value = Game.settings.debugMode ? 'yes' : 'no';
 }
 
+let _shakePreviewTimer = null;
 function bindOptions(){
   document.getElementById('volMusic').addEventListener('input', e => {
     Game.settings.musicVol = e.target.value / 100;
@@ -40,8 +47,22 @@ function bindOptions(){
     Audio.setSfxVol(Game.settings.sfxVol); saveGame();
   });
   document.getElementById('shakeAmount').addEventListener('input', e => {
-    Game.settings.shakeAmount = Number(e.target.value) / 100;
-    document.getElementById('shakeAmountVal').textContent = e.target.value + '%'; saveGame();
+    const pct = Number(e.target.value) || 0;
+    Game.settings.shakeAmount = pct / 100;
+    if(Game.settings.shakeAmount <= 0 && Game.camera) Game.camera.shake = 0;
+    document.getElementById('shakeAmountVal').textContent = formatShakeLabel(pct);
+    const list = document.querySelector('#optionsScreen .options-list');
+    if(list){
+      list.style.setProperty('--preview-px', Math.max(1, Math.round(pct * 0.035)) + 'px');
+      list.classList.remove('shake-preview');
+      if(pct > 0 && !Game.settings.reduceFx){
+        void list.offsetWidth;
+        list.classList.add('shake-preview');
+        clearTimeout(_shakePreviewTimer);
+        _shakePreviewTimer = setTimeout(() => list.classList.remove('shake-preview'), 180);
+      }
+    }
+    saveGame();
   });
   document.getElementById('assistJump').addEventListener('input', e => {
     Game.settings.assistJump = e.target.value / 100;
