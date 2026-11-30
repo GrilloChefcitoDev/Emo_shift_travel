@@ -58,6 +58,7 @@ function loadLevel(key){
   initGuides();   // v5.0: faroles-guía del nivel
   initTrain();    // v5.0: tren independiente en espacio-mundo
   if(typeof initLevelWeather === 'function') initLevelWeather();
+  if(typeof Audio !== 'undefined' && typeof Audio.setBiome === 'function') Audio.setBiome(key);
   const data = Game.currentLevel.data;
   for(let y=0;y<data.length;y++){
     for(let x=0;x<data[y].length;x++){
@@ -128,6 +129,8 @@ function loadLevel(key){
   const _hpResetEl = document.getElementById('hpBar');
   if(_hpResetEl){ _hpResetEl.dataset.renderedKey = ''; delete _hpResetEl.dataset.lastHp; _hpResetEl.classList.remove('hp-hurt'); }
   updateHpBar();
+  if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD();
+  if(typeof updateComboHUD === 'function') updateComboHUD();
   document.getElementById('p2Hud').classList.toggle('show', Game.coopMode);
   // v9.0 — MÚSICA REAL: cada tipo de nivel tiene su pista MP3.
   //   secretos -> 'secreto' · jefes -> 'boss' (final -> 'finalboss') ·
@@ -384,6 +387,7 @@ function completeLevel(silent){
     Game.completedLevels.push(Game.levelKey);
     Game.stats.levelsCompleted++;
     Game.memoryPoints += 30;
+    if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD(true);
     // v13.15 — Verificar desbloqueo de emoción por capítulo
     if(typeof checkEmotionUnlockOnLevelComplete === 'function'){
       checkEmotionUnlockOnLevelComplete(Game.levelKey);
@@ -484,6 +488,7 @@ function completeLevel(silent){
 function showGameOver(){
   if(Game.state === 'gameOver') return;
   Game.state = 'gameOver';
+  if(typeof updateComboHUD === 'function') updateComboHUD();
   Audio.stopMusic();
   document.getElementById('deathStats').textContent = 'Fragmentos: ' + Game.fragmentsCollected + '/' + Game.fragmentsTotal + ' · Muertes: ' + (Player.levelDeaths||0);
   document.getElementById('gameOverScreen').classList.add('show');

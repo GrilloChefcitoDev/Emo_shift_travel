@@ -353,7 +353,7 @@ const Audio = {
   },
 
   // Tabla de efectos (idéntica a v7 — todos los módulos la llaman igual)
-  sfx(name){
+  sfx(name, arg){
     if(!this.ctx) return; this.resume();
     switch(name){
       case 'jump': this.slide(330,540,0.13,'square',0.14); break;
@@ -370,8 +370,19 @@ const Audio = {
       case 'checkpoint': this.blip(440,0.08,'sine',0.14); setTimeout(()=>this.blip(587,0.12,'sine',0.12),60); break;
       case 'menu': this.blip(660,0.05,'square',0.1); break;
       case 'menuSelect': this.blip(440,0.05,'square',0.1); setTimeout(()=>this.blip(660,0.08,'square',0.08),40); break;
+      case 'menuBack': this.blip(260,0.06,'triangle',0.09); setTimeout(()=>this.blip(196,0.08,'triangle',0.07),35); break;
       case 'bossHit': this.noise(0.2,0.28,600); this.slide(180,60,0.3,'sawtooth',0.14); break;
       case 'bossPhase': this.blip(80,0.4,'sawtooth',0.2); this.noise(0.4,0.18,400); break;
+      case 'comboHit': {
+        const mult = Math.max(1, Math.min(3, Number(arg) || 1));
+        const base = 392 * (1 + (mult - 1) * 0.25);
+        this.blip(base, 0.08, 'triangle', 0.11);
+        setTimeout(() => this.blip(base * 1.25, 0.11, 'sine', 0.09), 42);
+        break;
+      }
+      case 'comboFade':
+        this.slide(330, 220, 0.14, 'sine', 0.05);
+        break;
       // Motivos originales sintetizados para este proyecto (sin samples ni canciones):
       // “Puerta de andén” anuncia al jefe; “Hilo de cinta” acompaña recuerdos;
       // “Vapor ascendente” confirma que la columna elevó a Nara.
@@ -426,7 +437,157 @@ const Audio = {
     // init(), pero por si el contexto se creó tarde).
     this._startComboWatch();
   },
+  setBiome(levelKey){
+    return this.contextManager ? this.contextManager.setBiome(levelKey) : 'station';
+  },
+  tickAmbient(gameState){
+    if(this.contextManager) this.contextManager.tickAmbient(gameState);
+  },
+  playUi(kind, valueRatio){
+    if(this.contextManager) this.contextManager.playUi(kind, valueRatio);
+  },
   stopMusic(){
+    if(this.contextManager) this.contextManager.clearBiome();
     Music.stop();
   }
 };
+
+// ============================================================
+// GESTOR DE AUDIO CONTEXTUAL (Biomas del Andén Cero + UI)
+// ============================================================
+const BIOME_BY_LEVEL = {
+  L1:'station', L2:'station', L3:'station', L24:'station', S1:'station', S3:'station',
+  L4:'water', L5:'water', L6:'water', L15:'water', L20:'water',
+  L7:'archive', L8:'archive', L9:'archive', L13:'archive', L17:'archive', L18:'archive', L21:'archive', L22:'archive', S4:'archive', S5:'archive',
+  L10:'garden', L11:'garden', L12:'garden', L14:'garden', L16:'garden', L19:'garden', L23:'garden', S2:'garden',
+  S6:'void'
+};
+
+class ContextualAudioManager {
+  constructor(audioFacade){
+    this.audio = audioFacade;
+    this.currentBiome = 'station';
+    this.currentLevelKey = '';
+    this._tickCount = 0;
+    this._lastHoverAt = 0;
+    this._lastSliderAt = 0;
+  }
+
+  resolveBiome(levelKey){
+    if(levelKey && BIOME_BY_LEVEL[levelKey]) return BIOME_BY_LEVEL[levelKey];
+    const lvl = (typeof LEVELS !== 'undefined' && levelKey) ? LEVELS[levelKey] : (typeof Game !== 'undefined' ? Game.currentLevel : null);
+    if(lvl){
+      if(lvl.world === 2) return 'water';
+      if(lvl.world === 3) return 'archive';
+      if(lvl.world === 4) return 'garden';
+      if(lvl.world === 5) return lvl.isSecret ? 'void' : 'station';
+    }
+    return 'station';
+  }
+
+  setBiome(levelKey){
+    this.currentLevelKey = levelKey || '';
+    this.currentBiome = this.resolveBiome(this.currentLevelKey);
+    this._tickCount = 0;
+    return this.currentBiome;
+  }
+
+  clearBiome(){
+    this.currentLevelKey = '';
+    this._tickCount = 0;
+  }
+
+  _safeNoise(dur, vol, filterFreq, filterType){
+    try {
+      if(!this.audio.ctx || this.audio.ctx.state !== 'running') return;
+      if(typeof this.audio.ctx.createBuffer !== 'function' || typeof this.audio.ctx.createBufferSource !== 'function') return;
+      this.audio.noise(dur, vol, filterFreq, filterType);
+    } catch(e){}
+  }
+
+  _safeBlip(freq, dur, type, vol, attack){
+    try {
+      if(!this.audio.ctx || this.audio.ctx.state !== 'running') return;
+      this.audio.blip(freq, dur, type, vol, attack);
+    } catch(e){}
+  }
+
+  tickAmbient(gameState){
+    const state = gameState || (typeof Game !== 'undefined' ? Game.state : 'menu');
+    if(state !== 'playing') return;
+    if(!this.audio.ctx || this.audio.ctx.state !== 'running') return;
+    this._tickCount++;
+    // Pulso ambiental discreto cada ~42 ticks (~0.7s) con densidad por bioma
+    if(this._tickCount % 42 !== 0) return;
+    const step = Math.floor(this._tickCount / 42);
+    const biome = this.currentBiome || 'station';
+
+    if(biome === 'station'){
+      if(step % 3 === 0) this._safeNoise(0.28, 0.025, 420, 'bandpass');
+      if(step % 6 === 2) this._safeBlip(196, 0.22, 'sine', 0.024, 0.03);
+    } else if(biome === 'water'){
+      if(step % 2 === 0) this._safeNoise(0.24, 0.03, 980, 'bandpass');
+      if(step % 3 === 1) this._safeBlip(640 + (step % 4) * 75, 0.07, 'sine', 0.026, 0.008);
+    } else if(biome === 'archive'){
+      if(step % 4 === 0) this._safeBlip(130.8, 0.30, 'triangle', 0.022, 0.04);
+      if(step % 5 === 1) this._safeBlip(1180, 0.025, 'square', 0.016, 0.004);
+    } else if(biome === 'garden'){
+      const breezy = this.currentLevelKey === 'L11' || this.currentLevelKey === 'L12';
+      if(step % 2 === 0) this._safeNoise(0.36, breezy ? 0.042 : 0.026, breezy ? 1400 : 1050, 'bandpass');
+      if(step % 5 === 3) this._safeBlip(523.25, 0.16, 'sine', 0.022, 0.02);
+    } else if(biome === 'void'){
+      if(step % 3 === 0) this._safeBlip(73.4, 0.38, 'sine', 0.03, 0.06);
+      if(step % 7 === 4) this._safeBlip(880, 0.12, 'triangle', 0.018, 0.02);
+    }
+  }
+
+  playUi(kind, valueRatio){
+    if(!this.audio) return;
+    if(kind !== 'hover' && kind !== 'slider'){
+      this.audio.init();
+      this.audio.resume();
+    }
+    if(!this.audio.ctx || this.audio.ctx.state !== 'running') return;
+    const now = Date.now();
+    switch(kind){
+      case 'hover':
+        if(now - this._lastHoverAt < 70) return;
+        this._lastHoverAt = now;
+        this._safeBlip(520, 0.03, 'triangle', 0.032, 0.004);
+        break;
+      case 'tab':
+        this._safeBlip(440, 0.045, 'triangle', 0.06, 0.005);
+        setTimeout(() => this._safeBlip(587.3, 0.055, 'sine', 0.05, 0.005), 32);
+        break;
+      case 'slider': {
+        if(now - this._lastSliderAt < 45) return;
+        this._lastSliderAt = now;
+        const r = Math.max(0, Math.min(1, Number(valueRatio) || 0));
+        this._safeBlip(280 + r * 360, 0.035, 'sine', 0.048, 0.004);
+        break;
+      }
+      case 'buy':
+        this._safeBlip(523.25, 0.07, 'triangle', 0.10, 0.005);
+        setTimeout(() => this._safeBlip(659.25, 0.09, 'sine', 0.09, 0.005), 55);
+        setTimeout(() => this._safeBlip(783.99, 0.12, 'sine', 0.08, 0.005), 115);
+        break;
+      case 'error':
+        this._safeBlip(170, 0.09, 'sawtooth', 0.07, 0.005);
+        setTimeout(() => this._safeBlip(135, 0.11, 'triangle', 0.06, 0.005), 55);
+        break;
+      case 'back':
+        this.audio.sfx('menuBack');
+        break;
+      case 'confirm':
+        this.audio.sfx('menuSelect');
+        break;
+      case 'click':
+      default:
+        this.audio.sfx('menu');
+        break;
+    }
+  }
+}
+
+Audio.contextManager = new ContextualAudioManager(Audio);
+

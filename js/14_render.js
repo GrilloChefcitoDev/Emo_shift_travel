@@ -2024,39 +2024,93 @@ function drawDebugOverlay(){
   ctx.restore();
 }
 
-// Fondo animado del menú principal: estrellas, montañas, durmientes y fragmentos flotantes.
+// Fondo animado del menú principal: estación nocturna del Andén Cero con viaducto, faroles de latón y fragmentos flotantes.
 function drawMenuBackground(){
   const t = Game.time;
-  ctx.fillStyle = '#272631';
-  ctx.fillRect(0,0,CFG.VIEW_W,CFG.VIEW_H);
-  for(let i=0;i<60;i++){
-    const x = (i*97) % CFG.VIEW_W;
-    const y = (i*53) % (CFG.VIEW_H*0.6);
-    const tw = Math.sin(t*0.05 + i)*0.5 + 0.5;
-    ctx.fillStyle = `rgba(244,232,208,${0.3+tw*0.5})`;
-    ctx.fillRect(x, y, 2, 2);
+  const W = CFG.VIEW_W, H = CFG.VIEW_H;
+  // Cielo estratificado de obsidiana y pizarra nocturna
+  ctx.fillStyle = '#0b1116';
+  ctx.fillRect(0, 0, W, Math.floor(H * 0.34));
+  ctx.fillStyle = '#111a21';
+  ctx.fillRect(0, Math.floor(H * 0.34), W, Math.floor(H * 0.28));
+  ctx.fillStyle = '#17232b';
+  ctx.fillRect(0, Math.floor(H * 0.62), W, Math.ceil(H * 0.38));
+
+  // Estrellas minerales y destellos de latón
+  for(let i=0;i<68;i++){
+    const x = (i * 97 + 19) % W;
+    const y = (i * 53 + 11) % Math.floor(H * 0.56);
+    const tw = Math.sin(t * 0.045 + i * 1.3) * 0.5 + 0.5;
+    const goldStar = i % 7 === 0;
+    ctx.fillStyle = goldStar
+      ? `rgba(223,191,123,${(0.28 + tw * 0.52).toFixed(2)})`
+      : `rgba(239,230,210,${(0.18 + tw * 0.42).toFixed(2)})`;
+    const s = (i % 9 === 0) ? 2 : 1;
+    ctx.fillRect(x, y, s, s);
   }
-  ctx.fillStyle = '#1f1830';
-  ctx.globalAlpha = 0.7;
+
+  // Silueta lejana de colinas y viaducto ferroviario
+  ctx.fillStyle = '#121b22';
   for(let i=0;i<6;i++){
-    const mx = i*180 - 50;
-    const my = CFG.VIEW_H*0.6;
+    const mx = i * 185 - 40;
+    const my = H * 0.56;
     ctx.beginPath();
-    ctx.moveTo(mx, my+80); ctx.lineTo(mx+90, my); ctx.lineTo(mx+180, my+80);
+    ctx.moveTo(mx, my + 95); ctx.lineTo(mx + 92, my); ctx.lineTo(mx + 185, my + 95);
     ctx.closePath(); ctx.fill();
   }
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#0a0c14';
-  ctx.fillRect(0, CFG.VIEW_H*0.85, CFG.VIEW_W, CFG.VIEW_H*0.15);
-  ctx.fillStyle = '#2a2434';
-  for(let x=0;x<CFG.VIEW_W;x+=20) ctx.fillRect(x, CFG.VIEW_H*0.85, 14, 4);
-  for(let i=0;i<8;i++){
-    const fx = (i*120 + t*0.5) % CFG.VIEW_W;
-    const fy = CFG.VIEW_H*0.3 + Math.sin(t*0.02+i)*30;
-    ctx.fillStyle = '#e89a5a';
-    ctx.globalAlpha = 0.4 + Math.sin(t*0.05+i)*0.2;
+  const vy = Math.floor(H * 0.72);
+  ctx.fillStyle = '#0e151a';
+  ctx.fillRect(0, vy, W, 8);
+  for(let x=18; x<W; x+=76){
+    ctx.fillRect(x, vy + 8, 12, H - vy);
+    ctx.fillRect(x - 10, vy + 8, 32, 4);
+  }
+
+  // Tren lejano atravesando el viaducto con ventanas cálidas
+  const trainX = ((t * 0.45) % (W + 300)) - 280;
+  ctx.fillStyle = '#1d2931';
+  ctx.fillRect(trainX, vy - 16, 204, 14);
+  ctx.fillStyle = '#5c696d';
+  ctx.fillRect(trainX, vy - 18, 204, 2);
+  for(let c=0;c<5;c++){
+    ctx.fillStyle = '#dfbf7b';
+    ctx.fillRect(trainX + 12 + c * 38, vy - 12, 20, 6);
+    ctx.fillStyle = '#c97b59';
+    ctx.fillRect(trainX + 14 + c * 38, vy - 11, 6, 4);
+  }
+
+  // Andén inferior y durmientes de vía
+  ctx.fillStyle = '#090e12';
+  ctx.fillRect(0, Math.floor(H * 0.85), W, Math.ceil(H * 0.15));
+  ctx.fillStyle = '#202d35';
+  for(let x=0;x<W;x+=22) ctx.fillRect(x, Math.floor(H * 0.85), 14, 4);
+  ctx.fillStyle = '#36444b';
+  ctx.fillRect(0, Math.floor(H * 0.85) - 2, W, 2);
+
+  // Faroles cálidos del andén izquierdo y derecho
+  const lamps = [88, W - 92];
+  for(let l=0;l<lamps.length;l++){
+    const lx = lamps[l];
+    const pulse = 0.12 + 0.04 * Math.sin(t * 0.06 + l * 2.1);
+    ctx.fillStyle = '#2c3940';
+    ctx.fillRect(lx, Math.floor(H * 0.64), 3, Math.floor(H * 0.21));
+    ctx.fillRect(lx - 5, Math.floor(H * 0.64), 13, 3);
+    ctx.fillStyle = '#dfbf7b';
+    ctx.fillRect(lx - 2, Math.floor(H * 0.65), 7, 7);
+    ctx.fillStyle = `rgba(223,191,123,${pulse.toFixed(3)})`;
     ctx.beginPath();
-    ctx.moveTo(fx, fy-5); ctx.lineTo(fx+4, fy); ctx.lineTo(fx, fy+5); ctx.lineTo(fx-4, fy);
+    ctx.arc(lx + 1, Math.floor(H * 0.68), 38, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Fragmentos de memoria flotantes (latón y cobre)
+  for(let i=0;i<9;i++){
+    const fx = (i * 114 + t * 0.38) % W;
+    const fy = H * 0.28 + Math.sin(t * 0.02 + i * 0.9) * 28;
+    ctx.fillStyle = i % 2 === 0 ? '#dfbf7b' : '#c97b59';
+    ctx.globalAlpha = 0.35 + Math.sin(t * 0.045 + i) * 0.18;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy - 4); ctx.lineTo(fx + 3.5, fy); ctx.lineTo(fx, fy + 4); ctx.lineTo(fx - 3.5, fy);
     ctx.closePath(); ctx.fill();
     ctx.globalAlpha = 1;
   }

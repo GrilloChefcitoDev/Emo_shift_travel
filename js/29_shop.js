@@ -145,7 +145,7 @@ function openShop(){
     (Game.currentLevel.name || 'MÁQUINA EXPENDEDORA') + ' · TIENDA';
   renderShop();
   startShopKioskAnim();
-  Audio.sfx('menu');
+  Audio.playUi('confirm');
 }
 
 // Cierra la tienda y vuelve a 'playing' (o al estado previo).
@@ -155,7 +155,7 @@ function closeShop(){
   stopShopKioskAnim();
   document.getElementById('shopScreen').classList.remove('show');
   Game.state = Game._prevState || 'playing';
-  Audio.sfx('menu');
+  Audio.playUi('back');
 }
 
 function toggleShopCosmeticEquip(item){
@@ -167,7 +167,7 @@ function toggleShopCosmeticEquip(item){
   const currentlyEquipped = Game.accessory[cat] === id;
   Game.accessory[cat] = currentlyEquipped ? defaults[cat] : id;
   if(typeof saveGame === 'function') saveGame();
-  if(typeof Audio !== 'undefined') Audio.sfx('menuSelect');
+  if(typeof Audio !== 'undefined') Audio.playUi('confirm');
   if(typeof showToast === 'function'){
     showToast(currentlyEquipped ? 'DESEQUIPADO' : 'EQUIPADO', item.name, !currentlyEquipped);
   }
@@ -249,7 +249,7 @@ function renderShop(){
 
     const footer=document.createElement('div');footer.className='shop-card-footer';
     const price=document.createElement('span');price.className='shop-price';
-    price.textContent = ownedCosmetic ? (isEquipped ? 'EN USO' : 'LISTO') : `${item.price} PTS`;
+    price.textContent = ownedCosmetic ? (isEquipped ? 'EN USO' : 'LISTO') : `${item.price} ★`;
     if(item.kind==='consumable'&&ownedCount>0) price.textContent+=` · ×${ownedCount}`;
 
     const buy=document.createElement('button');buy.className='shop-buy';buy.type='button';
@@ -281,15 +281,15 @@ function renderShop(){
 
 function setShopCategory(category){
   if(!['upgrade','consumable','cosmetic'].includes(category)) return;
-  _shopCategory=category;renderShop();Audio.sfx('menu');
+  _shopCategory=category;renderShop();Audio.playUi('tab');
 }
 
-// Iconos de 8 bits dibujados en una cuadrícula de 4px, con pigmentos mate.
+// Iconos de 8 bits dibujados en una cuadrícula de 4px, con pigmentos mate unificados.
 function drawShopPixelIcon(canvas,item){
   const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
-  const palettes={upgrade:['#d2a764','#8c6546'],consumable:['#8eaa85','#526b60'],cosmetic:['#bd8b83','#765d72']};
+  const palettes={upgrade:['#dfbf7b','#8d6741'],consumable:['#93bcae','#4d7266'],cosmetic:['#c98f84','#765f7a']};
   const [light,dark]=palettes[item.kind]||palettes.upgrade;
-  ctx.fillStyle='#253039';ctx.fillRect(2,2,28,28);ctx.fillStyle='#b89c6c';ctx.fillRect(2,2,28,2);
+  ctx.fillStyle='#10181d';ctx.fillRect(0,0,32,32);ctx.fillStyle='#19242b';ctx.fillRect(2,2,28,28);ctx.fillStyle='#b69358';ctx.fillRect(2,2,28,2);
   const id=item.id;
   if(id.includes('potion')){ctx.fillStyle=light;ctx.fillRect(12,6,8,4);ctx.fillRect(9,10,14,14);ctx.fillRect(12,24,8,3);ctx.fillStyle=dark;ctx.fillRect(12,14,8,6);ctx.fillStyle='#d9c8a0';ctx.fillRect(13,11,3,3);}
   else if(id.includes('shield')){ctx.fillStyle=light;ctx.fillRect(8,7,16,3);ctx.fillRect(6,10,20,12);ctx.fillRect(9,22,14,4);ctx.fillRect(13,26,6,3);ctx.fillStyle=dark;ctx.fillRect(13,10,6,13);}
@@ -305,18 +305,20 @@ function buyItem(itemId){
   const item = SHOP_ITEMS.find(it => it.id === itemId);
   if(!item){
     showToast('ERROR', 'Ese objeto no existe en la tienda.');
+    Audio.playUi('error');
     return false;
   }
   // ¿Ya comprado (oneTime)?
   if(item.oneTime && Game.purchasedItems[item.id]){
     showToast('YA COMPRADO', 'Este objeto ya lo tienes.');
+    Audio.playUi('error');
     return false;
   }
-  // ¿Suficientes puntos?
+  // ¿Suficientes estrellas corazón?
   if(Game.memoryPoints < item.price){
-    showToast('PUNTOS INSUFICIENTES',
-      `Necesitas ${item.price}, tienes ${Game.memoryPoints}.`);
-    Audio.sfx('hurt');
+    showToast('ESTRELLAS INSUFICIENTES',
+      `Necesitas ${item.price} ★, tienes ${Game.memoryPoints} ★.`);
+    Audio.playUi('error');
     return false;
   }
   // Para upgrades: ¿al máximo?
@@ -325,6 +327,7 @@ function buyItem(itemId){
     const cur = Game.upgrades[item.upgradeKey] || 0;
     if(cur >= up.maxLevel){
       showToast('AL MÁXIMO', `${item.name} ya está al nivel máximo.`);
+      Audio.playUi('error');
       return false;
     }
   }
@@ -332,12 +335,13 @@ function buyItem(itemId){
   if(item.kind === 'cosmetic'){
     if((Game.unlockedAccessories[item.cosmeticCat] || []).includes(item.cosmeticId)){
       showToast('YA DESBLOQUEADO', 'Ese accesorio ya lo tienes.');
+      Audio.playUi('error');
       return false;
     }
   }
 
   // === APLICAR COMPRA ===
-  // 1. Descontar puntos
+  // 1. Descontar estrellas corazón
   Game.memoryPoints -= item.price;
 
   // 2. Aplicar efecto según tipo
@@ -368,12 +372,13 @@ function buyItem(itemId){
     Game.purchasedItems[item.id] = true;
   }
 
-  // 4. Guardar
+  // 4. Guardar y sincronizar HUD
   saveGame();
+  if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD(true);
 
   // 5. Feedback
-  Audio.sfx('upgrade');
-  showToast('COMPRA EXITOSA', `${item.name} adquirido por ${item.price} pts.`);
+  Audio.playUi('buy');
+  showToast('COMPRA EXITOSA', `${item.name} adquirido por ${item.price} ★.`);
 
   return true;
 }
@@ -390,7 +395,7 @@ function useConsumable(consumableKey){
     // v11: si la vida ya está al máximo, NO gastar la poción
     if(Player.hp >= Player.maxHp && (!Game.coopMode || Player2.hp >= Player2.maxHp)){
       showToast('VIDA LLENA', 'No necesitas la poción ahora.');
-      Audio.sfx('hurt');
+      Audio.playUi('error');
       return;
     }
     // Cura a P1 (y a P2 en co-op) al máximo
@@ -415,7 +420,6 @@ function initShopUI(){
   const btnClose = document.getElementById('btnCloseShop');
   if(btnClose){
     btnClose.addEventListener('click', () => {
-      Audio.sfx('menu');
       closeShop();
     });
   }

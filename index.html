@@ -22,6 +22,11 @@
       <div class="level-name" id="levelName">ANDÉN CERO</div>
       <div class="hp-bar" id="hpBar"></div>
       <div class="fragments"><div class="frag-icon"></div>FRAGMENTOS <span id="fragCount">0</span>/<span id="fragTotal">0</span></div>
+      <div class="heart-stars" id="heartStarsHud" aria-label="Estrellas corazón"><span class="star-heart-mark" aria-hidden="true">★</span>ESTRELLAS <span id="heartStarsVal">0</span></div>
+      <div class="combo-hud" id="comboHud" style="display:none" aria-label="Combo de combate">
+        <div class="combo-head"><span class="combo-mult" id="comboMultVal">×1</span><span class="combo-hits" id="comboHitsVal">1 GOLPE</span></div>
+        <div class="combo-meter-track" aria-hidden="true"><div class="combo-meter-fill" id="comboMeterFill"></div></div>
+      </div>
       <div class="level-timer" id="levelTimer" style="display:none" aria-label="Tiempo del nivel"><span class="timer-cur" id="levelTimerCur">00:00.0</span><span class="timer-best" id="levelTimerBest"></span></div>
     </div>
   </div>
@@ -32,12 +37,15 @@
   <div class="subtitle-bar" id="subBar"><span class="speaker" id="subSpeaker"></span><span id="subText"></span></div>
   <div class="toast" id="toast"><span class="t-title" id="toastTitle"></span><span id="toastBody"></span></div>
 
-  <!-- MAIN MENU v13.20 — Rediseñado con fondo atmosférico -->
+  <!-- MAIN MENU v13.30 — Estación Nocturna y Logo protagonista -->
   <div class="overlay menu-v19" id="mainMenu">
     <div class="menu-bg-stars" aria-hidden="true"></div>
     <div class="menu-bg-fog" aria-hidden="true"></div>
+    <div class="menu-bg-vignette" aria-hidden="true"></div>
     <div class="menu-content-v19">
-      <img src="assets/ui/logo.png" alt="EMO-SHIFT TRAVEL" class="menu-logo-img-v19">
+      <div class="menu-logo-stage">
+        <img src="assets/ui/logo.png" alt="EMO-SHIFT TRAVEL" class="menu-logo-img-v19">
+      </div>
       <h2 class="menu-subtitle-v19">VIAJE DE RECUERDOS · GRILLO STUDIO</h2>
       <div class="emotions-row-v19">
         <div class="em-card-v19 ira"><div class="em-swatch-v19"></div><span class="em-name-v19">IRA</span><span class="em-sub-v19">BRASA</span></div>
@@ -55,7 +63,7 @@
         <button class="btn-v19" id="btnControls">CONTROLES</button>
         <button class="btn-v19" id="btnCredits">CRÉDITOS</button>
       </div>
-      <p class="menu-version-v19">v13.26 · 24 niveles + 6 secretos · 4 jefes · 3 finales</p>
+      <p class="menu-version-v19">24 niveles · 6 secretos · 4 jefes · 3 finales</p>
     </div>
   </div>
 
@@ -155,9 +163,9 @@
   <div class="overlay" id="upgradesScreen">
     <h1>MEJORAS</h1>
     <h2>FORTALECE TUS PODERES</h2>
-    <div class="upg-pts" id="upgPts">PUNTOS DE MEMORIA: 0</div>
+    <div class="upg-pts" id="upgPts">ESTRELLAS CORAZÓN: 0 ★</div>
     <div class="upg-grid" id="upgGrid"></div>
-    <p style="font-size:10px;color:var(--muted);max-width:520px;margin-bottom:10px;">Gana puntos recogiendo fragmentos y completando niveles. Cada mejora es permanente.</p>
+    <p style="font-size:10px;color:var(--muted);max-width:520px;margin-bottom:10px;">Gana estrellas recogiendo fragmentos, encadenando combos y completando niveles. Cada mejora es permanente.</p>
     <button class="btn secondary" id="btnBackFromUpg">VOLVER</button>
   </div>
 
@@ -257,7 +265,7 @@
         <div class="shop-sign" aria-hidden="true"><span>✦</span></div>
         <div class="shop-title-wrap"><div class="shop-kicker">PUESTO DEL ANDÉN</div><h1>RECUERDOS ÚTILES</h1><div id="shopLocationName">MÁQUINA EXPENDEDORA</div></div>
         <canvas class="shop-kiosk-canvas" id="shopKioskCanvas" width="128" height="48" aria-hidden="true"></canvas>
-        <div class="shop-wallet"><span class="wallet-token" aria-hidden="true">◆</span><span><small>TUS PTS</small><strong id="shopMemoryPts">0</strong></span></div>
+        <div class="shop-wallet"><span class="wallet-token" aria-hidden="true">★</span><span><small>ESTRELLAS CORAZÓN</small><strong id="shopMemoryPts">0</strong></span></div>
       </header>
       <nav class="shop-tabs" aria-label="Categorías de la tienda">
         <button type="button" data-shop-category="upgrade" aria-pressed="true"><span>↑</span> MEJORAS</button>
@@ -265,7 +273,7 @@
         <button type="button" data-shop-category="cosmetic" aria-pressed="false"><span>✿</span> RECUERDOS</button>
       </nav>
       <div class="shop-shelf"><div class="shop-shelf-title"><span id="shopCategoryNote">Pequeños ajustes para el viaje</span><span>SELECCIONA UN OBJETO</span></div><div class="shop-grid" id="shopGrid"></div></div>
-      <footer class="shop-footer"><span>Tus PTS se conservan entre viajes.</span><button class="shop-close" id="btnCloseShop">VOLVER AL ANDÉN <kbd>E / ESC</kbd></button></footer>
+      <footer class="shop-footer"><span>Tus estrellas corazón se conservan entre viajes.</span><button class="shop-close" id="btnCloseShop">VOLVER AL ANDÉN <kbd>E / ESC</kbd></button></footer>
     </section>
   </div>
 
@@ -285,7 +293,7 @@
       <div class="inv-help">1-3 · PESTAÑAS   FLECHAS · ELEGIR   ENTER · USAR   P · POCIÓN</div>
       <div class="inv-stats">
         <span>VIDA <strong id="invLife">3/3</strong></span>
-        <span>MEMORIA <strong id="invPts">0 pts</strong></span>
+        <span>ESTRELLAS <strong id="invPts">0 ★</strong></span>
         <span>FRAGMENTOS <strong id="invFrag">0/0</strong></span>
       </div>
       <button class="btn secondary" id="btnCloseInv">CERRAR · TAB / I / ESC</button>

@@ -505,6 +505,7 @@ function updateBoss(){
           if(typeof triggerImpactRing === 'function'){
             triggerImpactRing(c.x+9, c.y+13, EMOTION_INFO[c.emotion].glow, {r0:6, r1:28, life:15});
           }
+          if(typeof registerCombatComboHit === 'function') registerCombatComboHit(pl, 3, c.x+9, c.y+13);
           for(let j=0;j<18;j++) spawnParticle(c.x+9, c.y+13, EMOTION_INFO[c.emotion].glow, {spread:3, life:24, size:2, gravity:0.05});
           break;
         } else {
@@ -543,6 +544,7 @@ function updateBoss(){
         Boss.pylons.splice(i,1);
         Game.stats.dashKills = (Game.stats.dashKills||0) + 1;
         Audio.sfx('enemyDeath');
+        if(typeof registerCombatComboHit === 'function') registerCombatComboHit(pl, 3, py.x, py.y-30);
         for(let j=0;j<20;j++) spawnParticle(py.x, py.y-30, '#9a8ac4', {spread:3, life:26, size:2, gravity:0.1});
         break;
       }
@@ -569,6 +571,7 @@ function updateBoss(){
           if(typeof triggerImpactRing === 'function'){
             triggerImpactRing(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, {r0:10, r1:46, life:18, essential:true});
           }
+          if(typeof registerCombatComboHit === 'function') registerCombatComboHit(p, 6, Boss.x+Boss.w/2, Boss.y+Boss.h/2, { critical: true });
           if(typeof spawnImpactFlashBurst === 'function'){
             spawnImpactFlashBurst(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, 16);
           } else {
@@ -626,6 +629,7 @@ function triggerBossQTE(){
       if(typeof updateHpBar === 'function') updateHpBar();
     }
     Game.score += 50;
+    if(typeof registerCombatComboHit === 'function') registerCombatComboHit(Player, 15, Boss.x+Boss.w/2, Boss.y+Boss.h/2, { critical: true });
     if(typeof triggerImpactRing === 'function'){
       triggerImpactRing(Boss.x+Boss.w/2, Boss.y+Boss.h/2, '#d2bd84', {r0:14, r1:64, life:24, essential:true});
     }

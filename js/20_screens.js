@@ -101,6 +101,7 @@ function showMainMenu(){
   hideAllOverlays();
   document.getElementById('hud').style.display = 'none';
   document.getElementById('p2Hud').classList.remove('show');
+  if(typeof updateComboHUD === 'function') updateComboHUD();
   document.getElementById('mainMenu').classList.add('show');
   Audio.startMusic('menu');
 }
@@ -383,9 +384,10 @@ function startLevel(key){
 function pauseGame(){
   if(Game.state !== 'playing') return;
   Game.state = 'paused';
+  if(typeof updateComboHUD === 'function') updateComboHUD();
   renderPauseControls();
   document.getElementById('pauseScreen').classList.add('show');
-  Audio.sfx('menu');
+  Audio.playUi('confirm');
 }
 
 function renderPauseControls(){
@@ -409,7 +411,8 @@ function renderPauseControls(){
 function resumeGame(){
   Game.state = 'playing';
   hideAllOverlays();
-  Audio.sfx('menu');
+  if(typeof updateComboHUD === 'function') updateComboHUD();
+  Audio.playUi('confirm');
 }
 // Reinicia el nivel actual (desde pausa o game over).
 function restartLevel(){

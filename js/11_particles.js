@@ -221,261 +221,298 @@ function getWeatherProfile(level){
   if(typeof EMOTION_INFO !== 'undefined' && EMOTION_INFO[curEmo]){
     profile.emotionGlow = EMOTION_INFO[curEmo].glow;
   }
+  if(profile.rainCount >= 20){
+    profile.kind = 'rain';
+  } else if(profile.fogCount >= 14 && profile.fogAlpha >= 0.12){
+    profile.kind = 'fog';
+  } else {
+    profile.kind = 'dust';
+  }
   return profile;
 }
 
-function _seedWeatherSlot(wp, kind, profile, camX, camY, viewW, viewH, randomY){
-  wp.active = true;
-  wp.kind = kind;
-  wp.phase = Math.random() * Math.PI * 2;
-  wp.life = 1;
-  wp.maxLife = 1;
-
-  if(kind === 'fog'){
-    wp.layer = 'back';
-    wp.w = 54 + Math.floor(Math.random() * 64);
-    wp.h = 10 + Math.floor(Math.random() * 14);
-    wp.x = camX - 60 + Math.random() * (viewW + 120);
-    wp.y = camY + viewH * (0.34 + Math.random() * 0.60);
-    wp.vx = (profile.windX >= 0 ? 1 : -1) * (0.16 + Math.random() * 0.24) + profile.windX * 0.25;
-    wp.vy = (Math.random() - 0.5) * 0.06;
-    wp.alpha = profile.fogAlpha * (0.75 + Math.random() * 0.5);
-    wp.color = Math.random() < 0.35 ? profile.fogAltColor : profile.fogColor;
-  } else if(kind === 'rain'){
-    wp.layer = 'front';
-    wp.w = 1;
-    wp.h = 6 + Math.floor(Math.random() * 4);
-    wp.x = camX - 40 + Math.random() * (viewW + 100);
-    wp.y = randomY ? (camY + Math.random() * viewH) : (camY - 12 - Math.random() * 40);
-    wp.vx = profile.windX * 1.45 - 0.55;
-    wp.vy = 4.9 + Math.random() * 2.1;
-    wp.alpha = profile.rainAlpha * (0.7 + Math.random() * 0.5);
-    wp.color = profile.rainColor;
-  } else {
-    // 'dust': partículas de luz tipo polvo
-    wp.layer = 'front';
-    const big = Math.random() < 0.22;
-    wp.w = big ? 2 : 1;
-    wp.h = big ? 2 : 1;
-    wp.x = camX - 24 + Math.random() * (viewW + 48);
-    wp.y = camY - 16 + Math.random() * (viewH + 32);
-    wp.vx = profile.windX * 0.45 + (Math.random() - 0.5) * 0.28;
-    wp.vy = -0.06 - Math.random() * 0.18;
-    wp.alpha = profile.dustAlpha * (0.65 + Math.random() * 0.55);
-    if(profile.emotionGlow && Math.random() < 0.28){
-      wp.color = profile.emotionGlow;
-    } else {
-      const cols = profile.dustColors;
-      wp.color = cols[Math.floor(Math.random() * cols.length)];
-    }
-  }
-}
-
-function _spawnWeatherSplash(x, y, color){
-  for(let i = 0; i < _weatherPool.length; i++){
-    const s = _weatherPool[i];
-    if(!s.active){
-      s.active = true;
-      s.kind = 'splash';
-      s.layer = 'front';
-      s.x = x;
-      s.y = y - 1;
-      s.vx = 0;
-      s.vy = 0;
-      s.w = 3;
-      s.h = 1;
-      s.alpha = 0.42;
-      s.color = color || '#b9d6ce';
-      s.life = 10;
-      s.maxLife = 10;
-      return;
-    }
-  }
-}
-
-function initLevelWeather(){
-  const key = (typeof Game !== 'undefined' && Game.levelKey) ? Game.levelKey : '';
-  _weatherLevelTag = key;
-  for(let i = 0; i < _weatherPool.length; i++) _weatherPool[i].active = false;
-  if(typeof Game === 'undefined' || !Game.currentLevel) return;
-
-  const camX = (Game.camera && Game.camera.x) || 0;
-  const camY = (Game.camera && Game.camera.y) || 0;
-  const viewW = (typeof CFG !== 'undefined' && CFG.VIEW_W) || 960;
-  const viewH = (typeof CFG !== 'undefined' && CFG.VIEW_H) || 540;
-  const profile = getWeatherProfile(Game.currentLevel);
-  const scale = (Game.settings && Game.settings.reduceFx) ? 0.42 : 1;
-
-  const targetFog = Math.round(profile.fogCount * scale);
-  const targetRain = Math.round(profile.rainCount * scale);
-  const targetDust = Math.round(profile.dustCount * scale);
-
-  let idx = 0;
-  for(let i = 0; i < targetFog && idx < _weatherPool.length; i++, idx++){
-    _seedWeatherSlot(_weatherPool[idx], 'fog', profile, camX, camY, viewW, viewH, true);
-  }
-  for(let i = 0; i < targetRain && idx < _weatherPool.length; i++, idx++){
-    _seedWeatherSlot(_weatherPool[idx], 'rain', profile, camX, camY, viewW, viewH, true);
-  }
-  for(let i = 0; i < targetDust && idx < _weatherPool.length; i++, idx++){
-    _seedWeatherSlot(_weatherPool[idx], 'dust', profile, camX, camY, viewW, viewH, true);
-  }
-}
-
-function updateWeatherParticles(){
-  if(typeof Game === 'undefined' || !Game.currentLevel) return;
-  if(_weatherLevelTag !== (Game.levelKey || '')){
-    initLevelWeather();
-  }
-  const camX = (Game.camera && Game.camera.x) || 0;
-  const camY = (Game.camera && Game.camera.y) || 0;
-  const viewW = (typeof CFG !== 'undefined' && CFG.VIEW_W) || 960;
-  const viewH = (typeof CFG !== 'undefined' && CFG.VIEW_H) || 540;
-  const tileSize = (typeof CFG !== 'undefined' && CFG.TILE) || 28;
-  const reduce = !!(Game.settings && Game.settings.reduceFx);
-  const profile = getWeatherProfile(Game.currentLevel);
-  const scale = reduce ? 0.42 : 1;
-
-  const targetFog = Math.round(profile.fogCount * scale);
-  const targetRain = Math.round(profile.rainCount * scale);
-  const targetDust = Math.round(profile.dustCount * scale);
-
-  const gust = (Game.camera && Game.camera.shake > 1.5) ? Math.sin(Game.time * 0.7) * Math.min(1.6, Game.camera.shake * 0.14) : 0;
-
-  let fogCount = 0, rainCount = 0, dustCount = 0;
-
-  for(let i = 0; i < _weatherPool.length; i++){
-    const wp = _weatherPool[i];
-    if(!wp.active) continue;
-
-    if(wp.kind === 'splash'){
-      wp.life--;
-      wp.w += 0.35;
-      if(wp.life <= 0) wp.active = false;
-      continue;
-    }
-
-    if(wp.kind === 'fog'){
-      fogCount++;
-      if(fogCount > targetFog){ wp.active = false; continue; }
-      wp.x += wp.vx + gust * 0.35;
-      wp.y += Math.sin(Game.time * 0.015 + wp.phase) * 0.08 + wp.vy;
-      if(wp.x + wp.w < camX - 90) wp.x = camX + viewW + 30;
-      else if(wp.x > camX + viewW + 90) wp.x = camX - wp.w - 30;
-      if(wp.y < camY - 30 || wp.y > camY + viewH + 30){
-        wp.y = camY + viewH * (0.35 + Math.random() * 0.58);
+class WeatherParticleManager {
+  constructor(pool){
+    const raw = Array.isArray(pool) ? pool : new Array(MAX_WEATHER_PARTICLES);
+    for(let i = 0; i < raw.length; i++){
+      if(!raw[i] || typeof raw[i] !== 'object'){
+        raw[i] = { active:false, kind:'dust', layer:'front', x:0, y:0, vx:0, vy:0, w:1, h:1, alpha:0.2, color:'#efe2c6', phase:0, life:0, maxLife:0 };
       }
-    } else if(wp.kind === 'rain'){
-      rainCount++;
-      if(rainCount > targetRain){ wp.active = false; continue; }
-      wp.x += wp.vx + gust * 0.75;
-      wp.y += wp.vy;
-      let hitSurface = false;
-      if(!reduce && typeof tileAt === 'function'){
-        const tx = Math.floor(wp.x / tileSize);
-        const ty = Math.floor(wp.y / tileSize);
-        const tile = tileAt(tx, ty);
-        if(tile === '#' || tile === 'B' || tile === 'W'){
-          hitSurface = true;
-          if(Math.random() < 0.25){
-            _spawnWeatherSplash(wp.x, ty * tileSize, wp.color);
+    }
+    this.pool = raw;
+    this.levelTag = '';
+    this.activeProfile = null;
+  }
+
+  resolveProfile(levelOrKey){
+    const lvl = (typeof levelOrKey === 'string' && typeof LEVELS !== 'undefined')
+      ? (LEVELS[levelOrKey] || (typeof Game !== 'undefined' ? Game.currentLevel : null))
+      : levelOrKey;
+    return getWeatherProfile(lvl);
+  }
+
+  seedSlot(wp, kind, profile, camX, camY, viewW, viewH, randomY){
+    wp.active = true;
+    wp.kind = kind;
+    wp.phase = Math.random() * Math.PI * 2;
+    wp.life = 1;
+    wp.maxLife = 1;
+
+    if(kind === 'fog'){
+      wp.layer = 'back';
+      wp.w = 54 + Math.floor(Math.random() * 64);
+      wp.h = 10 + Math.floor(Math.random() * 14);
+      wp.x = camX - 60 + Math.random() * (viewW + 120);
+      wp.y = camY + viewH * (0.34 + Math.random() * 0.60);
+      wp.vx = (profile.windX >= 0 ? 1 : -1) * (0.16 + Math.random() * 0.24) + profile.windX * 0.25;
+      wp.vy = (Math.random() - 0.5) * 0.06;
+      wp.alpha = profile.fogAlpha * (0.75 + Math.random() * 0.5);
+      wp.color = Math.random() < 0.35 ? profile.fogAltColor : profile.fogColor;
+    } else if(kind === 'rain'){
+      wp.layer = 'front';
+      wp.w = 1;
+      wp.h = 6 + Math.floor(Math.random() * 4);
+      wp.x = camX - 40 + Math.random() * (viewW + 100);
+      wp.y = randomY ? (camY + Math.random() * viewH) : (camY - 12 - Math.random() * 40);
+      wp.vx = profile.windX * 1.45 - 0.55;
+      wp.vy = 4.9 + Math.random() * 2.1;
+      wp.alpha = profile.rainAlpha * (0.7 + Math.random() * 0.5);
+      wp.color = profile.rainColor;
+    } else {
+      // 'dust': partículas de luz tipo polvo
+      wp.layer = 'front';
+      const big = Math.random() < 0.22;
+      wp.w = big ? 2 : 1;
+      wp.h = big ? 2 : 1;
+      wp.x = camX - 24 + Math.random() * (viewW + 48);
+      wp.y = camY - 16 + Math.random() * (viewH + 32);
+      wp.vx = profile.windX * 0.45 + (Math.random() - 0.5) * 0.28;
+      wp.vy = -0.06 - Math.random() * 0.18;
+      wp.alpha = profile.dustAlpha * (0.65 + Math.random() * 0.55);
+      if(profile.emotionGlow && Math.random() < 0.28){
+        wp.color = profile.emotionGlow;
+      } else {
+        const cols = profile.dustColors;
+        wp.color = cols[Math.floor(Math.random() * cols.length)];
+      }
+    }
+  }
+
+  spawnSplash(x, y, color){
+    for(let i = 0; i < this.pool.length; i++){
+      const s = this.pool[i];
+      if(!s.active){
+        s.active = true;
+        s.kind = 'splash';
+        s.layer = 'front';
+        s.x = x;
+        s.y = y - 1;
+        s.vx = 0;
+        s.vy = 0;
+        s.w = 3;
+        s.h = 1;
+        s.alpha = 0.42;
+        s.color = color || '#b9d6ce';
+        s.life = 10;
+        s.maxLife = 10;
+        return;
+      }
+    }
+  }
+
+  initForLevel(levelKey){
+    const key = levelKey || (typeof Game !== 'undefined' && Game.levelKey ? Game.levelKey : '');
+    this.levelTag = key;
+    _weatherLevelTag = key;
+    for(let i = 0; i < this.pool.length; i++) this.pool[i].active = false;
+    const lvlObj = (typeof LEVELS !== 'undefined' && key && LEVELS[key]) ? LEVELS[key] : (typeof Game !== 'undefined' ? Game.currentLevel : null);
+    if(!lvlObj) return null;
+
+    const camX = (typeof Game !== 'undefined' && Game.camera && Game.camera.x) || 0;
+    const camY = (typeof Game !== 'undefined' && Game.camera && Game.camera.y) || 0;
+    const viewW = (typeof CFG !== 'undefined' && CFG.VIEW_W) || 960;
+    const viewH = (typeof CFG !== 'undefined' && CFG.VIEW_H) || 540;
+    const profile = this.resolveProfile(lvlObj);
+    this.activeProfile = profile;
+    const scale = (typeof Game !== 'undefined' && Game.settings && Game.settings.reduceFx) ? 0.42 : 1;
+
+    const targetFog = Math.round(profile.fogCount * scale);
+    const targetRain = Math.round(profile.rainCount * scale);
+    const targetDust = Math.round(profile.dustCount * scale);
+
+    let idx = 0;
+    for(let i = 0; i < targetFog && idx < this.pool.length; i++, idx++){
+      this.seedSlot(this.pool[idx], 'fog', profile, camX, camY, viewW, viewH, true);
+    }
+    for(let i = 0; i < targetRain && idx < this.pool.length; i++, idx++){
+      this.seedSlot(this.pool[idx], 'rain', profile, camX, camY, viewW, viewH, true);
+    }
+    for(let i = 0; i < targetDust && idx < this.pool.length; i++, idx++){
+      this.seedSlot(this.pool[idx], 'dust', profile, camX, camY, viewW, viewH, true);
+    }
+    return profile;
+  }
+
+  update(){
+    if(typeof Game === 'undefined' || !Game.currentLevel) return;
+    if(this.levelTag !== (Game.levelKey || '')){
+      this.initForLevel(Game.levelKey || '');
+    }
+    const camX = (Game.camera && Game.camera.x) || 0;
+    const camY = (Game.camera && Game.camera.y) || 0;
+    const viewW = (typeof CFG !== 'undefined' && CFG.VIEW_W) || 960;
+    const viewH = (typeof CFG !== 'undefined' && CFG.VIEW_H) || 540;
+    const tileSize = (typeof CFG !== 'undefined' && CFG.TILE) || 28;
+    const reduce = !!(Game.settings && Game.settings.reduceFx);
+    const profile = this.resolveProfile(Game.currentLevel);
+    const scale = reduce ? 0.42 : 1;
+
+    const targetFog = Math.round(profile.fogCount * scale);
+    const targetRain = Math.round(profile.rainCount * scale);
+    const targetDust = Math.round(profile.dustCount * scale);
+
+    const gust = (Game.camera && Game.camera.shake > 1.5) ? Math.sin(Game.time * 0.7) * Math.min(1.6, Game.camera.shake * 0.14) : 0;
+
+    let fogCount = 0, rainCount = 0, dustCount = 0;
+
+    for(let i = 0; i < this.pool.length; i++){
+      const wp = this.pool[i];
+      if(!wp.active) continue;
+
+      if(wp.kind === 'splash'){
+        wp.life--;
+        wp.w += 0.35;
+        if(wp.life <= 0) wp.active = false;
+        continue;
+      }
+
+      if(wp.kind === 'fog'){
+        fogCount++;
+        if(fogCount > targetFog){ wp.active = false; continue; }
+        wp.x += wp.vx + gust * 0.35;
+        wp.y += Math.sin(Game.time * 0.015 + wp.phase) * 0.08 + wp.vy;
+        if(wp.x + wp.w < camX - 90) wp.x = camX + viewW + 30;
+        else if(wp.x > camX + viewW + 90) wp.x = camX - wp.w - 30;
+        if(wp.y < camY - 30 || wp.y > camY + viewH + 30){
+          wp.y = camY + viewH * (0.35 + Math.random() * 0.58);
+        }
+      } else if(wp.kind === 'rain'){
+        rainCount++;
+        if(rainCount > targetRain){ wp.active = false; continue; }
+        wp.x += wp.vx + gust * 0.75;
+        wp.y += wp.vy;
+        let hitSurface = false;
+        if(!reduce && typeof tileAt === 'function'){
+          const tx = Math.floor(wp.x / tileSize);
+          const ty = Math.floor(wp.y / tileSize);
+          const tile = tileAt(tx, ty);
+          if(tile === '#' || tile === 'B' || tile === 'W'){
+            hitSurface = true;
+            if(Math.random() < 0.25){
+              this.spawnSplash(wp.x, ty * tileSize, wp.color);
+            }
           }
         }
+        if(hitSurface || wp.y > camY + viewH + 16 || wp.x < camX - 80 || wp.x > camX + viewW + 80){
+          this.seedSlot(wp, 'rain', profile, camX, camY, viewW, viewH, false);
+        }
+      } else {
+        dustCount++;
+        if(dustCount > targetDust){ wp.active = false; continue; }
+        wp.x += wp.vx + gust * 0.5 + Math.sin(Game.time * 0.025 + wp.phase) * 0.14;
+        wp.y += wp.vy + Math.cos(Game.time * 0.02 + wp.phase) * 0.10;
+        if(wp.x < camX - 36) wp.x = camX + viewW + 24;
+        else if(wp.x > camX + viewW + 36) wp.x = camX - 24;
+        if(wp.y < camY - 24) wp.y = camY + viewH + 16;
+        else if(wp.y > camY + viewH + 24) wp.y = camY - 12;
       }
-      if(hitSurface || wp.y > camY + viewH + 16 || wp.x < camX - 80 || wp.x > camX + viewW + 80){
-        _seedWeatherSlot(wp, 'rain', profile, camX, camY, viewW, viewH, false);
-      }
-    } else {
-      dustCount++;
-      if(dustCount > targetDust){ wp.active = false; continue; }
-      wp.x += wp.vx + gust * 0.5 + Math.sin(Game.time * 0.025 + wp.phase) * 0.14;
-      wp.y += wp.vy + Math.cos(Game.time * 0.02 + wp.phase) * 0.10;
-      if(wp.x < camX - 36) wp.x = camX + viewW + 24;
-      else if(wp.x > camX + viewW + 36) wp.x = camX - 24;
-      if(wp.y < camY - 24) wp.y = camY + viewH + 16;
-      else if(wp.y > camY + viewH + 24) wp.y = camY - 12;
     }
-  }
 
-  // Rellena déficit si cambió el perfil o al desactivar reduceFx en vivo
-  for(let i = 0; i < _weatherPool.length; i++){
-    if(_weatherPool[i].active) continue;
-    if(fogCount < targetFog){
-      _seedWeatherSlot(_weatherPool[i], 'fog', profile, camX, camY, viewW, viewH, true);
-      fogCount++;
-    } else if(rainCount < targetRain){
-      _seedWeatherSlot(_weatherPool[i], 'rain', profile, camX, camY, viewW, viewH, false);
-      rainCount++;
-    } else if(dustCount < targetDust){
-      _seedWeatherSlot(_weatherPool[i], 'dust', profile, camX, camY, viewW, viewH, true);
-      dustCount++;
-    } else {
-      break;
-    }
-  }
-}
-
-function drawWeatherParticles(renderCtx, camX, camY, viewW, viewH, layer){
-  if(!renderCtx) return;
-  const targetLayer = layer || 'front';
-  const t = (typeof Game !== 'undefined' ? Game.time : 0);
-  renderCtx.save();
-  for(let i = 0; i < _weatherPool.length; i++){
-    const wp = _weatherPool[i];
-    if(!wp.active || wp.layer !== targetLayer) continue;
-    const sx = Math.round(wp.x - camX);
-    const sy = Math.round(wp.y - camY);
-    if(sx + wp.w < -32 || sx > viewW + 32 || sy + wp.h < -32 || sy > viewH + 32) continue;
-
-    if(wp.kind === 'fog'){
-      const pulse = 0.8 + 0.2 * Math.sin(t * 0.02 + wp.phase);
-      renderCtx.globalAlpha = wp.alpha * pulse;
-      renderCtx.fillStyle = wp.color;
-      renderCtx.fillRect(sx, sy, wp.w, wp.h);
-      renderCtx.globalAlpha = wp.alpha * 0.55 * pulse;
-      renderCtx.fillRect(sx + 8, sy - 3, Math.max(12, wp.w - 16), 3);
-    } else if(wp.kind === 'rain'){
-      renderCtx.globalAlpha = wp.alpha;
-      renderCtx.fillStyle = wp.color;
-      // Trazo pixelado tenue ligeramente inclinado según viento
-      const lean = wp.vx < -0.5 ? -1 : (wp.vx > 0.5 ? 1 : 0);
-      renderCtx.fillRect(sx, sy, 1, Math.ceil(wp.h * 0.55));
-      renderCtx.fillRect(sx + lean, sy + Math.floor(wp.h * 0.45), 1, Math.ceil(wp.h * 0.55));
-    } else if(wp.kind === 'splash'){
-      const k = wp.life / Math.max(1, wp.maxLife);
-      renderCtx.globalAlpha = wp.alpha * k;
-      renderCtx.fillStyle = wp.color;
-      const hw = Math.round(wp.w * 0.5);
-      renderCtx.fillRect(sx - hw, sy, 1, 1);
-      renderCtx.fillRect(sx + hw, sy, 1, 1);
-    } else {
-      // 'dust': motas luminosas tipo polvo con respiración suave
-      const tw = 0.55 + 0.45 * Math.sin(t * 0.05 + wp.phase);
-      renderCtx.globalAlpha = wp.alpha * tw;
-      renderCtx.fillStyle = wp.color;
-      renderCtx.fillRect(sx, sy, wp.w, wp.h);
-      if(wp.w >= 2 && tw > 0.85){
-        renderCtx.globalAlpha = wp.alpha * 0.35;
-        renderCtx.fillRect(sx - 1, sy, wp.w + 2, 1);
+    for(let i = 0; i < this.pool.length; i++){
+      if(this.pool[i].active) continue;
+      if(fogCount < targetFog){
+        this.seedSlot(this.pool[i], 'fog', profile, camX, camY, viewW, viewH, true);
+        fogCount++;
+      } else if(rainCount < targetRain){
+        this.seedSlot(this.pool[i], 'rain', profile, camX, camY, viewW, viewH, false);
+        rainCount++;
+      } else if(dustCount < targetDust){
+        this.seedSlot(this.pool[i], 'dust', profile, camX, camY, viewW, viewH, true);
+        dustCount++;
+      } else {
+        break;
       }
     }
   }
-  renderCtx.globalAlpha = 1;
-  renderCtx.restore();
+
+  drawLayer(renderCtx, camX, camY, viewW, viewH, layer){
+    if(!renderCtx) return;
+    const targetLayer = layer || 'front';
+    const t = (typeof Game !== 'undefined' ? Game.time : 0);
+    renderCtx.save();
+    for(let i = 0; i < this.pool.length; i++){
+      const wp = this.pool[i];
+      if(!wp.active || wp.layer !== targetLayer) continue;
+      const sx = Math.round(wp.x - camX);
+      const sy = Math.round(wp.y - camY);
+      if(sx + wp.w < -32 || sx > viewW + 32 || sy + wp.h < -32 || sy > viewH + 32) continue;
+
+      if(wp.kind === 'fog'){
+        const pulse = 0.8 + 0.2 * Math.sin(t * 0.02 + wp.phase);
+        renderCtx.globalAlpha = wp.alpha * pulse;
+        renderCtx.fillStyle = wp.color;
+        renderCtx.fillRect(sx, sy, wp.w, wp.h);
+        renderCtx.globalAlpha = wp.alpha * 0.55 * pulse;
+        renderCtx.fillRect(sx + 8, sy - 3, Math.max(12, wp.w - 16), 3);
+      } else if(wp.kind === 'rain'){
+        renderCtx.globalAlpha = wp.alpha;
+        renderCtx.fillStyle = wp.color;
+        const lean = wp.vx < -0.5 ? -1 : (wp.vx > 0.5 ? 1 : 0);
+        renderCtx.fillRect(sx, sy, 1, Math.ceil(wp.h * 0.55));
+        renderCtx.fillRect(sx + lean, sy + Math.floor(wp.h * 0.45), 1, Math.ceil(wp.h * 0.55));
+      } else if(wp.kind === 'splash'){
+        const k = wp.life / Math.max(1, wp.maxLife);
+        renderCtx.globalAlpha = wp.alpha * k;
+        renderCtx.fillStyle = wp.color;
+        const hw = Math.round(wp.w * 0.5);
+        renderCtx.fillRect(sx - hw, sy, 1, 1);
+        renderCtx.fillRect(sx + hw, sy, 1, 1);
+      } else {
+        const tw = 0.55 + 0.45 * Math.sin(t * 0.05 + wp.phase);
+        renderCtx.globalAlpha = wp.alpha * tw;
+        renderCtx.fillStyle = wp.color;
+        renderCtx.fillRect(sx, sy, wp.w, wp.h);
+        if(wp.w >= 2 && tw > 0.85){
+          renderCtx.globalAlpha = wp.alpha * 0.35;
+          renderCtx.fillRect(sx - 1, sy, wp.w + 2, 1);
+        }
+      }
+    }
+    renderCtx.globalAlpha = 1;
+    renderCtx.restore();
+  }
+
+  getStats(){
+    let fog = 0, rain = 0, dust = 0, splash = 0;
+    for(let i = 0; i < this.pool.length; i++){
+      const wp = this.pool[i];
+      if(!wp || !wp.active) continue;
+      if(wp.kind === 'fog') fog++;
+      else if(wp.kind === 'rain') rain++;
+      else if(wp.kind === 'splash') splash++;
+      else dust++;
+    }
+    const activeCount = fog + rain + dust + splash;
+    return { fog, rain, dust, splash, total: activeCount, activeCount, levelKey: this.levelTag, kind: this.activeProfile ? this.activeProfile.kind : 'dust' };
+  }
 }
 
-function getWeatherStats(){
-  let fog = 0, rain = 0, dust = 0, splash = 0;
-  for(let i = 0; i < _weatherPool.length; i++){
-    const wp = _weatherPool[i];
-    if(!wp.active) continue;
-    if(wp.kind === 'fog') fog++;
-    else if(wp.kind === 'rain') rain++;
-    else if(wp.kind === 'splash') splash++;
-    else dust++;
-  }
-  return { fog, rain, dust, splash, total: fog + rain + dust + splash };
-}
+const WeatherManager = new WeatherParticleManager(_weatherPool);
+
+function initLevelWeather(levelKey){ return WeatherManager.initForLevel(levelKey); }
+function updateWeatherParticles(){ WeatherManager.update(); }
+function drawWeatherParticles(renderCtx, camX, camY, viewW, viewH, layer){ WeatherManager.drawLayer(renderCtx, camX, camY, viewW, viewH, layer); }
+function getWeatherStats(){ return WeatherManager.getStats(); }
 
 // Avanza todas las partículas: velocidad, gravedad, vida; libera las
 // expiradas de vuelta al pool. Recorre el pool completo (más rápido

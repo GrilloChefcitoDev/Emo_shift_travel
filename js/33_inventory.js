@@ -54,7 +54,7 @@ function setInventoryTab(tab){
   _invTab = tab;
   _invSel = 0;
   renderInventory();
-  if(typeof Audio !== 'undefined') Audio.sfx('menu');
+  if(typeof Audio !== 'undefined') Audio.playUi('tab');
 }
 
 function getInventoryItems(){
@@ -82,7 +82,7 @@ function openInventory(){
   const ov = document.getElementById('inventoryScreen');
   if(ov) ov.classList.add('show');
   renderInventory();
-  if(typeof Audio !== 'undefined') Audio.sfx('menu');
+  if(typeof Audio !== 'undefined') Audio.playUi('confirm');
 }
 
 function closeInventory(){
@@ -91,7 +91,7 @@ function closeInventory(){
   const ov = document.getElementById('inventoryScreen');
   if(ov) ov.classList.remove('show');
   Game.state = Game._prevState || 'playing';
-  if(typeof Audio !== 'undefined') Audio.sfx('menu');
+  if(typeof Audio !== 'undefined') Audio.playUi('back');
 }
 
 function renderInventory(){
@@ -110,7 +110,7 @@ function renderInventory(){
   const slPts  = document.getElementById('invPts');
   const slFrag = document.getElementById('invFrag');
   if(slLife && typeof Player !== 'undefined') slLife.textContent = `${Player.hp}/${Player.maxHp}`;
-  if(slPts)  slPts.textContent  = `${Game.memoryPoints || 0} pts`;
+  if(slPts)  slPts.textContent  = `${Game.memoryPoints || 0} ★`;
   if(slFrag) slFrag.textContent = `${Game.fragmentsCollected || 0}/${Game.fragmentsTotal || 0}`;
 
   const subTitle = document.querySelector('#inventoryScreen .inv-panel h2');
@@ -295,7 +295,7 @@ function moveInvSel(dx, dy){
   }
   _invSel = (_invSel + dx + dy + INV_SLOTS) % INV_SLOTS;
   renderInventory();
-  if(typeof Audio !== 'undefined') Audio.sfx('menu');
+  if(typeof Audio !== 'undefined') Audio.playUi('hover');
 }
 
 // Confirmar selección con ENTER/SPACE.

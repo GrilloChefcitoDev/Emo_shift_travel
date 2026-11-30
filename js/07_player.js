@@ -56,6 +56,12 @@ function makePlayer(){
     _comboWindow:0,       // frames restantes de la ventana de combo (8 al abrir)
     _comboConsumed:false, // true si ya se conectó/rompió en la ventana actual
     _djumpArmed:false,    // true tras un doble salto, hasta detectar su ápice
+    // Sistema de combo ofensivo (estrellas corazón por ataques encadenados)
+    attackCombo:0,
+    attackComboTimer:0,
+    attackComboMaxTime:240,
+    attackComboMult:1,
+    attackComboEarned:0,
   };
 }
 const Player = makePlayer();
@@ -91,6 +97,7 @@ function resetPlayer(p){
   p.comboState='none';
   p.tomásTableau=false;
   p._comboWindow=0; p._comboConsumed=false; p._djumpArmed=false;
+  p.attackCombo=0; p.attackComboTimer=0; p.attackComboMaxTime=240; p.attackComboMult=1; p.attackComboEarned=0;
 }
 
 // Coloca al jugador en el tile P del nivel, define su emoción inicial, calcula el HP máximo (dificultad + mejora) y lo resetea.
@@ -630,8 +637,9 @@ function updatePlayer(p, ctrls){
         const a = (i/24)*Math.PI*2;
         Game.particles.push({x:p.x+p.w/2, y:p.y+p.h/2, vx:Math.cos(a)*6, vy:Math.sin(a)*6, color:'#ffc890', life:36, maxLife:36, size:3, gravity:0});
       }
-      // Otorgar puntos de memoria
+      // Otorgar estrellas corazón (puntos de memoria)
       Game.memoryPoints += 5;
+      updateHeartStarsHUD(true);
       // v13.21 — Texto flotante "+1" sobre el jugador al recoger.
       if(typeof spawnFloatingText === 'function'){
         spawnFloatingText(p.x + p.w/2, p.y - 4, '+1', '#ffd27a',
@@ -656,6 +664,7 @@ function updatePlayer(p, ctrls){
       r.collected=true;
       if(!Game.keepsakesFound.includes(r.key))Game.keepsakesFound.push(r.key);
       Game.memoryPoints+=12;
+      updateHeartStarsHUD(true);
       Audio.sfx('fragment');
       for(let i=0;i<10;i++)spawnParticle(r.x,r.y,'#cbb783',{spread:1.4,life:24,size:2,gravity:-0.02});
       if(!p.isP2)showToast('RECUERDO GUARDADO',Game.currentLevel.keepsakeText||'Un objeto pequeño vuelve a encontrar su lugar.');
@@ -710,9 +719,8 @@ function updatePlayer(p, ctrls){
         Audio.sfx('enemyDeath');
         if(typeof triggerHitStop === 'function') triggerHitStop(2);
         if(typeof triggerImpactRing === 'function') triggerImpactRing(e.x, e.y, info.glow, {r0:6, r1:30, life:14});
-        if(Game.settings && Game.settings.shakeAmount > 0){
-          Game.camera.shake = Math.max(Game.camera.shake || 0, 3.5 * Game.settings.shakeAmount);
-        }
+        triggerDamageShake(3.5);
+        registerCombatComboHit(p, 4, e.x, e.y);
         for(let i=0;i<24;i++){
           const a = (i/24)*Math.PI*2;
           Game.particles.push({x:e.x, y:e.y, vx:Math.cos(a)*3, vy:Math.sin(a)*3, color:'#6b5b95', life:32, maxLife:32, size:2, gravity:0.05});
@@ -787,27 +795,150 @@ function updatePlayer(p, ctrls){
   if(p.emotionBlend < 1) p.emotionBlend += 0.06;
   if(p.hitFlash>0) p.hitFlash--;
   if(p.invuln>0) p.invuln--;
+  updateCombatCombo(p);
 }
 
-// Aplica daño al jugador con invulnerabilidad temporal y sacudida de cámara. Si el daño es >=99 (pinchos/abismo) mata directamente.
+// Activa un efecto visual de 'hit flash' (cambio temporal de color) acorde a la paleta de EMO-SHIFT.
+function triggerHitFlash(p, color, duration){
+  if(!p) return;
+  p.hitFlash = Math.max(p.hitFlash || 0, duration || 10);
+  p.hitFlashColor = color || '#fff5dc';
+}
+
+// Activa vibración háptica en dispositivos móviles vía browser Vibration API.
+function triggerHaptic(kindOrPattern){
+  if(typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false;
+  const presets = {
+    damage: [45, 25, 70],
+    fatal: [90, 35, 110],
+    shield: [28],
+    revive: [25, 20, 40],
+    crit: [24, 18, 42],
+    hit: [16],
+  };
+  const pattern = (typeof kindOrPattern === 'string') ? (presets[kindOrPattern] || presets.hit) : kindOrPattern;
+  if(!pattern) return false;
+  try {
+    return navigator.vibrate(pattern) !== false;
+  } catch(e){
+    return false;
+  }
+}
+
+// Aplica sacudida de cámara proporcional al slider 'shakeAmount' de js/21_options.js (0% = sin sacudida).
+function triggerDamageShake(baseIntensity){
+  if(typeof Game === 'undefined' || !Game.camera) return 0;
+  const raw = (Game.settings && Game.settings.shakeAmount != null) ? Number(Game.settings.shakeAmount) : 0.8;
+  const shakeMul = Math.max(0, Math.min(1.5, isNaN(raw) ? 0.8 : raw));
+  if(shakeMul <= 0){
+    Game.camera.shake = 0;
+    return 0;
+  }
+  const scaled = Math.min(24, (Number(baseIntensity) || 7.5) * shakeMul);
+  Game.camera.shake = Math.max(Game.camera.shake || 0, scaled);
+  return Game.camera.shake;
+}
+
+// Multiplicador de 'estrellas corazón' al encadenar ataques contra enemigos.
+function getComboMultiplier(count){
+  if(count >= 8) return 3;
+  if(count >= 5) return 2.5;
+  if(count >= 3) return 2;
+  if(count >= 2) return 1.5;
+  return 1;
+}
+
+function updateHeartStarsHUD(pulsed){
+  const el = document.getElementById('heartStarsVal');
+  if(!el) return;
+  const val = String(Math.max(0, Math.floor((typeof Game !== 'undefined' && Game.memoryPoints) || 0)));
+  if(el.textContent !== val) el.textContent = val;
+  const wrap = document.getElementById('heartStarsHud');
+  if(wrap && pulsed){
+    wrap.classList.remove('star-pulse');
+    void wrap.offsetWidth;
+    wrap.classList.add('star-pulse');
+  }
+}
+
+function updateComboHUD(){
+  const box = document.getElementById('comboHud');
+  if(!box) return;
+  const active = Player.attackCombo > 0 && Player.attackComboTimer > 0 && Game.state === 'playing';
+  box.style.display = active ? 'flex' : 'none';
+  box.classList.toggle('active', active);
+  if(!active) return;
+  const multEl = document.getElementById('comboMultVal');
+  const hitsEl = document.getElementById('comboHitsVal');
+  const fillEl = document.getElementById('comboMeterFill');
+  const multText = '×' + Player.attackComboMult;
+  const hitsText = Player.attackCombo + (Player.attackCombo === 1 ? ' GOLPE' : ' GOLPES');
+  if(multEl && multEl.textContent !== multText) multEl.textContent = multText;
+  if(hitsEl && hitsEl.textContent !== hitsText) hitsEl.textContent = hitsText;
+  if(fillEl){
+    const ratio = Math.max(0, Math.min(1, Player.attackComboTimer / Math.max(1, Player.attackComboMaxTime || 240)));
+    fillEl.style.width = (ratio * 100).toFixed(1) + '%';
+  }
+  box.dataset.tier = Player.attackComboMult >= 2.5 ? 'high' : (Player.attackComboMult >= 1.5 ? 'mid' : 'low');
+}
+
+function registerCombatComboHit(p, baseStars, x, y, opts){
+  const target = (p && !p.isP2) ? p : Player;
+  target.attackCombo = (target.attackCombo || 0) + 1;
+  target.attackComboMaxTime = 240;
+  target.attackComboTimer = target.attackComboMaxTime;
+  target.attackComboMult = getComboMultiplier(target.attackCombo);
+  const base = Math.max(1, Number(baseStars) || 4);
+  const isCritical = !!(opts && opts.critical) || target.attackComboMult >= 2 || base >= 6;
+  const stars = Math.max(1, Math.round(base * target.attackComboMult));
+  Game.memoryPoints = (Game.memoryPoints || 0) + stars;
+  target.attackComboEarned = (target.attackComboEarned || 0) + stars;
+
+  if(typeof spawnFloatingText === 'function'){
+    const fx = (x != null ? x : target.x + target.w / 2);
+    const fy = (y != null ? y : target.y) - 8;
+    const label = target.attackComboMult > 1 ? `+${stars}★ ×${target.attackComboMult}` : `+${stars}★`;
+    spawnFloatingText(fx, fy, label, target.attackComboMult >= 2 ? '#f3d27a' : '#e6cfa0',
+      { vy: -0.65, life: 36, size: target.attackComboMult >= 2 ? 11 : 10, weight: 'bold' });
+  }
+  Audio.sfx('comboHit', target.attackComboMult);
+  triggerHaptic(isCritical ? 'crit' : 'hit');
+  updateHeartStarsHUD(true);
+  updateComboHUD();
+  saveGame();
+  return stars;
+}
+
+function updateCombatCombo(p){
+  if(!p || p.isP2) return;
+  if(p.attackCombo > 0 && p.attackComboTimer > 0){
+    p.attackComboTimer--;
+    if(p.attackComboTimer <= 0){
+      if(p.attackCombo >= 2 && typeof Audio !== 'undefined') Audio.sfx('comboFade');
+      p.attackCombo = 0;
+      p.attackComboTimer = 0;
+      p.attackComboMult = 1;
+      p.attackComboEarned = 0;
+    }
+    updateComboHUD();
+  }
+}
+
+// Aplica daño al jugador con invulnerabilidad temporal, 'hit flash' de color y sacudida de cámara.
+// Si el daño es >=99 (pinchos/abismo) mata directamente.
 // v9.6 — Shop: si el jugador tiene un ESCUDO en el inventario,
 // absorbe el golpe (consume 1 escudo, no recibe daño).
 function damagePlayer(p, dmg){
   if(p.dead || p.invuln>0) return;
-  const shakeMul = Number(Game.settings && Game.settings.shakeAmount != null ? Game.settings.shakeAmount : 0.8);
   // v9.6 — Escudo: absorbe 1 golpe y se consume
   if(dmg < 99 && (Game.inventory.shield || 0) > 0){
     Game.inventory.shield--;
     saveGame();
     Audio.sfx('switch');
-    p.hitFlash = 8;
-    p.hitFlashColor = '#9ee8ea';
+    triggerHitFlash(p, '#9ee8ea', 8);
+    triggerHaptic('shield');
     p.invuln = 30;
-    if(shakeMul > 0){
-      Game.camera.shake = Math.max(Game.camera.shake || 0, 4 * shakeMul);
-    } else {
-      Game.camera.shake = 0;
-    }
+    triggerDamageShake(4);
     if(typeof triggerImpactRing === 'function') triggerImpactRing(p.x+p.w/2, p.y+p.h/2, '#9ee8ea', {r0:6, r1:32, life:16, essential:true});
     showToast('ESCUDO ABSORBIDO', 'Quedan ' + Game.inventory.shield + ' escudo(s).');
     for(let i=0;i<16;i++) spawnParticle(p.x+p.w/2, p.y+p.h/2, '#37ebf3',
@@ -816,17 +947,18 @@ function damagePlayer(p, dmg){
   }
   if(dmg >= 99){ killPlayer(p); return; }
   p.hp -= dmg;
-  p.hitFlash = 10;
-  p.hitFlashColor = '#fff5dc';
+  triggerHitFlash(p, '#fff5dc', 10);
+  triggerHaptic('damage');
   p.invuln = 40;
   p.hurtTimer = 20;   // v9.0: pose herida visible ~0.33s
+  if(!p.isP2 && p.attackCombo > 0){
+    p.attackComboTimer = Math.floor(p.attackComboTimer * 0.5);
+    updateComboHUD();
+  }
   // v13.21 — Game feel: hit-stop breve, viñeta roja, knockback y
   // texto flotante de daño. Sólo en single-player y co-op local
-  // (no en cinemáticas/jefes intro). El origen del golpe se estima
-  // desde la última fuente de daño conocida si está disponible.
+  // (no en cinemáticas/jefes intro).
   if(Game.state === 'playing'){
-    // v13.23 — Auditoría AAA: 4 frames (67 ms) < límite de 80 ms del
-    // Comité (FASE 2.D prohibe ralentí >80 ms). v13.22 usaba 5 (83 ms).
     if(typeof triggerHitStop === 'function')        triggerHitStop(4);
     if(typeof triggerDamageVignette === 'function') triggerDamageVignette(20);
     if(typeof triggerImpactRing === 'function'){
@@ -837,7 +969,6 @@ function damagePlayer(p, dmg){
         {vy:-0.6, life:34, size:11, weight:'bold'});
     }
     if(typeof applyDamageKnockback === 'function'){
-      // Si hay un jefe activo, usar su posición como origen del golpe.
       let fromX = null;
       if(typeof Boss !== 'undefined' && Boss && Boss.alive && Boss.x != null){
         fromX = Boss.x + (Boss.w ? Boss.w/2 : 0);
@@ -848,12 +979,7 @@ function damagePlayer(p, dmg){
   // v7.0: contador para el logro 'impecable' (vencer a un jefe sin recibir daño)
   if(Game.currentLevel && Game.currentLevel.isBoss && Boss && Boss.alive) Game.stats.bossHits = (Game.stats.bossHits||0) + 1;
   Audio.sfx('hurt');
-  if(shakeMul > 0){
-    const hitShake = (6 + Math.min(3, dmg) * 1.5) * shakeMul;
-    Game.camera.shake = Math.max(Game.camera.shake || 0, hitShake);
-  } else {
-    Game.camera.shake = 0;
-  }
+  triggerDamageShake(6 + Math.min(3, dmg) * 1.5);
   if(typeof spawnImpactFlashBurst === 'function'){
     spawnImpactFlashBurst(p.x + p.w/2, p.y + p.h/2, '#e26c4c', 14);
   } else {
@@ -877,8 +1003,8 @@ function killPlayer(p){
     // Revive en sitio con vida plena
     p.hp = p.maxHp;
     p.invuln = 60;
-    p.hitFlash = 10;
-    p.hitFlashColor = '#a8d888';
+    triggerHitFlash(p, '#a8d888', 10);
+    triggerHaptic('revive');
     if(typeof triggerImpactRing === 'function') triggerImpactRing(p.x+p.w/2, p.y+p.h/2, '#7fa650', {r0:8, r1:40, life:18, essential:true});
     // Partículas verdes curativas
     for(let i=0;i<28;i++) spawnParticle(p.x+p.w/2, p.y+p.h/2, '#7fa650',
@@ -896,6 +1022,7 @@ function killPlayer(p){
   // v7.0: logro de perseverancia (20 caídas y sigues intentando)
   if(Game.stats.deaths === 20) unlockAchievement('perseverante');
   Audio.sfx('death');
+  triggerHaptic('fatal');
   for(let i=0;i<28;i++){
     const a = (i/28)*Math.PI*2;
     Game.particles.push({x:p.x+p.w/2, y:p.y+p.h/2, vx:Math.cos(a)*3.5, vy:Math.sin(a)*3.5, color: EMOTION_INFO[p.emotion].glow, life:36, maxLife:36, size:2, gravity:0.08});
@@ -1034,6 +1161,8 @@ function respawnPlayer(p){
   p.comboState = 'none';
   p.tomásTableau = false;
   p._comboWindow = 0; p._comboConsumed = false; p._djumpArmed = false;
+  p.attackCombo = 0; p.attackComboTimer = 0; p.attackComboMaxTime = 240; p.attackComboMult = 1; p.attackComboEarned = 0;
+  if(!p.isP2 && typeof updateComboHUD === 'function') updateComboHUD();
   // Mantener hitbox en modo de pie (por si murió agachado)
   p.h = CFG.STAND_H;
   // Emoción: NO se resetea (el jugador la elige)
