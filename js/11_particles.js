@@ -111,7 +111,7 @@ function spawnImpactFlashBurst(x, y, color, count){
 // ============================================================
 const LEVEL_WEATHER_OVERRIDES = {
   // Mundo 1: Andén y vías olvidadas
-  L1:  { fogCount:10, rainCount:0,  dustCount:26, windX:-0.22, fogColor:'#8f847c', fogAltColor:'#b99c72', dustColors:['#e6cfa0','#d1a878','#f3ead2'], fogAlpha:0.09, dustAlpha:0.36 },
+  L1:  { fogCount:11, rainCount:7,  dustCount:26, windX:-0.24, fogColor:'#7a757e', fogAltColor:'#b99c72', rainColor:'#9db9b0', dustColors:['#dfbf7b','#c97b59','#efe6d2'], fogAlpha:0.10, rainAlpha:0.14, dustAlpha:0.38 },
   L2:  { fogCount:12, rainCount:0,  dustCount:28, windX:-0.36, fogColor:'#7e7880', fogAltColor:'#ad956b', dustColors:['#dcc28f','#c4936a','#efe3c8'], fogAlpha:0.10, dustAlpha:0.35 },
   L3:  { fogCount:13, rainCount:0,  dustCount:34, windX:-0.48, fogColor:'#746a7a', fogAltColor:'#c47b59', dustColors:['#e09468','#f0cf9e','#bd664c'], fogAlpha:0.13, dustAlpha:0.40 },
   // Mundo 2: Aguas, cavernas y silencios
@@ -365,6 +365,7 @@ class WeatherParticleManager {
     const tileSize = (typeof CFG !== 'undefined' && CFG.TILE) || 28;
     const reduce = !!(Game.settings && Game.settings.reduceFx);
     const profile = this.resolveProfile(Game.currentLevel);
+    this.activeProfile = profile;
     const scale = reduce ? 0.42 : 1;
 
     const targetFog = Math.round(profile.fogCount * scale);
@@ -483,8 +484,9 @@ class WeatherParticleManager {
         renderCtx.fillStyle = wp.color;
         renderCtx.fillRect(sx, sy, wp.w, wp.h);
         if(wp.w >= 2 && tw > 0.85){
-          renderCtx.globalAlpha = wp.alpha * 0.35;
+          renderCtx.globalAlpha = wp.alpha * 0.36;
           renderCtx.fillRect(sx - 1, sy, wp.w + 2, 1);
+          renderCtx.fillRect(sx, sy - 1, 1, wp.h + 2);
         }
       }
     }

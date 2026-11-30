@@ -1754,14 +1754,17 @@ function drawPlayer(p){
     // ya está en los 4 frames del GIF idle; el bob extra no aportaba
     // nada y rompía la sensación de "anclado al suelo".
     const isHitFlashing = p.hitFlash > 0 && (p.hitFlash >= 6 || p.hitFlash % 2 === 1);
+    const activeFlashColor = (p.hitFlash % 2 === 1 && p.hitFlashSecondaryColor)
+      ? p.hitFlashSecondaryColor
+      : (p.hitFlashColor || '#fff5dc');
     const fx = {
       squash: p.squash || 0,
       stretch: p.stretch || 0,
       tilt: p.state==='run' ? Math.max(-0.12, Math.min(0.12, p.vx*0.028))
           : (p.state==='dash' ? p.facing*0.08 : 0),
       bob: 0,
-      hitFlashColor: isHitFlashing ? (p.hitFlashColor || '#fff5dc') : null,
-      hitFlashAlpha: isHitFlashing ? Math.min(0.9, 0.45 + (p.hitFlash / 10) * 0.45) : 0,
+      hitFlashColor: isHitFlashing ? activeFlashColor : null,
+      hitFlashAlpha: isHitFlashing ? Math.min(0.92, 0.48 + (p.hitFlash / 10) * 0.44) : 0,
     };
     const animFrame = (p.state==='run' || p.state==='walk') ? p.runCycle
                     : (p.state==='crouch' ? p.crouchFrame : p.animTime);

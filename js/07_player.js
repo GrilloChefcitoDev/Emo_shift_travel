@@ -799,10 +799,11 @@ function updatePlayer(p, ctrls){
 }
 
 // Activa un efecto visual de 'hit flash' (cambio temporal de color) acorde a la paleta de EMO-SHIFT.
-function triggerHitFlash(p, color, duration){
+function triggerHitFlash(p, color, duration, secondaryColor){
   if(!p) return;
   p.hitFlash = Math.max(p.hitFlash || 0, duration || 10);
   p.hitFlashColor = color || '#fff5dc';
+  p.hitFlashSecondaryColor = secondaryColor || color || '#d67e67';
 }
 
 // Activa vibración háptica en dispositivos móviles vía browser Vibration API.
@@ -947,7 +948,7 @@ function damagePlayer(p, dmg){
   }
   if(dmg >= 99){ killPlayer(p); return; }
   p.hp -= dmg;
-  triggerHitFlash(p, '#fff5dc', 10);
+  triggerHitFlash(p, '#fff5dc', 10, '#d67e67');
   triggerHaptic('damage');
   p.invuln = 40;
   p.hurtTimer = 20;   // v9.0: pose herida visible ~0.33s
@@ -1022,13 +1023,14 @@ function killPlayer(p){
   // v7.0: logro de perseverancia (20 caídas y sigues intentando)
   if(Game.stats.deaths === 20) unlockAchievement('perseverante');
   Audio.sfx('death');
+  triggerHitFlash(p, '#d67e67', 12, '#fff5dc');
+  if(typeof triggerDamageVignette === 'function') triggerDamageVignette(24);
   triggerHaptic('fatal');
   for(let i=0;i<28;i++){
     const a = (i/28)*Math.PI*2;
     Game.particles.push({x:p.x+p.w/2, y:p.y+p.h/2, vx:Math.cos(a)*3.5, vy:Math.sin(a)*3.5, color: EMOTION_INFO[p.emotion].glow, life:36, maxLife:36, size:2, gravity:0.08});
   }
-  // v9.2: shakeAmount=0 desactiva la sacudida por completo
-  if(Game.settings.shakeAmount > 0) Game.camera.shake = 10*Game.settings.shakeAmount;
+  triggerDamageShake(10);
 
   // v9.3 — REGLA CO-OP (auditoría):
   //   • Si SOLO uno muere: el caído reaparece cerca del compañero
