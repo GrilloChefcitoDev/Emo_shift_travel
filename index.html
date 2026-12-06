@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EMO-SHIFT TRAVEL — Viaje de Recuerdos v13.26</title>
+<title>EMO-SHIFT TRAVEL — Viaje de Recuerdos v13.27</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/logos/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/logos/apple-touch-icon.png">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -36,6 +38,9 @@
     <div class="menu-bg-stars" aria-hidden="true"></div>
     <div class="menu-bg-fog" aria-hidden="true"></div>
     <div class="menu-content-v19">
+      <div class="clarity-branding" style="margin-bottom: 8px;">
+        <img src="assets/logos/logo-landscape.png" alt="Clarity Logo" style="height: 36px; opacity: 0.85; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">
+      </div>
       <img src="assets/ui/logo.png" alt="EMO-SHIFT TRAVEL" class="menu-logo-img-v19">
       <h2 class="menu-subtitle-v19">VIAJE DE RECUERDOS · GRILLO STUDIO</h2>
       <div class="emotions-row-v19">
@@ -189,6 +194,7 @@
         </section>
         <div class="pause-actions">
           <button class="btn focused" id="btnResume">REANUDAR</button>
+          <button class="btn" id="btnPauseBestiary">BESTIARIO</button>
           <button class="btn" id="btnPauseOptions">OPCIONES</button>
           <button class="btn" id="btnPauseControls">CAMBIAR CONTROLES</button>
           <button class="btn" id="btnRestartLevel">REINICIAR NIVEL</button>
@@ -201,6 +207,9 @@
   <!-- CINEMATIC -->
   <div class="overlay" id="cinematic">
     <div class="cinema-scene">
+      <div class="clarity-cinema-watermark" style="position:absolute;bottom:8px;right:12px;z-index:10;pointer-events:none;">
+        <img src="assets/logos/logo-256.png" alt="Clarity" style="height:28px;opacity:0.35;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.7));">
+      </div>
   <div class="cinema-image" id="cinemaImage"></div>
       <div class="cinema-text" id="cinemaText"><span class="speaker"></span><span class="dialogue"></span></div>
       <button class="btn secondary" id="cinemaNext">CONTINUAR</button>
@@ -348,6 +357,8 @@
 <script src="js/35_boss_sprites.js"></script>
 <script src="js/38_boss_animations.js"></script>
 <script src="js/36_enemy_sprites.js"></script>
+<script src="js/37_bestiary.js"></script>
+<script src="js/38_lore_fragments.js"></script>
 <script src="js/40_game_feel.js"></script>
 <script src="js/28_boot.js"></script>
 </body>

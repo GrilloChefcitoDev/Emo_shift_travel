@@ -90,7 +90,9 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"Tía Clara me pasó la cinta antes de entrar. Huele a plástico viejo y todavía tiene tu letra."},{speaker:"NARA",text:"No sé qué está pensando Tomás. No voy a inventármelo. Pero sí me acuerdo de nosotros."},{speaker:"NARRADOR",text:"El reloj sigue andando. El tren también. Y la sala de espera, por un instante, parece otro lugar."}],
-    tip:"Usa Ira (1) y Dash (SHIFT) para romper las barreras frágiles (BB)."
+    tip:"Usa Ira (1) y Dash (SHIFT) para romper las barreras frágiles (BB).",
+    keepsakeName:'Cinta de casete',
+    keepsakeText:'Una cinta de casete con etiqueta escrita a mano: "Para Nara — lado A: nuestras canciones, lado B: lo que no dije". El lado B está en blanco. O tal vez solo parece vacío.'
   },
   L2: {  name:"VÍAS OLVIDADAS", subtitle:"El último tren de la noche", emotion:'ira', music:'ira', world:1,
     data:[
@@ -115,6 +117,8 @@ const LEVELS = {
     ],
     intro:[{speaker:"NARRADOR",text:"Las vías se pierden en la niebla. Algo se mueve adelante."}],
     tip:"Pulsa SHIFT para hacer DASH y romper las barreras frágiles (BB).",
+    keepsakeName:'Foto de la estación',
+    keepsakeText:'Una foto polaroid desteñida: Tomás y Nara en el andén, sonriendo. Detrás, un tren que nunca llegó a partir. En el reverso: "Primera vez que viajamos solos. 1998"',
     next:"L3"
   },
   L3: {  name:"ECO MENOR", subtitle:"Una voz detrás del miedo", emotion:'ira', music:'miedo', world:1, isBoss:true, bossType:'menor',
@@ -139,7 +143,9 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"Creí que ya no quedaba nadie aquí."},{speaker:"ECO MENOR",text:"Yo también me escondía cuando no sabía qué decir."},{speaker:"NARA",text:"A mí me asustó tu silencio. Pero no quiero seguir huyéndole."}],
-    tip:"Espera a que Eco Menor se acerque y ataca con Dash. Observa sus tres fases."
+    tip:"Espera a que Eco Menor se acerque y ataca con Dash. Observa sus tres fases.",
+    keepsakeName:'Cuchara de madera',
+    keepsakeText:'Una cuchara de madera gastada por el uso. Tomás la usaba para revolver el caldo sin rayar la olla. En el mango, una marca de quemadura antigua.'
   },
   // ── MUNDO 2 · LA MAREA ──
   L4: {  name:"ESTACIÓN MAREA", subtitle:"Aguas que recuerdan", emotion:'calma', music:'calma', world:2,
@@ -164,7 +170,9 @@ const LEVELS = {
     "##########################WWWWWWWWWWWWWWWWWWWWWWW###################WWWWWWWWWWWWWW###################............#....",
     ],
     intro:[{speaker:"NARA",text:"Huele igual que el patio después de la lluvia."},{speaker:"RECUERDO DE TOMÁS",text:"Yo decía que el agua guardaba el ruido del día. Nunca supe si me creías."}],
-    tip:"Activa la válvula (V) con Ira + Dash; cambia a Calma (2) para subir por el vapor."
+    tip:"Activa la válvula (V) con Ira + Dash; cambia a Calma (2) para subir por el vapor.",
+    keepsakeName:'Paraguas azul',
+    keepsakeText:'Un paraguas con una varilla rota. Tomás y Nara compartieron este paraguas en la tormenta de 2017, caminando pegados para no mojarse los zapatos.'
   },
   L5: {  name:"CAVERNAS REFLECTANTES", subtitle:"La bóveda de lluvia", emotion:'calma', music:'calma', world:2,
     data:[
@@ -188,7 +196,9 @@ const LEVELS = {
     "###############################################WWWWWWWWWWWWWWWWW##############################################............",
     ],
     intro:[{speaker:"NARA",text:"Cuando llegaba de trabajar, él dejaba la comida lista. Yo decía: «mañana me toca a mí»."},{speaker:"RECUERDO DE TOMÁS",text:"Y yo te decía que sí. Después se me olvidaba cobrarte."}],
-    tip:"Ira + Dash activa las válvulas (V). Calma te eleva con el vapor; Alegría aprovecha el viento (^)."
+    tip:"Ira + Dash activa las válvulas (V). Calma te eleva con el vapor; Alegría aprovecha el viento (^).",
+    keepsakeName:'Cuarzo del lecho del río',
+    keepsakeText:'Una piedra lisa y fría, blanca con vetas grises. Tomás la encontró en el lecho seco del río y se la dio a Nara: "Para que recuerdes que el agua siempre vuelve".'
   },
   L6: {  name:"GUARDIÁN DEL SILENCIO", subtitle:"Lo que pesa cuando nadie pregunta", emotion:'ira', music:'miedo', world:2, isBoss:true, bossType:'guardian',
     data:[
@@ -212,7 +222,9 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"GUARDIÁN",text:"Yo podía con todo. Eso decía, al menos."},{speaker:"NARA",text:"¿Y quién te preguntó si querías hacerlo solo?"},{speaker:"GUARDIÁN",text:"Nadie. Yo tampoco supe cómo pedirlo."}],
-    tip:"El Guardián tiene tres fases. Espera el breve descanso después de cada ataque para golpear."
+    tip:"El Guardián tiene tres fases. Espera el breve descanso después de cada ataque para golpear.",
+    keepsakeName:'Corbata suelta',
+    keepsakeText:'Una corbata azul oscura, medio deshecha. Tomás la llevaba el día de la entrevista que cambió todo. Nara la encontró en su bolsillo semanas después.'
   },
   L15: {  name:"DEPÓSITO DE AGUA", subtitle:"El agua que dormía", emotion:'calma', music:'calma', world:2,
     data:[
@@ -236,7 +248,9 @@ const LEVELS = {
     "##########################WWWWWWWWWWWWWWWWWWWWWWW###################WWWWWWWWWWWWWW###################.................",
     ],
     intro:[{speaker:"NARA",text:"Aquí nos bañábamos cuando se iba el agua en la casa."},{speaker:"???",text:"Tú decías que el depósito era una piscina. Nunca te corregí."},{speaker:"NARA",text:"Qué raro: me acuerdo del frío y aun así me da risa."}],
-    tip:"Calma (2) te permite cruzar el agua. Activa V con Ira + Dash y rebota en el vapor para subir; hay un límite de altura."
+    tip:"Calma (2) te permite cruzar el agua. Activa V con Ira + Dash y rebota en el vapor para subir; hay un límite de altura.",
+    keepsakeName:'Llave oxidada',
+    keepsakeText:'Una llave vieja que ya no abre nada. Tomás la guardaba en un cajón con otras tantas: "Por si algún día encuentro la puerta". Nara nunca supo cuál.'
   },
   // ── MUNDO 3 · EL VOLTAJE ──
   L7: {  name:"VOLTAJE NOCTURNO", subtitle:"El archivo de las cosas no dichas", emotion:'miedo', music:'miedo', world:3,
@@ -261,7 +275,9 @@ const LEVELS = {
     "###########################XXX########################XXX#########################XXX###################################",
     ],
     intro:[{speaker:"NARA",text:"Vi que mis audios seguían sin abrir. Me dije que ya no le importaban."},{speaker:"RECUERDO DE TOMÁS",text:"A veces ponía el teléfono boca abajo para terminar el turno. Luego se me hacía tarde para contestar."},{speaker:"NARA",text:"Yo también dejé mensajes para después. Nunca pensé que él los estuviera esperando."}],
-    tip:"Activa Miedo (3) para revelar las plataformas H. Mira dónde pisas: hay pinchos en el camino."
+    tip:"Activa Miedo (3) para revelar las plataformas H. Mira dónde pisas: hay pinchos en el camino.",
+    keepsakeName:'Audífono roto',
+    keepsakeText:'Un auricular con el cable pelado en un extremo. Nara lo usó para escuchar los mensajes de Tomás en bucle. "Así oigo su voz sin que se corte", decía.'
   },
   L8: {  name:"PASILLO INVERSO", subtitle:"Todas las emociones", emotion:'ira', music:'miedo', world:3,
     data:[
@@ -285,7 +301,9 @@ const LEVELS = {
     "#####################WWWWWWWWWWWWWWWWWWWWWW#####################WWWWWWWWWWWWWWWWWWWWWW##################################",
     ],
     intro:[{speaker:"NARA",text:"No tengo que escoger una sola forma de sentir."},{speaker:"RECUERDO DE TOMÁS",text:"No. Puedes cambiar de idea, tomar aire y volver a intentarlo."}],
-    tip:"Combina las emociones: Alegría con el viento (^), Ira y Calma con el vapor, Miedo para ver plataformas ocultas."
+    tip:"Combina las emociones: Alegría con el viento (^), Ira y Calma con el vapor, Miedo para ver plataformas ocultas.",
+    keepsakeName:'Mapa del metro anotado',
+    keepsakeText:'Un mapa de metro con rutas marcadas a boli rojo y azul. Tomás marcaba las paradas donde quería bajar con Nara. Algunas tienen una X: "Aquí nos perdimos y fue lo mejor".'
   },
   L9: {  name:"ESPEJO ROTO", subtitle:"El miedo inventa respuestas", emotion:'miedo', music:'miedo', world:3, isBoss:true, bossType:'espejo', next:["L10", "L13"],
     data:[
@@ -309,7 +327,9 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"ESPEJO",text:"Dime qué pensaste cuando dejé de llamar."},{speaker:"NARA",text:"Que te habías cansado de mí."},{speaker:"ESPEJO",text:"Eso fue lo que temiste. No necesariamente lo que pasó."}],
-    tip:"El Espejo tiene tres fases. Observa el reflejo y aprovecha el momento en que queda expuesto."
+    tip:"El Espejo tiene tres fases. Observa el reflejo y aprovecha el momento en que queda expuesto.",
+    keepsakeName:'Fragmento de espejo',
+    keepsakeText:'Un trozo de espejo roto, los bordes pulidos por el tiempo. No refleja la cara completa — solo un ojo, una comisura, la punta de la nariz. Tomás lo guardaba en la mesita de noche.'
   },
   // ── MUNDO 4 · LA BRISA ──
   L10: {  name:"BRISA ALTA", subtitle:"Un respiro entre turnos", emotion:'alegria', music:'alegria', world:4,
@@ -334,7 +354,9 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"A veces solo nos cruzábamos en la cocina: un vaso de agua, una nota y cada uno salía corriendo."},{speaker:"RECUERDO DE TOMÁS",text:"No tienes que resolver el día entero. Empieza por sentarte un minuto."},{speaker:"NARA",text:"Eso sí puedo hacerlo."}],
-    tip:"Alegría (4) permite un segundo salto. Usa las corrientes (^) y los interruptores (Z) para cambiar de emoción."
+    tip:"Alegría (4) permite un segundo salto. Usa las corrientes (^) y los interruptores (Z) para cambiar de emoción.",
+    keepsakeName:'Tarjeta de embarque',
+    keepsakeText:'Una tarjeta de embarque plegada tantas veces que el papel se rompió en los dobleces. Destino: "Casa". Hora: "Cuando llegues". Tomás la compró pero nunca la usó.'
   },
   L16: {  name:"JARDÍN DE VUELTA", subtitle:"Donde el viento juega", emotion:'alegria', music:'alegria', world:4,
     data:[
@@ -358,7 +380,9 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"Pensé que todo se habría secado cuando dejamos de venir."},{speaker:"RECUERDO DE TOMÁS",text:"Tú plantaste esa flor. Yo solo intenté que no me regañaras por pisarla."},{speaker:"NARA",text:"Mira: todavía está aquí."}],
-    tip:"Alegría (4) te eleva con el viento (^). Miedo (3) revela las plataformas H."
+    tip:"Alegría (4) te eleva con el viento (^). Miedo (3) revela las plataformas H.",
+    keepsakeName:'Semilla de girasol',
+    keepsakeText:'Una semilla de girasol guardada en un sobre de papel. Nara la plantó con Tomás en el jardín de la abuela. "Crecerá hacia el sol aunque no lo veas", le dijo él.'
   },
   L11: {  name:"CUMBRE TORMENTOSA", subtitle:"La prueba final", emotion:'alegria', music:'alegria', world:4, next:["L12", "L14", "L19"],
     data:[
@@ -382,7 +406,9 @@ const LEVELS = {
     "###################XXXX####################.....##############......WWWWWWW......##############...####...........#######",
     ],
     intro:[{speaker:"NARA",text:"No sé si estoy lista para lo que viene."},{speaker:"RECUERDO DE TOMÁS",text:"Yo tampoco sabía qué decir muchas veces. Igual podemos empezar con eso."}],
-    tip:"Alterna entre tus emociones según lo que encuentres. Los faroles marcan los descansos."
+    tip:"Alterna entre tus emociones según lo que encuentres. Los faroles marcan los descansos.",
+    keepsakeName:'Bufanda a rayas',
+    keepsakeText:'Una bufanda de lana, una manga más larga que la otra. Nara la tejió torcida; Tomás la usó todos los inviernos diciendo que "así abriga más de un lado".'
   },
   L12: {  name:"LA VOZ ORIGINAL", subtitle:"La conversación que quedó pendiente", emotion:'ira', music:'miedo', world:4, isBoss:true, bossType:'final', isFinal:true, isCampaignFinal:true,
     data:[
@@ -406,7 +432,9 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"Esta es la parte que no pude escuchar hasta el final."},{speaker:"VOZ",text:"Nara… no sé cómo empezar. Pensé en llamarte tantas veces."},{speaker:"NARA",text:"No eres todo lo que recuerdo de él. Pero quiero oír lo que falta."},{speaker:"VOZ",text:"Entonces quédate un momento. No tengo una respuesta perfecta."}],
-    tip:"La Voz cambia de fase. Observa sus señales y elige la emoción que te permita responder."
+    tip:"La Voz cambia de fase. Observa sus señales y elige la emoción que te permita responder.",
+    keepsakeName:'Grabadora de voz',
+    keepsakeText:'Una grabadora digital con la batería gastada. Al encenderla, reproduce el último mensaje: "Nara, no sé si esto llega. Pero quería que supieras que...". El resto es estática.'
   },
   // ── MUNDO 3 · EL VOLTAJE ──
   L13: {  name:"ESTACIÓN ESPEJO", subtitle:"La estación de las versiones", emotion:'miedo', music:'miedo', world:3, isRoute:true, next:"L10",
@@ -431,7 +459,9 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"Parece que alguien cerró cada puerta por dentro."},{speaker:"ESPEJO",text:"O quizá esperabas encontrar una sola llave para todo."}],
-    tip:"El botón (O) abre la compuerta (G). Los cristales (Y) ceden al pisarlos; los resortes (J) te impulsan."
+    tip:"El botón (O) abre la compuerta (G). Los cristales (Y) ceden al pisarlos; los resortes (J) te impulsan.",
+    keepsakeName:'Tarjeta de acceso',
+    keepsakeText:'Una tarjeta magnética con la esquina rota. Acceso: "Archivo Central — Nivel 3". En el reverso, a boli: "Para cuando vuelvas a perder la llave". Firma: T.'
   },
   // ── MUNDO 4 · LA BRISA ──
   L14: {  name:"VÍA DEL CIELO", subtitle:"Una ruta para tomar aire", emotion:'alegria', music:'alegria', world:4, isRoute:true, next:"L12",
@@ -456,7 +486,9 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"Desde aquí, la ciudad parece menos pesada."},{speaker:"???",text:"Cuando eras pequeña, decías que las nubes iban tarde al trabajo."}],
-    tip:"Encadena resortes (J), segundo salto con Alegría (4) y viento (^). Los cristales (Y) se rompen al pisarlos."
+    tip:"Encadena resortes (J), segundo salto con Alegría (4) y viento (^). Los cristales (Y) se rompen al pisarlos.",
+    keepsakeName:'Prismáticos de plástico',
+    keepsakeText:'Unos prismáticos de juguete rojos. Nara los usaba para mirar las nubes desde la azotea; Tomás decía que podía ver el futuro si miraba lo suficientemente lejos.'
   },
   S1: {  name:"HABITACIÓN 0", subtitle:"Una puerta que no vimos", emotion:'miedo', music:'miedo', world:1, isSecret:true,
     data:[
@@ -480,7 +512,9 @@ const LEVELS = {
     "###################.....##############.....##############.....##############.....##############.....##############....##",
     ],
     intro:[{speaker:"NARA",text:"No recuerdo haber visto esta puerta antes."},{speaker:"RECUERDO DE TOMÁS",text:"A veces escondíamos las cosas tan bien que luego jurábamos que habían desaparecido."},{speaker:"NARA",text:"Esta vez sí quería encontrarla."}],
-    tip:"Las plataformas H aparecen con Miedo (3). Mira el siguiente apoyo antes de saltar."
+    tip:"Las plataformas H aparecen con Miedo (3). Mira el siguiente apoyo antes de saltar.",
+    keepsakeName:'Llavero sin llaves',
+    keepsakeText:'Un llavero de cuero con tres anillas vacías. Tomás quitó las llaves "para que no pesaran". Nara lo encontró en el bolsillo de su chaqueta años después.'
   },
   S2: {  name:"VACÍO ETERNO", subtitle:"Quedarse un momento", emotion:'alegria', music:'alegria', world:1, isSecret:true,
     data:[
@@ -504,7 +538,9 @@ const LEVELS = {
     "#######....###############....###############....###############....###############....###############....##############",
     ],
     intro:[{speaker:"NARA",text:"No vine a buscar una señal. Solo quería sentarme un rato."},{speaker:"RECUERDO DE TOMÁS",text:"Está bien. No tienes que hacer nada con este silencio."}],
-    tip:"Usa el viento y el segundo salto con calma. Si prefieres salir, puedes volver al mapa."
+    tip:"Usa el viento y el segundo salto con calma. Si prefieres salir, puedes volver al mapa.",
+    keepsakeName:'Piedra del río',
+    keepsakeText:'Una piedra lisa, perfecta para saltar en el agua. Tomás la encontró y la guardó: "Esta no se hunde, rebota". Nara nunca logró que rebotara más de tres veces.'
   },
   S3: {  name:"ANDÉN NEGATIVO", subtitle:"Lo que espera bajo la estación", emotion:'miedo', music:'miedo', world:1, isSecret:true,
     data:[

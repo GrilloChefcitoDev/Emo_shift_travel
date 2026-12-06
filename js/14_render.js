@@ -825,6 +825,11 @@ function drawEnemyCreature(e, sx, sy){
   // flotación senoidal suave para voladores; para terrestres, un pico de
   // 1px sincronizado con la zancada (los frames ya tienen "bounce" propio)
   const bob = isFly ? Math.sin(Game.time*0.1 + e.phase)*2 : 0;
+
+  // v13.27 — Reactividad emocional: obtener estado visual
+  const emotionalVisualState = (typeof getEmotionalVisualState === 'function') ? getEmotionalVisualState(e) : 'neutral';
+  const emotionalBehavior = (typeof getEmotionalBehavior === 'function') ? getEmotionalBehavior(e) : null;
+
   // --- sprite: v9.6 — intenta PRIMERO el PNG (calidad mejorada), si no
   // está disponible cae al RLE de WORLD_DATA. NO se usan placeholders
   // genéricos: el fallback es el sprite pixel-art real.
@@ -842,6 +847,52 @@ function drawEnemyCreature(e, sx, sy){
       drawSpeciesFrame(def.key, idx, sx - drawW/2, spriteY + (isFly ? bob : 0), drawW, drawH, e.dir > 0);
     }
   }
+
+  // v13.27 — Efectos visuales de reactividad emocional
+  if(!Game.settings.reduceFx && emotionalVisualState !== 'neutral'){
+    ctx.save();
+    const centerX = sx;
+    const centerY = spriteY + (isFly ? bob : 0) + drawH/2;
+    if(emotionalVisualState === 'resonance'){
+      // Brillo de resonancia: aura pulsante del color de la emoción
+      const pulse = Math.sin(Game.time * 0.3) * 0.5 + 0.5;
+      const emotionColor = EMOTION_INFO[Player.emotion]?.glow || '#f4c842';
+      ctx.strokeStyle = emotionColor;
+      ctx.lineWidth = 2 + pulse * 2;
+      ctx.globalAlpha = 0.4 + pulse * 0.3;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, drawH * 0.6, 0, Math.PI * 2);
+      ctx.stroke();
+      // Partículas de resonancia
+      if(Game.time % 10 === 0){
+        spawnParticle(e.x, e.y, emotionColor, {spread:1, life:20, size:2, gravity:-0.03, upward:0.4});
+      }
+    } else if(emotionalVisualState === 'countered'){
+      // Efecto de contrarresto: aura azul fría, partículas de "debilidad"
+      const pulse = Math.sin(Game.time * 0.4) * 0.5 + 0.5;
+      ctx.strokeStyle = '#4da6ff';
+      ctx.lineWidth = 1 + pulse * 1.5;
+      ctx.globalAlpha = 0.3 + pulse * 0.2;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, drawH * 0.5, 0, Math.PI * 2);
+      ctx.stroke();
+      // Partículas de contrarresto (hielo/vapor)
+      if(Game.time % 15 === 0){
+        spawnParticle(e.x, e.y, '#4da6ff', {spread:0.8, life:30, size:1.5, gravity:-0.05, upward:0.5});
+      }
+      // Indicador visual específico por comportamiento
+      if(emotionalBehavior === 'frozen' || emotionalBehavior === 'freeze'){
+        // Icono de "congelado" sobre el enemigo
+        ctx.fillStyle = '#4da6ff';
+        ctx.globalAlpha = 0.8;
+        ctx.font = '14px Silkscreen';
+        ctx.textAlign = 'center';
+        ctx.fillText('❄', centerX, spriteY - 10);
+      }
+    }
+    ctx.restore();
+  }
+
   // --- chispitas de eco (ambientación, igual que la v5) ---
   if(!Game.settings.reduceFx && Game.time%20===0){
     spawnParticle(e.x, e.y + drawH/2, '#6d6b70', {spread:0.5, life:26, size:1, gravity:-0.02, upward:0.3});
@@ -1669,6 +1720,11 @@ function render(){
     drawMemoryCinematic();
     return;
   }
+  // Bestiario: dibuja UI sobre fondo oscuro
+  if(Game.state === 'bestiary'){
+    if(typeof drawBestiaryUI === 'function') drawBestiaryUI();
+    return;
+  }
   // v11 — Intro de jefe: el mundo se dibuja debajo y el overlay encima
   if(Game.state === 'bossIntro'){
     if(Game.currentLevel){
@@ -1708,6 +1764,14 @@ function render(){
   drawTutorialSigns();
   drawFragments();
   drawEchoes();
+  // v13.27 — Pistas de fragmentos del Bestiario en coords de mundo
+  if(typeof Bestiary !== 'undefined' && typeof Bestiary.drawHints === 'function'){
+    Bestiary.drawHints();
+  }
+  // v13.28 — Lore Fragments: dibujar fragmentos ambientales
+  if(typeof drawLoreFragments === 'function'){
+    drawLoreFragments();
+  }
   drawBoss();
   // v11 — NPC del hermano (detrás de Nara: ella pasa por delante)
   if(typeof drawBrotherNPC === 'function') drawBrotherNPC();

@@ -146,6 +146,131 @@ const BROTHER_DIALOGUES = {
   },
 };
 
+// ---------------- DIÁLOGOS REACTIVOS AL PROGRESO ----------------
+// Estos se mezclan con los diálogos normales basándose en el progreso global
+const PROGRESS_REACTIVE_DIALOGUES = {
+  // Fragmentos en nivel actual
+  fragments: {
+    low: [ // 0-33%
+      {speaker:'RECUERDO DE TOMÁS', text:'Aún quedan muchos fragmentos por aquí. Los recuerdos no se guardan solos.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Veo que el camino empieza a brillar. Sigue recogiendo lo que dejamos atrás.'},
+    ],
+    mid: [ // 34-66%
+      {speaker:'RECUERDO DE TOMÁS', text:'Más de la mitad. Cada fragmento duele menos que el anterior, ¿verdad?'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Casi lo tienes. Lo que falta está en las esquinas que no miraste.'},
+    ],
+    high: [ // 67-99%
+      {speaker:'RECUERDO DE TOMÁS', text:'Queda muy poco. El último siempre es el que más cuesta soltar.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Casi completo. Cuando lo termines, este recuerdo brillará distinto.'},
+    ],
+    complete: [ // 100%
+      {speaker:'RECUERDO DE TOMÁS', text:'Lo hiciste. Todos los fragmentos. Ahora este lugar recuerda lo que fuimos.'},
+      {speaker:'NARA',    text:'Y sin embargo, me siento igual de incompleta.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Esa sensación no se arregla con fragmentos. Se arregla con tiempo. Y él te espera al final.'},
+    ],
+  },
+
+  // Progreso global - niveles completados
+  levelsCompleted: {
+    early: [ // 1-3
+      {speaker:'RECUERDO DE TOMÁS', text:'Llevas pocos niveles. El viaje empieza en la estación, no en el destino.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Los primeros pasos son los que más duelen. Pero también los que más importan.'},
+    ],
+    mid: [ // 4-7
+      {speaker:'RECUERDO DE TOMÁS', text:'Ya has cruzado varias estaciones. El ritmo empieza a ser familiar.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'A veces pienso que el Tomás real estaría orgulloso. Otras, que solo querría que pararas a descansar.'},
+    ],
+    late: [ // 8-12
+      {speaker:'RECUERDO DE TOMÁS', text:'Casi al final. Lo que viene ahora no se resuelve con saltos ni dashes.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Has llegado lejos. Más lejos de lo que yo llegué en mi momento.'},
+    ],
+    final: [ // 13+
+      {speaker:'RECUERDO DE TOMÁS', text:'El último tramo. No hay más recuerdos después de este. Solo él.'},
+      {speaker:'NARA',    text:'¿Y si no sé qué decir cuando le vea?'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Entonces no digas nada. Solo estate ahí. A veces eso es todo lo que hace falta.'},
+    ],
+  },
+
+  // Jefes derrotados
+  bossesDefeated: {
+    1: [
+      {speaker:'RECUERDO DE TOMÁS', text:'Derrotaste al primero. El Eco Menor era solo la bienvenida. Lo que viene... pesa más.'},
+    ],
+    2: [
+      {speaker:'RECUERDO DE TOMÁS', text:'Dos jefes. El Guardián del Silencio cayó. Tu ira ya no es solo ruido; es dirección.'},
+    ],
+    3: [
+      {speaker:'RECUERDO DE TOMÁS', text:'Tres. El Espejo te devolvió tu propia cara. Duele verse desde fuera, ¿verdad?'},
+      {speaker:'NARA',    text:'Me vi huyendo. Me vi quedándome. Me vi eligiéndome.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Y por eso ganaste. El Espejo no se vence con fuerza. Se vence con verdad.'},
+    ],
+    4: [
+      {speaker:'RECUERDO DE TOMÁS', text:'Los cuatro ecos callaron. La Corona Final ya no tiene guardianes. Solo tú y la puerta.'},
+      {speaker:'NARA',    text:'Todo este viaje... ¿para qué?'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Para que cuando abras esa puerta, no tengas que cargar con nada que no sea tuyo.'},
+    ],
+  },
+
+  // Emociones desbloqueadas
+  emotionsUnlocked: {
+    calma: [
+      {speaker:'RECUERDO DE TOMÁS', text:'Calma. La primera vez que flotaste fue en el charco de la azotea. Yo te empujé sin querer.'},
+      {speaker:'NARA',    text:'Y yo te salpicé a propósito.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Flota de verdad esta vez. El agua recuerda quién fuimos.'},
+    ],
+    miedo: [
+      {speaker:'RECUERDO DE TOMÁS', text:'Miedo. No para esconderte. Para ver lo que los demás ignoran. Las plataformas que solo existen si las miras.'},
+      {speaker:'NARA',    text:'¿Y si lo que veo no me gusta?'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Entonces el Miedo hizo su trabajo. Te avisó. Ahora decides tú.'},
+    ],
+    alegria: [
+      {speaker:'RECUERDO DE TOMÁS', text:'Alegría. El doble salto. La vez que saltamos del columpio al mismo tiempo y reímos hasta que nos dolió el estómago.'},
+      {speaker:'NARA',    text:'Aterricé mal. Tú me llevaste a casa a la espalda.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Segunda oportunidad. Siempre hay una segunda oportunidad si saltas con fe.'},
+    ],
+  },
+
+  // Bestiario - especies descubiertas
+  bestiary: {
+    few: [ // 1-3
+      {speaker:'RECUERDO DE TOMÁS', text:'Empezaste el bestiario. Cada criatura es un recuerdo que se negó a irse.'},
+    ],
+    some: [ // 4-6
+      {speaker:'RECUERDO DE TOMÁS', text:'Medio bestiario. Ya sabes qué emoción calma a cada uno. Eso es más poder del que crees.'},
+    ],
+    many: [ // 7+
+      {speaker:'RECUERDO DE TOMÁS', text:'Casi completo. Conoces a todas las sombras por su nombre. Ya no te sorprenden.'},
+      {speaker:'NARA',    text:'¿Y si una de ellas soy yo?'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Entonces la conoces mejor que nadie. Y sabes exactamente cómo calmarla.'},
+    ],
+  },
+
+  // Recuerdos desbloqueados (cinemáticas de memoria)
+  memoriesUnlocked: {
+    few: [ // 1-3
+      {speaker:'RECUERDO DE TOMÁS', text:'Has visto algunas cinemáticas de memoria. Esos momentos... son nuestros, no solo tuyos.'},
+    ],
+    some: [ // 4-7
+      {speaker:'RECUERDO DE TOMÁS', text:'Cada memoria desbloqueada es una herida que deja de sangrar. No que cicatrice: que deja de sangrar.'},
+    ],
+    many: [ // 8+
+      {speaker:'RECUERDO DE TOMÁS', text:'Casi todas las memorias. El álbum está lleno. Solo falta la última foto: la de hoy.'},
+    ],
+  },
+
+  // Fragmentos totales recogidos en toda la partida
+  totalFragments: {
+    milestone50: [
+      {speaker:'RECUERDO DE TOMÁS', text:'50 fragmentos. Cincuenta pedazos de nosotros que elegiste no olvidar.'},
+    ],
+    milestone100: [
+      {speaker:'RECUERDO DE TOMÁS', text:'100 fragmentos. Cien veces te detuviste a recoger lo que se caía. Eso cuenta más que cualquier dash.'},
+      {speaker:'NARA',    text:'A veces solo los recogía para no tener que mirar adelante.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Y aun así miraste. Cada vez. Esa es la diferencia.'},
+    ],
+  },
+};
+
 // Inicializa el NPC: busca la tile 'Q' y apoya sus pies en suelo sólido.
 function initBrotherNPC(){
   BrotherNPC.active = false;
@@ -222,6 +347,9 @@ function talkToBrother(){
     lines = talked ? dlgSet.repeat : dlgSet.first;
   }
 
+  // v14 — Integrar diálogos reactivos al progreso
+  lines = integrateProgressDialogue(lines);
+
   Game.dialogueQueue = lines.map(l => ({speaker:l.speaker, text:l.text}));
   Game.dialogueIndex = 0;
   Game._prevState = 'playing';
@@ -278,6 +406,27 @@ function updateBrotherNPC(){
   if(BrotherNPC.cooldown > 0) BrotherNPC.cooldown--;
   if(BrotherNPC.state !== 'talking' && isPlayerNearBrother()){
     BrotherNPC.facing = (Player.x + Player.w/2 < BrotherNPC.x + BrotherNPC.w/2) ? -1 : 1;
+
+    // v14 - Reactividad: si el jugador se queda parado, el hermano suelta comentarios
+    if (Math.random() < 0.0002) {
+        const ambientLines = [
+            '¿Recuerdas cómo bajábamos las escaleras? Saltando de tres en tres.',
+            'Este lugar parece estancado, igual que mis pensamientos de aquella vez.',
+            'No te apures, Nara. A veces, quedarse quieto es la forma más rápida de avanzar.',
+            'Cuidado donde pisas, este recuerdo tiene grietas.',
+            '¿Crees que el Tomás real esté pensando en nosotras ahora?',
+            'Ojalá el tiempo no se sintiera tan pesado aquí.'
+        ];
+        const line = ambientLines[Math.floor(Math.random() * ambientLines.length)];
+
+        // Disparar diálogo de ambiente (no requiere interacción directa)
+        Game.dialogueQueue = [{speaker:'RECUERDO DE TOMÁS', text:line}];
+        Game.dialogueIndex = 0;
+        Game._prevState = Game.state;
+        Game.state = 'dialogue';
+        showNextDialogueLine();
+        setTimeout(closeBrotherDialogue, 4000); // Se cierra solo
+    }
   }
 }
 
@@ -368,6 +517,128 @@ function drawBrotherNPC(){
     ctx.fillText('· HABLAR', cx - bw/2 + 18, bobY - bh/2);
     ctx.restore();
   }
+}
+
+// Selecciona diálogos reactivos basados en el progreso actual del jugador
+function getProgressReactiveDialogue() {
+  const lines = [];
+
+  // Fragmentos en nivel actual
+  if (Game.fragmentsTotal > 0) {
+    const fragRatio = Game.fragmentsCollected / Game.fragmentsTotal;
+    let fragCategory = 'low';
+    if (fragRatio >= 0.67) fragCategory = 'high';
+    else if (fragRatio >= 0.34) fragCategory = 'mid';
+    else if (fragRatio === 1.0) fragCategory = 'complete';
+
+    const fragLines = PROGRESS_REACTIVE_DIALOGUES.fragments[fragCategory];
+    if (fragLines && fragLines.length > 0) {
+      const line = fragLines[Math.floor(Math.random() * fragLines.length)];
+      lines.push(line);
+    }
+  }
+
+  // Niveles completados
+  const completedCount = Game.completedLevels ? Game.completedLevels.length : 0;
+  let levelCategory = 'early';
+  if (completedCount >= 13) levelCategory = 'final';
+  else if (completedCount >= 8) levelCategory = 'late';
+  else if (completedCount >= 4) levelCategory = 'mid';
+
+  const levelLines = PROGRESS_REACTIVE_DIALOGUES.levelsCompleted[levelCategory];
+  if (levelLines && levelLines.length > 0) {
+    const line = levelLines[Math.floor(Math.random() * levelLines.length)];
+    lines.push(line);
+  }
+
+  // Jefes derrotados
+  const bossesCount = Game.stats.bossesDefeated || 0;
+  if (bossesCount > 0 && bossesCount <= 4) {
+    const bossLines = PROGRESS_REACTIVE_DIALOGUES.bossesDefeated[bossesCount];
+    if (bossLines && bossLines.length > 0) {
+      const line = bossLines[Math.floor(Math.random() * bossLines.length)];
+      lines.push(line);
+    }
+  }
+
+  // Emociones desbloqueadas (revisar la más reciente)
+  const unlockedEmotions = [];
+  if (isEmotionUnlocked('calma')) unlockedEmotions.push('calma');
+  if (isEmotionUnlocked('miedo')) unlockedEmotions.push('miedo');
+  if (isEmotionUnlocked('alegria')) unlockedEmotions.push('alegria');
+  if (unlockedEmotions.length > 0) {
+    const latestEmotion = unlockedEmotions[unlockedEmotions.length - 1];
+    const emotionLines = PROGRESS_REACTIVE_DIALOGUES.emotionsUnlocked[latestEmotion];
+    if (emotionLines && emotionLines.length > 0) {
+      const line = emotionLines[Math.floor(Math.random() * emotionLines.length)];
+      lines.push(line);
+    }
+  }
+
+  // Bestiario - especies descubiertas
+  if (typeof Bestiary !== 'undefined') {
+    const discoveredCount = Bestiary.getDiscoveredCount ? Bestiary.getDiscoveredCount() : 0;
+    let bestiaryCategory = 'few';
+    if (discoveredCount >= 7) bestiaryCategory = 'many';
+    else if (discoveredCount >= 4) bestiaryCategory = 'some';
+
+    const bestiaryLines = PROGRESS_REACTIVE_DIALOGUES.bestiary[bestiaryCategory];
+    if (bestiaryLines && bestiaryLines.length > 0) {
+      const line = bestiaryLines[Math.floor(Math.random() * bestiaryLines.length)];
+      lines.push(line);
+    }
+  }
+
+  // Recuerdos desbloqueados (cinemáticas)
+  const memoriesCount = Game.unlockedMemories ? Object.keys(Game.unlockedMemories).filter(k => Game.unlockedMemories[k]).length : 0;
+  if (memoriesCount > 0) {
+    let memoryCategory = 'few';
+    if (memoriesCount >= 8) memoryCategory = 'many';
+    else if (memoriesCount >= 4) memoryCategory = 'some';
+
+    const memoryLines = PROGRESS_REACTIVE_DIALOGUES.memoriesUnlocked[memoryCategory];
+    if (memoryLines && memoryLines.length > 0) {
+      const line = memoryLines[Math.floor(Math.random() * memoryLines.length)];
+      lines.push(line);
+    }
+  }
+
+  // Fragmentos totales hitos
+  const totalFrags = Game.totalFragments || 0;
+  if (totalFrags >= 100) {
+    const fragLines = PROGRESS_REACTIVE_DIALOGUES.totalFragments.milestone100;
+    if (fragLines && fragLines.length > 0) {
+      const line = fragLines[Math.floor(Math.random() * fragLines.length)];
+      lines.push(line);
+    }
+  } else if (totalFrags >= 50) {
+    const fragLines = PROGRESS_REACTIVE_DIALOGUES.totalFragments.milestone50;
+    if (fragLines && fragLines.length > 0) {
+      const line = fragLines[Math.floor(Math.random() * fragLines.length)];
+      lines.push(line);
+    }
+  }
+
+  return lines;
+}
+
+// Integra diálogos reactivos en la conversación con el hermano
+function integrateProgressDialogue(baseLines) {
+  const reactiveLines = getProgressReactiveDialogue();
+  if (reactiveLines.length === 0) return baseLines;
+
+  // Insertar 1-2 líneas reactivas aleatoriamente en la conversación
+  const result = [...baseLines];
+  const insertCount = Math.min(2, reactiveLines.length);
+
+  for (let i = 0; i < insertCount; i++) {
+    const reactiveLine = reactiveLines[i];
+    // Insertar después de una línea de NARA o al 40-60% de la conversación
+    const insertIndex = Math.floor(result.length * (0.4 + Math.random() * 0.3));
+    result.splice(insertIndex, 0, reactiveLine);
+  }
+
+  return result;
 }
 
 // Reset al salir del nivel o reiniciar.

@@ -687,7 +687,15 @@ function updatePlayer(p, ctrls){
   //               al extremo de su rango (los sprites miran a la IZQUIERDA)
   for(const e of Game.echoes){
     if(!e.alive) continue;
-    e.phase += 0.025 * (e.speedMul || 1) * DIFFICULTY[Game.difficulty].enemySpeed;
+
+    // v13.27 — Reactividad emocional: aplicar modificadores según emoción de Nara
+    const def = SPECIES[e.variant];
+    if(def && typeof applyEmotionalReactivity === 'function'){
+      applyEmotionalReactivity(e, def);
+    }
+
+    const emotionalSpeedMul = (typeof getEmotionalSpeedMul === 'function') ? getEmotionalSpeedMul(e) : 1.0;
+    e.phase += 0.025 * (e.speedMul || 1) * emotionalSpeedMul * DIFFICULTY[Game.difficulty].enemySpeed;
     if(e.mode === 'ground'){
       e.x = e.baseX + Math.sin(e.phase) * e.range;
       // cos>0 = alejándose hacia la derecha -> mira a la derecha
@@ -703,6 +711,11 @@ function updatePlayer(p, ctrls){
     const hw = (e.hitW || 44) / 2, hh = (e.hitH || 44) / 2;
     if(Math.abs(p.x+p.w/2 - e.x) < hw && Math.abs(p.y+p.h/2 - e.y) < hh){
       if(p.dashTimer>0 && p.emotion==='ira'){
+        // v13.27 — Registrar encuentro y derrota en el Bestiario
+        if(typeof Bestiary !== 'undefined'){
+          Bestiary.registerEncounter(e.variant);
+          Bestiary.registerDefeat(e.variant);
+        }
         e.alive = false;
         // v7.0: contador de bajas con dash (logro 'cazador' a las 30)
         Game.stats.dashKills = (Game.stats.dashKills||0) + 1;

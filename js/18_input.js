@@ -147,6 +147,12 @@ window.addEventListener('keydown', e => {
     return;
   }
 
+  // v13.28 — BESTIARIO: manejar input del bestiario
+  if(Game.state === 'bestiary'){
+    if(typeof handleBestiaryInput === 'function') handleBestiaryInput(kLegacy, code);
+    return;
+  }
+
   if(Game.state === 'playing'){
     // v13.3 — ABRIR INVENTARIO con TAB o I
     if(code === 'Tab' || code === 'KeyI'){
@@ -163,6 +169,10 @@ window.addEventListener('keydown', e => {
     // v11 — HABLAR CON EL HERMANO con E (sólo cerca del NPC)
     if(kLegacy === 'e' && typeof talkToBrother === 'function'){
       talkToBrother();
+    }
+    // v13.28 — LORE FRAGMENTS: interactuar con E cerca de fragmentos
+    if(kLegacy === 'e' && typeof handleLoreFragmentInput === 'function'){
+      if(handleLoreFragmentInput(code)) return; // consumió el input
     }
     // P1 emotions
     if(Controls.wasJustPressed('p1', 'emotion1', justPressed)) switchEmotion(Player, 'ira');

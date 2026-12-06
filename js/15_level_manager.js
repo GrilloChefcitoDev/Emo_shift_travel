@@ -112,6 +112,8 @@ function loadLevel(key){
   if(Game.currentLevel.isBoss) initBoss();
   // v11 — NPC del hermano (tile 'Q' si existe) + se registra el estado
   if(typeof initBrotherNPC === 'function') initBrotherNPC();
+  // v13.28 — Lore Fragments: spawnear fragmentos ambientales para este nivel
+  if(typeof spawnLoreFragmentsForLevel === 'function') spawnLoreFragmentsForLevel(Game.levelKey);
   document.getElementById('fragTotal').textContent = Game.fragmentsTotal;
   document.getElementById('fragCount').textContent = '0';
   document.getElementById('levelName').textContent = Game.currentLevel.name;

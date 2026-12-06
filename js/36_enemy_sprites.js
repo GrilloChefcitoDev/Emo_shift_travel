@@ -1,5 +1,5 @@
 /* ============================================================
-   EMO-SHIFT TRAVEL v11.4+ — MÓDULO 36: SPRITES LATERALES DE ENEMIGOS
+   EMO-SHIFT TRAVEL v13.27+ — MÓDULO 36: SPRITES LATERALES DE ENEMIGOS
    ------------------------------------------------------------
    Cada enemigo normal se redibuja como pixel-art procedural lateral (E/W),
    adaptado al tono melancólico y aventurero del juego.
@@ -7,10 +7,148 @@
    v12.4 — La antigua silueta humanoide del Vigía se reemplazó por Farolín,
    una criatura original, baja y terrestre inspirada en los faroles del andén.
 
+   v13.27 — Se añade IDENTIDAD NARRATIVA a cada especie: origen en la memoria,
+   resonancia emocional con las 4 emociones de Nara, y comportamiento único.
+   Estos datos alimentan la enciclopedia del juego, diálogos reactivos y
+   pistas ambientales (fragmentos de memoria cercanos a cada tipo).
+
    Integración: `tryDraw()` es el primer intento en drawEnemyCreature
    (14_render.js). Si devuelve false, cae al PNG/RLE existente.
    ============================================================ */
 "use strict";
+
+// ============================================================
+// METADATOS NARRATIVOS DE ESPECIES — v13.27
+// Cada enemigo nace de un recuerdo fragmentado. Su forma, comportamiento
+// y debilidad reflejan la emoción que predominaba en ese momento.
+// ============================================================
+const ENEMY_LORE = {
+  brasita: {
+    speciesName: 'Brasita',
+    displayName: 'BRASITA — Ceniza Viva',
+    originMemory: 'La chimenea de la casa de la abuela. Noche de invierno, el crepitar era la única voz.',
+    emotionalResonance: 'IRA', // Emoción dominante que los sostiene
+    emotionalCounter: 'CALMA', // Emoción que los calma/dispersa
+    backstory: 'Son rescoldos que nunca se apagaron. Cada brasita fue una pregunta que no se atrevió a hacerse en voz alta: "¿Y si me quemo por querer?" Su cresta de ceniza late al ritmo de la ira contenida — no la que explota, la que se calla y pudre por dentro.',
+    behaviorQuirk: 'Patrullan en líneas rectas, obstinadas. Si el jugador usa IRA cerca, se inflaman y cargan más rápido. Si usa CALMA, su luz parpadea y ralentizan, como si recordaran cómo se siente el frío sin miedo.',
+    memoryFragmentHint: 'Cerca de brasitas suele haber fragmentos de "Noches de tarea" o "La vez que no supe pedir perdón".',
+    visualTell: 'Su cresta brilla más intenso cuando Nara canaliza IRA. Bajo CALMA, humean azul.',
+    encounterTip: 'No los enfrentes de frente con IRA. Úsala para atraerlos, luego cambia a CALMA y pásales por encima.',
+  },
+  gotita: {
+    speciesName: 'Gotita',
+    displayName: 'GOTITA — Lágrima Errante',
+    originMemory: 'El charco en la azotea donde Tomás decía que había un océano. Nara mojó los pies y no se secaron en horas.',
+    emotionalResonance: 'TRISTEZA',
+    emotionalCounter: 'ALEGRÍA',
+    backstory: 'Cada gotita es un "te quiero" que se tragó la garganta. Fluyen por tuberías rotas, goteras olvidadas, vasos dejados a medio beber. No caen — se arrastran, buscando el hueco por donde se escapó la palabra. Su forma asimétrica es el rastro de contenerse.',
+    behaviorQuirk: 'Se mueven en oleadas impredecibles, rebotando en paredes como pensamientos que vuelven. ALEGRÍA las evapora momentáneamente (se vuelven intangibles). TRISTEZA las hace coalescer en charcos más grandes y lentos — más fáciles de esquivar, pero cubren más suelo.',
+    memoryFragmentHint: 'Donde hay gotitas, busca fragmentos de "La promesa del charco" o "Cartas sin enviar".',
+    visualTell: 'Reflejan el color de la emoción activa de Nara. Con ALEGRÍA, brillan dorado; con TRISTEZA, se vuelven opacas y pesadas.',
+    encounterTip: 'Cambia a ALEGRÍA para atravesarlas sin daño. O usa TRISTEZA para agruparlas y saltar sobre el charco resultante.',
+  },
+  voltio: {
+    speciesName: 'Voltio',
+    displayName: 'VOLTIO — Polilla de Señal',
+    originMemory: 'La lámpara del andén que parpadeaba cada vez que pasaba un tren. Tomás: "Es código morse. Dice: vuelve".',
+    emotionalResonance: 'MIEDO',
+    emotionalCounter: 'IRA',
+    backstory: 'Nacen del zumbido de los cables, de la electricidad estática al tocar un pomo en invierno, de la señal de radio que nunca sintonizó bien. Sus alas de cobre vibran con la frecuencia del "¿y si...?". No atacan — revelan. Su presencia significa: "Aquí hay algo que no querías ver".',
+    behaviorQuirk: 'Vuelan en espiras erráticas, atraídos por la carga emocional del jugador. MIEDO los hace aterrizar y mostrar plataformas ocultas (su luz revela lo invisible). IRA los dispersa en chispas — pierden coordinación y caen, vulnerables al suelo.',
+    memoryFragmentHint: 'Los voltios custodian fragmentos de "La llamada que no contesté" o "El mensaje de voz borrado".',
+    visualTell: 'Sus ojos (dos píxeles amarillos) parpadean en código morse: "V-E-N" / "V-O-L-V-E". Con MIEDO activo, el parpadeo se sincroniza.',
+    encounterTip: 'Activa MIEDO para usarlos como faros. Cambia a IRA para derribarlos y pisarlos como plataformas temporales.',
+  },
+  petalo: {
+    speciesName: 'Pétalo',
+    displayName: 'PÉTALO — Raíz Olvidada',
+    originMemory: 'La maceta seca en el balcón. "Regálale agua y verás", dijo él. Nara lo hizo. Floreció una sola vez. Nadie lo vio.',
+    emotionalResonance: 'TRISTEZA',
+    emotionalCounter: 'ALEGRÍA',
+    backstory: 'Crecen donde se plantó esperanza y se abandonó. Sus tallos son promesas; sus hojas, excusas. La flor (si florece) dura un frame — un instante de "lo logré" antes de marchitar. No son hostiles: son testigos. Bloquean el paso no por maldad, sino porque crecieron donde Nara necesita pasar.',
+    behaviorQuirk: 'Estáticos hasta que el jugador se acerca. Entonces "despiertan": extienden tallos, lanzan semillas lentas. ALEGRÍA los hace florecer instantáneamente (belleza efímera, luego se vuelven inofensivos pétalos voladores). TRISTEZA los hace retractar, encogerse — se puede pasar entre sus raíces.',
+    memoryFragmentHint: 'Bajo sus raíces yacen fragmentos de "La semilla que no regué" o "El cumpleaños que olvidé".',
+    visualTell: 'Su color cambia: verde pálido (neutral), rosa suave (ALEGRÍA), gris azulado (TRISTEZA). La flor, si aparece, tiene el color de la emoción activa.',
+    encounterTip: 'Usa ALEGRÍA para "florecerlos" y cruzarlos como lluvia de pétalos. O TRISTEZA para achicarlos y colarte por debajo.',
+  },
+  ferrus: {
+    speciesName: 'Ferrus',
+    displayName: 'FERRUS — Centinela de Chatarra',
+    originMemory: 'El armario atascado que nadie quiso arreglar. "Mañana lo hago", dijeron los dos. Mañana nunca llegó.',
+    emotionalResonance: 'IRA',
+    emotionalCounter: 'CALMA',
+    backstory: 'Tornillos, bisagras, llaves perdidas, candados sin combinación. Todo lo que se rompió y se dejó "para después" se fusionó en una forma baja, ancha, impenetrable. No odian — esperan. Su peso es el de todas las tareas postergadas. Sus ojos de óxido brillan con la terquedad de lo inacabado.',
+    behaviorQuirk: 'Patrullan lentos, inmoviles hasta que el jugador cruza su línea de vista. Entonces cargan — un tren de mercancías sin freno. IRA los hace vibrar y cargar más rápido, más lejos. CALMA los enfría: su armadura se contrae, pierden impulso, se vuelven escalables.',
+    memoryFragmentHint: 'Detrás de ferrus suelen haber fragmentos de "La reparación pendiente" o "La vez que dije ya voy y no fui".',
+    visualTell: 'Bajo IRA, sus juntas brillan rojo forge. Bajo CALMA, sueltan vapor blanco y su metal se vuelve mate.',
+    encounterTip: 'No los golpees de frente. Usa CALMA para subir sobre su lomo blindado. O IRA para atraer su carga y esquivar en el último momento.',
+  },
+  hueso: {
+    speciesName: 'Hueso',
+    displayName: 'HUESO — Polilla Espectral',
+    originMemory: 'El esqueleto del pájaro que Tomás encontró en el jardín. Lo enterraron con una ceremonia de tres minutos. Nara aún recuerda la tierra fría en las uñas.',
+    emotionalResonance: 'MIEDO',
+    emotionalCounter: 'ALEGRÍA',
+    backstory: 'Huesos de promesas rotas, envueltos en tela de araña de "ya no importa". Sus alas plegadas son secretos; al abrirse, revelan la estructura hueca de lo que se calló. No persiguen — acechan en esquinas, en techos, en el filo de la visión periférica. Su aleteo no hace sonido: hace eco.',
+    behaviorQuirk: 'Vuelan en patrones de "ocho tumbado" (∞), guardando distancia. MIEDO los hace descender, posarse — sus alas se abren y muestran hitboxes frágiles. ALEGRÍA los disuelve en polvo de marfil — no mueren, se "recuerdan" y dejan un fragmento.',
+    memoryFragmentHint: 'Donde reposan los huesos, hay fragmentos de "El entierro del pájaro" o "Lo que no dijimos en el funeral".',
+    visualTell: 'Con MIEDO, sus cuencas oculares brillan violeta tenue. Con ALEGRÍA, su estructura se vuelve translúcida, casi hermosa.',
+    encounterTip: 'Activa MIEDO para bajarlos a tu nivel y golpear sus alas abiertas. O ALEGRÍA para convertirlos directamente en fragmentos de memoria.',
+  },
+  ratico: {
+    speciesName: 'Ratico',
+    displayName: 'RÁTICO — Corredor de Zócalo',
+    originMemory: 'Los ruidos en la pared a las 3 AM. "Son ratones", dijo Tomás. "No, son los pensamientos que no dejamos salir", pensó Nara.',
+    emotionalResonance: 'MIEDO',
+    emotionalCounter: 'IRA',
+    backstory: 'Bajos, alargados, veloces. Viven en los márgenes: zócalos, conductos, grietas del suelo. Cada ratico es una preocupación pequeña que se reprodujo en la oscuridad: "¿Cerré la llave?", "¿Me verán llorar?", "¿Y si fallo?". No muerden — roen. Dañan la confianza, no la vida.',
+    behaviorQuirk: 'Corren en ráfagas: corren -> se detienen -> huelen el aire -> corren. MIEDO los paraliza (se quedan inmóviles, vulnerables). IRA los enloquece: corren en círculos, chocan entre sí, se autolesionan.',
+    memoryFragmentHint: 'Siguiendo sus rastros se encuentran fragmentos de "La noche de insomnio" o "La lista de preocupaciones que quemé".',
+    visualTell: 'Sus bigotes vibran con la emoción activa. MIEDO: bigotes tiesos. IRA: bigotes erizados, dejan estela de chispas.',
+    encounterTip: 'MIEDO los congela — písalos. IRA los vuelve caóticos — atrae a varios y deja que se choquen. Son débiles individualmente, peligrosos en manada.',
+  },
+  farolin: {
+    speciesName: 'Farolín',
+    displayName: 'FAROLÍN — Guía de Andén',
+    originMemory: 'El farol que Tomás encendía cada tarde esperando el tren de vuelta. "Para que el camino sepa que alguien vuelve", decía.',
+    emotionalResonance: 'ALEGRÍA',
+    emotionalCounter: 'TRISTEZA',
+    backstory: 'Criaturas de musgo y luz cálida. Nacen donde alguien esperó con fe. Sus cuatro patas son constancia; su antena, esperanza. No son enemigos — son hitos. Aparecen en cruces, en decisiones, en "¿por dónde voy?". Su pulso es el latido de "aquí hay camino".',
+    behaviorQuirk: 'Deambulan sin rumbo fijo, pero siempre cerca de bifurcaciones. ALEGRÍA intensifica su luz — revelan secretos, abren puertas, marcan atajos. TRISTEZA los apaga: se acurrucan, su luz muere, se vuelven obstáculos inertes (pero su cuerpo blando amortigua caídas).',
+    memoryFragmentHint: 'Cada farolín custodia un fragmento de "La espera que valió la pena" o "El regreso que no esperábamos".',
+    visualTell: 'Su antena pulsa al ritmo de la música del nivel. Con ALEGRÍA, proyecta un halo cálido de 3 tiles. Con TRISTEZA, parpadea rojo apagado.',
+    encounterTip: 'Síguelos con ALEGRÍA activa — te guían a secretos. Si los apagas con TRISTEZA, úsalos como colchón para caídas largas.',
+  },
+};
+
+// ============================================================
+// FUNCIÓN DE ACCESO PÚBLICO — Para UI, enciclopedia, diálogos
+// ============================================================
+function getEnemyLore(species) {
+  return ENEMY_LORE[species] || null;
+}
+
+function getAllEnemyLore() {
+  return ENEMY_LORE;
+}
+
+// Función para obtener la pista de fragmento según emoción activa
+function getEnemyFragmentHint(species, activeEmotion) {
+  const lore = ENEMY_LORE[species];
+  if (!lore) return null;
+
+  // Pista base
+  let hint = lore.memoryFragmentHint;
+
+  // Modificador según emoción
+  if (activeEmotion === lore.emotionalResonance) {
+    hint += ' [Resonancia activa: el fragmento brilla más fuerte]';
+  } else if (activeEmotion === lore.emotionalCounter) {
+    hint += ' [Contrarrestado: el fragmento emerge al calmar/encender]';
+  }
+
+  return hint;
+}
 
 const ENEMY_PX_SPRITES = {
   cache: {},

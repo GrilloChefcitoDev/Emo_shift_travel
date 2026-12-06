@@ -143,6 +143,7 @@ function initUI(){
 
   // Pause
   document.getElementById('btnResume').addEventListener('click', () => { Audio.sfx('menu'); resumeGame(); });
+  document.getElementById('btnPauseBestiary').addEventListener('click', () => { Audio.sfx('menuSelect'); hideAllOverlays(); toggleBestiary(); });
   document.getElementById('btnPauseOptions').addEventListener('click', () => { Audio.sfx('menuSelect'); hideAllOverlays(); showOptions(); });
   document.getElementById('btnPauseControls').addEventListener('click', () => { Audio.sfx('menuSelect'); hideAllOverlays(); showControls(); });
   document.getElementById('btnRestartLevel').addEventListener('click', () => { Audio.sfx('menuSelect'); restartLevel(); });

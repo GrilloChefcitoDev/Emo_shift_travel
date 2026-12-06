@@ -69,6 +69,11 @@ function fixedUpdate(){
     updateToast();
     return;
   }
+  // Bestiario: pausa el mundo, solo actualiza toasts
+  if(Game.state === 'bestiary'){
+    updateToast();
+    return;
+  }
   if(Game.state === 'playing'){
     updatePlayer(Player, 'p1');
     if(Game.coopMode && !Game.onlineCoop) updatePlayer(Player2, 'p2');
@@ -83,6 +88,14 @@ function fixedUpdate(){
     updateSubtitle();
     drawHUDCooldowns();
     updateHpBar();
+    // v13.27 — Bestiario: actualizar pistas de fragmentos
+    if(typeof Bestiary !== 'undefined' && typeof Bestiary.updateHints === 'function'){
+      Bestiary.updateHints();
+    }
+    // v13.28 — Lore Fragments: actualizar fragmentos ambientales
+    if(typeof updateLoreFragments === 'function'){
+      updateLoreFragments();
+    }
   }
   else if(Game.state === 'exit'){
     updateExitAnim();
