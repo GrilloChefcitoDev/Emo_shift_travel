@@ -11,6 +11,8 @@ let cinemaIndex = 0;
 let cinemaCallback = null;
 let cinemaRenderedIndex = -1;
 let cinemaEnding = null;
+let cinemaLineStartT = 0;
+let cinemaShownChars = -1;
 
 // Reproduce una cinemática (diálogos con retratos) y ejecuta un callback al terminar.
 function showCinematic(lines, callback, options=null){
@@ -19,12 +21,31 @@ function showCinematic(lines, callback, options=null){
   cinemaCallback = callback;
   cinemaEnding = options&&options.ending ? options.ending : null;
   cinemaRenderedIndex = -1;
+  cinemaLineStartT = Game.time || 0;
+  cinemaShownChars = -1;
   Game.state = 'cinematic';
   document.getElementById('cinematic').classList.add('show');
   renderCinematicFrame();
 }
 
-// Dibuja el frame actual de la cinemática: retrato del hablante + texto con efecto máquina de escribir.
+function advanceCinematic(){
+  if(cinemaIndex >= cinemaQueue.length){ closeCinematic(); return; }
+  const line = cinemaQueue[cinemaIndex];
+  const revealed = Math.floor(((Game.time || 0) - cinemaLineStartT) * 1.6);
+  if(revealed < line.text.length){
+    cinemaLineStartT = (Game.time || 0) - Math.ceil(line.text.length / 1.6) - 2;
+    renderCinematicFrame();
+    Audio.sfx('menu');
+    return;
+  }
+  cinemaIndex++;
+  cinemaLineStartT = Game.time || 0;
+  cinemaShownChars = -1;
+  Audio.sfx('menu');
+  renderCinematicFrame();
+}
+
+// Dibuja el frame actual de la cinemática: retrato del hablante a 60 FPS + máquina de escribir sin reescribir DOM innecesariamente.
 function renderCinematicFrame(){
   if(cinemaIndex >= cinemaQueue.length){
     closeCinematic();
@@ -41,12 +62,20 @@ function renderCinematicFrame(){
     cinemaImage.appendChild(cv);
     cinemaImage.classList.remove('portrait-cut');void cinemaImage.offsetWidth;cinemaImage.classList.add('portrait-cut');
     cinemaRenderedIndex = cinemaIndex;
+    cinemaLineStartT = Game.time || 0;
+    cinemaShownChars = -1;
+    const spEl = document.querySelector('#cinemaText .speaker');
+    if(spEl) spEl.textContent = line.speaker + '  ·  ' + (cinemaIndex + 1) + '/' + cinemaQueue.length;
   }
   const cctx = cv.getContext('2d');
   cctx.imageSmoothingEnabled = false;
   drawCinemaPortrait(cctx, line.speaker, Game.time, line, cinemaIndex);
-  document.querySelector('#cinemaText .speaker').textContent = line.speaker;
-  document.querySelector('#cinemaText .dialogue').textContent = line.text;
+  const targetChars = Math.min(line.text.length, Math.max(1, Math.floor(((Game.time || 0) - cinemaLineStartT) * 1.6)));
+  if(targetChars !== cinemaShownChars){
+    cinemaShownChars = targetChars;
+    const dlg = document.querySelector('#cinemaText .dialogue');
+    if(dlg) dlg.textContent = line.text.slice(0, targetChars);
+  }
 }
 
 // Dibuja el retrato del personaje que habla (Nara con su sprite real, el
@@ -253,6 +282,28 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
     cctx.fillStyle='#c8bea7';cctx.fillRect(612,193,35,42);cctx.fillStyle='#8d6451';cctx.fillRect(617,202,25,2);cctx.fillRect(617,210,21,2);cctx.fillStyle='#75877c';cctx.fillRect(617,218,18,2);
     cctx.fillStyle='#9e7b5a';cctx.fillRect(588,227,18,9);cctx.fillStyle='#d0b995';cctx.fillRect(590,224,14,3);
   }
+  // Motas atmosféricas y lluvia tenue deterministas acordes al escenario
+  if(typeof Game === 'undefined' || !Game.settings || !Game.settings.reduceFx){
+    if(sceneKind === 'water'){
+      cctx.fillStyle = '#97b7b4';
+      cctx.globalAlpha = 0.24;
+      for(let i=0;i<18;i++){
+        const rx = ((i*47 + t*1.9) % W);
+        const ry = ((i*31 + t*3.8) % (floor - 8));
+        cctx.fillRect(Math.round(rx), Math.round(ry), 1, 6);
+      }
+    } else {
+      const mCol = sceneKind === 'garden' ? '#d4c38c' : (sceneKind === 'mirror' ? '#bcc4c2' : '#d8c89e');
+      cctx.fillStyle = mCol;
+      for(let i=0;i<14;i++){
+        const mx = ((i*67 + t*0.22 + Math.sin(t*0.02 + i)*8) % W);
+        const my = (30 + (i*29 + Math.cos(t*0.015 + i)*6) % (floor - 38));
+        cctx.globalAlpha = 0.14 + 0.10 * Math.sin(t*0.04 + i*1.3);
+        cctx.fillRect(Math.round(mx), Math.round(my), i%3===0 ? 2 : 1, i%3===0 ? 2 : 1);
+      }
+    }
+    cctx.globalAlpha = 1;
+  }
   cctx.restore();
   cctx.restore();
 }
@@ -369,25 +420,75 @@ const STORY_INTRO = [
 ];
 
 let storyIndex = 0;
-// v9.0 — ANIMACIONES DE HISTORIA: cada línea de la intro muestra a Nara
-// con una animación distinta del sprite real (nuevas animaciones creadas
-// para la narrativa: interact=escucha la cinta, lookup=ve la estación,
-// run=viaja, victory=se decide).
+let _storySceneStartedAt = 0;
+let _storyShownChars = -1;
+let _storyQteState = null;
+
+// Etiquetas narrativas emparejadas exactamente con los 15 beats de STORY_INTRO (0..14)
 const STORY_ANIMS = {
-  'NARRADOR:El hospital huele': { anim:'idle', emotion:'neutral', label:'esperar acompañada' },
-  'NARRADOR:En el bus de vuelta': { anim:'interact', emotion:'alegria', label:'un recuerdo compartido' },
-  'NARA:Aprendí a reconocer': { anim:'idle', emotion:'miedo', label:'lo que la casa callaba' },
-  'NARA:La cinta tiene mi nombre': { anim:'interact', emotion:'neutral', label:'la cinta vuelve a sonar' },
-  'NARRADOR:La cinta suena': { anim:'lookup', emotion:'neutral', label:'el Andén Cero' },
-  'RECUERDO DE TOMÁS:No soy Tomás': { anim:'lookup', emotion:'neutral', label:'lo que aún recuerdo de ti' },
-  'NARRADOR:La rabia me avisa': { anim:'idle', emotion:'miedo', label:'sentir sin juzgarse' },
-  'NARA:No puedo hablar': { anim:'run', emotion:'calma', label:'acercarse con cuidado' },
-  'NARRADOR:El bus daba saltos': { anim:'run', emotion:'alegria', label:'lo cotidiano también cuenta' },
-  'NARRADOR:Después llegaron las citas': { anim:'run', emotion:'ira', label:'cuando aprendimos a hablar bajo' },
-  'NARRADOR:Durante años llené': { anim:'run', emotion:'miedo', label:'la historia que me conté' },
-  'NARRADOR:El Tomás que me acompaña': { anim:'run', emotion:'calma', label:'el recuerdo acompaña' },
-  'NARA:No sé si vas': { anim:'victory', emotion:'alegria', label:'un hola, nada más' },
+  'NARRADOR:Todo empezó': { anim:'idle', emotion:'neutral', label:'sala de espera' },
+  'NARRADOR:Entre las cosas': { anim:'interact', emotion:'alegria', label:'un recuerdo compartido' },
+  'NARRADOR:La música entra': { anim:'idle', emotion:'miedo', label:'la puerta y el silencio' },
+  'PROYECCIÓN DEL HERMANO:"Parce,': { anim:'interact', emotion:'neutral', label:'la cinta vuelve a sonar' },
+  'PROYECCIÓN DEL HERMANO:"El andén': { anim:'lookup', emotion:'neutral', label:'el Andén Cero' },
+  'PROYECCIÓN DEL HERMANO:"Lo único': { anim:'lookup', emotion:'neutral', label:'una guía en la estática' },
+  'NARA:"¿Y de qué': { anim:'idle', emotion:'miedo', label:'las cuatro emociones' },
+  'PROYECCIÓN DEL HERMANO:"Eso es': { anim:'run', emotion:'calma', label:'la ruta entre estaciones' },
+  'NARRADOR:Los primeros recuerdos': { anim:'run', emotion:'ira', label:'la casa amarilla' },
+  'NARA:Vos te parabas': { anim:'run', emotion:'calma', label:'cuando fuiste escudo' },
+  'NARRADOR:Mami tenía': { anim:'run', emotion:'miedo', label:'la sombra en la cocina' },
+  'MAMI, RECUERDO:"Ustedes son': { anim:'run', emotion:'alegria', label:'lo que pesaba en casa' },
+  'NARRADOR:Acá llegamos': { anim:'lookup', emotion:'miedo', label:'antes de aquella noche' },
+  'NARRADOR:El accidente': { anim:'idle', emotion:'calma', label:'mirarlo de frente' },
+  'NARA:"Bueno, parcero.': { anim:'victory', emotion:'alegria', label:'primer paso en el andén' },
 };
+
+function updateStoryProgressUI(){
+  const progEl = document.getElementById('storyProgress');
+  if(progEl){
+    progEl.textContent = (storyIndex + 1) + ' / ' + STORY_INTRO.length;
+  }
+  const barFill = document.getElementById('storyBarFill');
+  if(barFill){
+    barFill.style.width = Math.round(((storyIndex + 1) / STORY_INTRO.length) * 100) + '%';
+  }
+}
+
+function triggerStoryQTE(){
+  if(!_storyQteState || _storyQteState.done) return false;
+  const phase = ((Game.time * 0.045) % 1);
+  const inSweet = phase >= 0.30 && phase <= 0.72;
+  _storyQteState.done = true;
+  _storyQteState.hit = inSweet;
+  const qteBox = document.getElementById('storyQte');
+  const qteText = document.getElementById('storyQteText');
+  if(inSweet){
+    Game.memoryPoints = (Game.memoryPoints || 0) + 15;
+    if(typeof saveGame === 'function') saveGame();
+    Audio.sfx('resonance');
+    if(qteText) qteText.textContent = 'CINTA SINCRONIZADA · +15 PTS DE MEMORIA';
+    if(qteBox) qteBox.classList.add('hit');
+  } else {
+    Audio.sfx('menu');
+    if(qteText) qteText.textContent = 'PULSO REGISTRADO';
+  }
+  return true;
+}
+
+function advanceStoryBeat(){
+  if(storyIndex >= STORY_INTRO.length){ renderStoryFrame(); return; }
+  const line = STORY_INTRO[storyIndex];
+  const revealed = Math.floor(((Game.time || 0) - _storySceneStartedAt) * 1.7);
+  if(revealed < line.text.length){
+    _storySceneStartedAt = (Game.time || 0) - Math.ceil(line.text.length / 1.7) - 2;
+    tickStoryFrame();
+    Audio.sfx('menu');
+    return;
+  }
+  storyIndex++;
+  Audio.sfx('menu');
+  renderStoryFrame();
+}
 
 // Intro narrativa con viñetas ilustradas antes de elegir dificultad.
 function showStoryIntro(){
@@ -396,7 +497,8 @@ function showStoryIntro(){
   document.getElementById('storyIntro').classList.add('show');
   renderStoryFrame();
 }
-// Dibuja el frame de la intro de historia: viñeta animada de Nara + texto.
+
+// Dibuja el frame inicial de cada beat de la historia.
 function renderStoryFrame(){
   if(storyIndex >= STORY_INTRO.length){
     document.getElementById('storyIntro').classList.remove('show');
@@ -406,14 +508,46 @@ function renderStoryFrame(){
   }
   const line = STORY_INTRO[storyIndex];
   _storySceneStartedAt = Game.time || 0;
+  _storyShownChars = -1;
+  // QTE opcional de sintonía de cinta en escenas clave (escena 3 = PLAY, escena 14 = comienzo)
+  const qteBox = document.getElementById('storyQte');
+  const qteText = document.getElementById('storyQteText');
+  if(storyIndex === 3 || storyIndex === 14){
+    _storyQteState = { done:false, hit:false };
+    if(qteBox){
+      qteBox.style.display = 'flex';
+      qteBox.classList.remove('hit');
+      if(qteText) qteText.textContent = 'PULSO DE CINTA · PULSA [E] AL PASAR POR EL CENTRO';
+    }
+  } else {
+    _storyQteState = null;
+    if(qteBox) qteBox.style.display = 'none';
+  }
   document.getElementById('storyChapter').textContent = line.chapter;
-  document.getElementById('storyText').innerHTML = '<span class="speaker">'+line.speaker+'</span>'+line.text;
-  drawStoryVignette(line);
+  updateStoryProgressUI();
+  tickStoryFrame();
   const sceneCanvas=document.getElementById('storyCanvas');
   sceneCanvas.classList.remove('portrait-cut');void sceneCanvas.offsetWidth;sceneCanvas.classList.add('portrait-cut');
 }
 
-let _storySceneStartedAt = 0;
+function tickStoryFrame(){
+  const line = STORY_INTRO[storyIndex];
+  if(!line) return;
+  drawStoryVignette(line);
+  const targetChars = Math.min(line.text.length, Math.max(1, Math.floor(((Game.time || 0) - _storySceneStartedAt) * 1.7)));
+  if(targetChars !== _storyShownChars){
+    _storyShownChars = targetChars;
+    const textEl = document.getElementById('storyText');
+    if(textEl) textEl.innerHTML = '<span class="speaker">'+line.speaker+'</span>'+line.text.slice(0, targetChars);
+  }
+  if(_storyQteState && !_storyQteState.done){
+    const cursor = document.getElementById('storyQteCursor');
+    if(cursor){
+      const phase = ((Game.time * 0.045) % 1);
+      cursor.style.left = Math.round(phase * 88) + '%';
+    }
+  }
+}
 
 // Viñeta animada: canvas con Nara interpretando el beat de la historia.
 // v11 — CINEMATOGRAFÍA REAL dentro del MISMO marco (320×150):
@@ -692,14 +826,47 @@ function drawStoryVignette(line){
     // Nara corriendo por el mundo (parallax con el fondo)
     drawStoryNara(cctx, W*0.32, floorY, 'run', ['ira','calma','miedo','alegria'][worldIdx], 3, t);
   }
-  // ================= ESCENA 12: carrera final =================
+  // ================= ESCENA 12: la noche de lluvia y el cuarto =================
+  else if(scene === 12){
+    cctx.fillStyle='#141821';cctx.fillRect(0,0,W,H);
+    drawStoryPlatform(cctx, W, floorY, false);
+    // Ventana con lluvia diagonal y destello tenue de calle
+    cctx.fillStyle='#1c252c';cctx.fillRect(W*0.58,18,74,58);
+    cctx.strokeStyle='#4e595e';cctx.lineWidth=2;cctx.strokeRect(W*0.58,18,74,58);
+    cctx.fillStyle='#89a3a8';cctx.globalAlpha=0.35;
+    for(let i=0;i<10;i++){
+      const rx=W*0.59+((i*11+t*0.9)%68), ry=20+((i*13+t*1.6)%52);
+      cctx.fillRect(rx,ry,1,5);
+    }
+    cctx.globalAlpha=1;
+    // Monitor o lámpara nocturna discreta en la mesita
+    cctx.fillStyle='#2a3036';cctx.fillRect(W*0.20,floorY-22,28,22);
+    const beatPulse=Math.sin(t*0.14)>0.65;
+    cctx.fillStyle=beatPulse?'#b49c69':'#638f83';
+    cctx.fillRect(W*0.22,floorY-18,22,8);
+    drawStoryNara(cctx, W*0.42, floorY, 'lookup', 'miedo', 2.6, t);
+  }
+  // ================= ESCENA 13: mirar el andén de frente =================
+  else if(scene === 13){
+    cctx.fillStyle='#13161f';cctx.fillRect(0,0,W,H);
+    drawStoryPlatform(cctx, W, floorY, true);
+    drawStoryStationArch(cctx, W*0.72, floorY, t);
+    // Cuatro brasas de emoción convergen suavemente hacia Nara
+    const cols=['#bd775d','#638f83','#857a99','#b89e61'];
+    for(let i=0;i<4;i++){
+      const a=t*0.025 + i*Math.PI/2;
+      cctx.fillStyle=cols[i];cctx.globalAlpha=0.75;
+      cctx.fillRect(W*0.34+Math.cos(a)*26, floorY-30+Math.sin(a)*12, 4, 4);
+    }
+    cctx.globalAlpha=1;
+    drawStoryNara(cctx, W*0.34, floorY, 'interact', 'calma', 2.8, t);
+  }
+  // ================= ESCENA 14: comienzo en marcha =================
   else {
     drawStoryPlatform(cctx, W, floorY, true);
-    // Estación al fondo iluminándose
     drawStoryStationArch(cctx, W*0.75, floorY, t);
     drawStoryNara(cctx, W*0.35, floorY, 'victory', 'alegria', 3, t);
     drawStoryBrother(cctx,W*.53,floorY,'interact',t,2.6);
-    // Fragmentos-cinta flotando hacia la estación
     for(let i=0;i<4;i++){
       const p = (t*0.01 + i*0.25) % 1;
       cctx.globalAlpha = (1-p)*0.7;

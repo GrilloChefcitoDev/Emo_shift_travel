@@ -31,36 +31,147 @@
 // Estado interno: si la tienda está abierta.
 let _shopOpen = false;
 let _shopCategory = 'upgrade';
+let _shopKioskRaf = null;
+let _shopSparkTimer = 0;
+let _shopJustBoughtId = null;
 
 // Devuelve true si la tienda está abierta (lo usa 07_player para
 // ignorar inputs de movimiento durante la compra).
 function isShopOpen(){ return _shopOpen; }
+
+function startShopKioskAnim(){
+  stopShopKioskAnim();
+  const loop = (now) => {
+    if(!_shopOpen){ _shopKioskRaf = null; return; }
+    const cv = document.getElementById('shopKioskCanvas');
+    if(cv) drawShopKioskScene(cv, now * 0.001);
+    if(_shopSparkTimer > 0) _shopSparkTimer--;
+    _shopKioskRaf = requestAnimationFrame(loop);
+  };
+  _shopKioskRaf = requestAnimationFrame(loop);
+}
+
+function stopShopKioskAnim(){
+  if(_shopKioskRaf){
+    cancelAnimationFrame(_shopKioskRaf);
+    _shopKioskRaf = null;
+  }
+}
+
+function drawShopKioskScene(canvas, sec){
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#152024';
+  ctx.fillRect(0, 0, W, H);
+  // Estante trasero y vigas de estación
+  ctx.fillStyle = '#25353a';
+  ctx.fillRect(2, 2, W - 4, H - 4);
+  ctx.fillStyle = '#384b49';
+  ctx.fillRect(4, 29, W - 8, 3);
+  ctx.fillRect(4, 42, W - 8, 4);
+  // Toldo rayado cálido del puesto
+  for(let x = 2; x < W - 2; x += 8){
+    ctx.fillStyle = ((x / 8) % 2 === 0) ? '#bd775d' : '#d2bd84';
+    ctx.fillRect(x, 2, 8, 6);
+    ctx.fillStyle = ((x / 8) % 2 === 0) ? '#8a4f3b' : '#9c8652';
+    ctx.fillRect(x, 8, 8, 2);
+  }
+  // Farol colgante con balanceo suave
+  const sway = Math.round(Math.sin(sec * 2.2) * 1.5);
+  ctx.fillStyle = '#68746b';
+  ctx.fillRect(19 + sway, 10, 2, 6);
+  ctx.fillStyle = '#d2bd84';
+  ctx.fillRect(16 + sway, 16, 8, 9);
+  ctx.fillStyle = '#f3e5be';
+  ctx.fillRect(18 + sway, 18, 4, 5);
+  const glowA = 0.14 + Math.sin(sec * 4.5) * 0.05;
+  ctx.fillStyle = `rgba(210,189,132,${glowA.toFixed(3)})`;
+  ctx.fillRect(11 + sway, 12, 18, 17);
+
+  // Viales / casetes en el estante
+  const bob1 = Math.round(Math.sin(sec * 2.8) * 1);
+  ctx.fillStyle = '#638f83';
+  ctx.fillRect(42, 20 + bob1, 7, 9);
+  ctx.fillStyle = '#9db9a3';
+  ctx.fillRect(44, 18 + bob1, 3, 2);
+
+  // Cartel giratorio de cinta / memoria en el centro-derecha
+  const spinW = Math.max(4, Math.round(Math.abs(Math.cos(sec * 1.8)) * 18));
+  const sx = 76 - Math.floor(spinW / 2);
+  ctx.fillStyle = '#35323d';
+  ctx.fillRect(sx, 16, spinW, 11);
+  ctx.fillStyle = '#d2bd84';
+  if(spinW >= 8){
+    ctx.fillRect(sx + 2, 19, 3, 3);
+    ctx.fillRect(sx + spinW - 5, 19, 3, 3);
+  } else {
+    ctx.fillRect(sx + 1, 18, Math.max(2, spinW - 2), 7);
+  }
+
+  // Radio/reloj pequeño al extremo derecho
+  ctx.fillStyle = '#857a99';
+  ctx.fillRect(98, 19, 16, 10);
+  ctx.fillStyle = '#d2bd84';
+  const barH = 2 + Math.floor((Math.sin(sec * 6) * 0.5 + 0.5) * 4);
+  ctx.fillRect(102, 27 - barH, 3, barH);
+  ctx.fillRect(108, 25 - (barH % 3), 3, 2 + (barH % 3));
+
+  // Destello dorado tras comprar
+  if(_shopSparkTimer > 0){
+    const a = Math.min(1, _shopSparkTimer / 22);
+    ctx.fillStyle = `rgba(210,189,132,${(a * 0.5).toFixed(2)})`;
+    ctx.fillRect(4, 10, W - 8, H - 14);
+    for(let i = 0; i < 6; i++){
+      const px = 20 + ((i * 21 + Math.floor(sec * 40)) % (W - 36));
+      const py = 12 + ((i * 11) % 24);
+      ctx.fillStyle = '#f6eccb';
+      ctx.fillRect(px, py, 2, 2);
+    }
+  }
+}
 
 // Abre la tienda: pausa el mundo, muestra el overlay, render inicial.
 function openShop(){
   if(_shopOpen) return;
   if(!Game.currentLevel) return;
   _shopOpen = true;
-  // v9.6: pausa el juego SIN pasar a estado 'paused' (que abriría
-  // el menú de pausa). Usamos un estado propio 'shop'.
+  _shopJustBoughtId = null;
+  _shopSparkTimer = 0;
   Game._prevState = Game.state;
   Game.state = 'shop';
   document.getElementById('shopScreen').classList.add('show');
-  // Nombre de la ubicación: nivel actual
   document.getElementById('shopLocationName').textContent =
     (Game.currentLevel.name || 'MÁQUINA EXPENDEDORA') + ' · TIENDA';
   renderShop();
-  Audio.sfx('menu');
+  startShopKioskAnim();
+  Audio.playUi('confirm');
 }
 
 // Cierra la tienda y vuelve a 'playing' (o al estado previo).
 function closeShop(){
   if(!_shopOpen) return;
   _shopOpen = false;
+  stopShopKioskAnim();
   document.getElementById('shopScreen').classList.remove('show');
-  // Restaurar el estado previo (típicamente 'playing')
   Game.state = Game._prevState || 'playing';
-  Audio.sfx('menu');
+  Audio.playUi('back');
+}
+
+function toggleShopCosmeticEquip(item){
+  if(!item || item.kind !== 'cosmetic') return;
+  const cat = item.cosmeticCat;
+  const id = item.cosmeticId;
+  if(!Game.accessory) Game.accessory = { outfit:'standard', scarf:'default', hat:'none' };
+  const defaults = { outfit:'standard', scarf:'default', hat:'none' };
+  const currentlyEquipped = Game.accessory[cat] === id;
+  Game.accessory[cat] = currentlyEquipped ? defaults[cat] : id;
+  if(typeof saveGame === 'function') saveGame();
+  if(typeof Audio !== 'undefined') Audio.playUi('confirm');
+  if(typeof showToast === 'function'){
+    showToast(currentlyEquipped ? 'DESEQUIPADO' : 'EQUIPADO', item.name, !currentlyEquipped);
+  }
+  renderShop();
 }
 
 // Renderiza las tarjetas de la tienda. Se llama al abrir y tras
@@ -69,7 +180,7 @@ function renderShop(){
   const grid = document.getElementById('shopGrid');
   if(!grid) return;
   grid.innerHTML = '';
-  const points=document.getElementById('shopMemoryPts');
+  const points = document.getElementById('shopMemoryPts');
   if(points) points.textContent = Game.memoryPoints;
   document.querySelectorAll('[data-shop-category]').forEach(button=>{
     const active=button.dataset.shopCategory===_shopCategory;
@@ -83,71 +194,102 @@ function renderShop(){
   for(const item of visibleItems){
     const card = document.createElement('article');
     card.className = 'shop-card';
+    if(_shopJustBoughtId === item.id) card.classList.add('just-bought');
 
-    // ¿Ya comprado (oneTime)?
     const purchased = item.oneTime && Game.purchasedItems[item.id];
-    // ¿Asequible?
     const affordable = !purchased && Game.memoryPoints >= item.price;
-    // Para upgrades: ¿al máximo?
     let atMax = false;
     let currentLevel = 0;
+    let maxLvl = 3;
     if(item.kind === 'upgrade'){
       currentLevel = Game.upgrades[item.upgradeKey] || 0;
-      const maxLvl = UPGRADES[item.upgradeKey] ? UPGRADES[item.upgradeKey].maxLevel : 3;
+      maxLvl = UPGRADES[item.upgradeKey] ? UPGRADES[item.upgradeKey].maxLevel : 3;
       atMax = currentLevel >= maxLvl;
     }
-    // Para consumibles: ¿cuántos en inventario?
     let ownedCount = 0;
     if(item.kind === 'consumable'){
       ownedCount = Game.inventory[item.consumableKey] || 0;
     }
-    // Para cosméticos: ¿ya desbloqueado (aunque no comprado en tienda)?
     let alreadyUnlocked = false;
     if(item.kind === 'cosmetic'){
       alreadyUnlocked = (Game.unlockedAccessories[item.cosmeticCat] || []).includes(item.cosmeticId);
     }
+    const ownedCosmetic = item.kind === 'cosmetic' && (purchased || alreadyUnlocked);
+    const isEquipped = ownedCosmetic && Game.accessory && Game.accessory[item.cosmeticCat] === item.cosmeticId;
 
     if(purchased || atMax || alreadyUnlocked) card.classList.add('purchased');
     else if(!affordable) card.classList.add('unaffordable');
-
-    // Sufijo info: nivel actual o cantidad
-    let extra = '';
-    if(item.kind === 'upgrade'){
-      const maxLvl = UPGRADES[item.upgradeKey] ? UPGRADES[item.upgradeKey].maxLevel : 3;
-      extra = `<span class="shop-level">nv ${currentLevel}/${maxLvl}</span>`;
-    } else if(item.kind === 'consumable'){
-      extra = `<span class="shop-owned">tienes ${ownedCount}</span>`;
-    }
+    if(isEquipped) card.classList.add('equipped');
 
     const icon=document.createElement('canvas');icon.className='shop-pixel-icon';icon.width=32;icon.height=32;icon.setAttribute('aria-hidden','true');drawShopPixelIcon(icon,item);
     const copy=document.createElement('div');copy.className='shop-copy';
     const heading=document.createElement('div');heading.className='shop-card-heading';
     const name=document.createElement('span');name.className='shop-name';name.textContent=item.name;
-    const badge=document.createElement('span');badge.className='shop-level';badge.textContent=extra.replace(/<[^>]*>/g,'').trim();heading.append(name,badge);
+    const badge=document.createElement('span');badge.className='shop-level';
+    if(item.kind === 'upgrade'){
+      badge.textContent = `NV ${currentLevel}/${maxLvl}`;
+    } else if(item.kind === 'consumable'){
+      badge.textContent = `TIENES ${ownedCount}`;
+    } else {
+      badge.textContent = isEquipped ? 'EQUIPADO' : (ownedCosmetic ? 'TUYO' : 'PRENDA');
+    }
+    heading.append(name,badge);
+
     const desc=document.createElement('div');desc.className='shop-desc';desc.textContent=item.desc;
+    if(item.kind === 'upgrade'){
+      const pips = document.createElement('div');
+      pips.className = 'shop-pips';
+      for(let n = 0; n < maxLvl; n++){
+        const pip = document.createElement('span');
+        pip.className = 'shop-pip' + (n < currentLevel ? ' filled' : '');
+        pips.appendChild(pip);
+      }
+      desc.appendChild(pips);
+    }
+
     const footer=document.createElement('div');footer.className='shop-card-footer';
-    const price=document.createElement('span');price.className='shop-price';price.textContent=`${item.price} PTS`;
-    if(item.kind==='consumable'&&ownedCount>0) price.textContent+=` · ${ownedCount}`;
+    const price=document.createElement('span');price.className='shop-price';
+    price.textContent = ownedCosmetic ? (isEquipped ? 'EN USO' : 'LISTO') : `${item.price} ★`;
+    if(item.kind==='consumable'&&ownedCount>0) price.textContent+=` · ×${ownedCount}`;
+
     const buy=document.createElement('button');buy.className='shop-buy';buy.type='button';
-    if(purchased||atMax||alreadyUnlocked){buy.textContent=atMax?'AL MÁXIMO':'ADQUIRIDO';buy.disabled=true;}
-    else if(!affordable){buy.textContent=`FALTAN ${item.price-Game.memoryPoints}`;buy.disabled=true;}
-    else {buy.textContent='CANJEAR';buy.addEventListener('click',()=>{if(buyItem(item.id))renderShop();});}
+    if(ownedCosmetic){
+      buy.textContent = isEquipped ? 'QUITAR' : 'EQUIPAR';
+      buy.classList.add('shop-equip');
+      buy.addEventListener('click', () => toggleShopCosmeticEquip(item));
+    } else if(atMax){
+      buy.textContent = 'AL MÁXIMO';
+      buy.disabled = true;
+    } else if(!affordable){
+      buy.textContent = `FALTAN ${item.price - Game.memoryPoints}`;
+      buy.disabled = true;
+    } else {
+      buy.textContent = 'CANJEAR';
+      buy.addEventListener('click', () => {
+        if(buyItem(item.id)){
+          _shopJustBoughtId = item.id;
+          _shopSparkTimer = 26;
+          renderShop();
+        }
+      });
+    }
     footer.append(price,buy);copy.append(heading,desc,footer);card.append(icon,copy);
     grid.appendChild(card);
   }
+  _shopJustBoughtId = null;
 }
 
 function setShopCategory(category){
   if(!['upgrade','consumable','cosmetic'].includes(category)) return;
-  _shopCategory=category;renderShop();Audio.sfx('menu');
+  _shopCategory=category;renderShop();Audio.playUi('tab');
 }
 
-// Iconos de 8 bits dibujados en una cuadrícula de 4px, con pigmentos mate.
+// Iconos de 8 bits dibujados en una cuadrícula de 4px, con pigmentos mate unificados.
 function drawShopPixelIcon(canvas,item){
   const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
-  const palettes={upgrade:['#d2a764','#8c6546'],consumable:['#8eaa85','#526b60'],cosmetic:['#bd8b83','#765d72']};
+  const palettes={upgrade:['#dfbf7b','#8d6741'],consumable:['#93bcae','#4d7266'],cosmetic:['#c98f84','#765f7a']};
   const [light,dark]=palettes[item.kind]||palettes.upgrade;
-  ctx.fillStyle='#253039';ctx.fillRect(2,2,28,28);ctx.fillStyle='#b89c6c';ctx.fillRect(2,2,28,2);
+  ctx.fillStyle='#10181d';ctx.fillRect(0,0,32,32);ctx.fillStyle='#19242b';ctx.fillRect(2,2,28,28);ctx.fillStyle='#b69358';ctx.fillRect(2,2,28,2);
   const id=item.id;
   if(id.includes('potion')){ctx.fillStyle=light;ctx.fillRect(12,6,8,4);ctx.fillRect(9,10,14,14);ctx.fillRect(12,24,8,3);ctx.fillStyle=dark;ctx.fillRect(12,14,8,6);ctx.fillStyle='#d9c8a0';ctx.fillRect(13,11,3,3);}
   else if(id.includes('shield')){ctx.fillStyle=light;ctx.fillRect(8,7,16,3);ctx.fillRect(6,10,20,12);ctx.fillRect(9,22,14,4);ctx.fillRect(13,26,6,3);ctx.fillStyle=dark;ctx.fillRect(13,10,6,13);}
@@ -163,18 +305,20 @@ function buyItem(itemId){
   const item = SHOP_ITEMS.find(it => it.id === itemId);
   if(!item){
     showToast('ERROR', 'Ese objeto no existe en la tienda.');
+    Audio.playUi('error');
     return false;
   }
   // ¿Ya comprado (oneTime)?
   if(item.oneTime && Game.purchasedItems[item.id]){
     showToast('YA COMPRADO', 'Este objeto ya lo tienes.');
+    Audio.playUi('error');
     return false;
   }
-  // ¿Suficientes puntos?
+  // ¿Suficientes estrellas corazón?
   if(Game.memoryPoints < item.price){
-    showToast('PUNTOS INSUFICIENTES',
-      `Necesitas ${item.price}, tienes ${Game.memoryPoints}.`);
-    Audio.sfx('hurt');
+    showToast('ESTRELLAS INSUFICIENTES',
+      `Necesitas ${item.price} ★, tienes ${Game.memoryPoints} ★.`);
+    Audio.playUi('error');
     return false;
   }
   // Para upgrades: ¿al máximo?
@@ -183,6 +327,7 @@ function buyItem(itemId){
     const cur = Game.upgrades[item.upgradeKey] || 0;
     if(cur >= up.maxLevel){
       showToast('AL MÁXIMO', `${item.name} ya está al nivel máximo.`);
+      Audio.playUi('error');
       return false;
     }
   }
@@ -190,12 +335,13 @@ function buyItem(itemId){
   if(item.kind === 'cosmetic'){
     if((Game.unlockedAccessories[item.cosmeticCat] || []).includes(item.cosmeticId)){
       showToast('YA DESBLOQUEADO', 'Ese accesorio ya lo tienes.');
+      Audio.playUi('error');
       return false;
     }
   }
 
   // === APLICAR COMPRA ===
-  // 1. Descontar puntos
+  // 1. Descontar estrellas corazón
   Game.memoryPoints -= item.price;
 
   // 2. Aplicar efecto según tipo
@@ -226,12 +372,13 @@ function buyItem(itemId){
     Game.purchasedItems[item.id] = true;
   }
 
-  // 4. Guardar
+  // 4. Guardar y sincronizar HUD
   saveGame();
+  if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD(true);
 
   // 5. Feedback
-  Audio.sfx('upgrade');
-  showToast('COMPRA EXITOSA', `${item.name} adquirido por ${item.price} pts.`);
+  Audio.playUi('buy');
+  showToast('COMPRA EXITOSA', `${item.name} adquirido por ${item.price} ★.`);
 
   return true;
 }
@@ -248,7 +395,7 @@ function useConsumable(consumableKey){
     // v11: si la vida ya está al máximo, NO gastar la poción
     if(Player.hp >= Player.maxHp && (!Game.coopMode || Player2.hp >= Player2.maxHp)){
       showToast('VIDA LLENA', 'No necesitas la poción ahora.');
-      Audio.sfx('hurt');
+      Audio.playUi('error');
       return;
     }
     // Cura a P1 (y a P2 en co-op) al máximo
@@ -273,7 +420,6 @@ function initShopUI(){
   const btnClose = document.getElementById('btnCloseShop');
   if(btnClose){
     btnClose.addEventListener('click', () => {
-      Audio.sfx('menu');
       closeShop();
     });
   }

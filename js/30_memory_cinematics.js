@@ -202,6 +202,30 @@ const MEMORIES_BY_LEVEL = {
     text: 'La noche del accidente. No fue un accidente. Fue la suma de todo lo que callé. Y acá, en el andén, lo miro entero. Solo así La Voz pierde fuerza.',
     duration: 800,
   },
+  L22: {
+    title: 'ARCHIVO DE LAS VOCES',
+    character: 'shadow',
+    bg: '#141923',
+    emotion: 'calma',
+    text: 'Cada mensaje guardado tenía tu cansancio entre líneas. No era silencio vacío: era alguien intentando llegar al final del turno para volver a casa.',
+    duration: 750,
+  },
+  L23: {
+    title: 'PATIO ENTRE ESTACIONES',
+    character: 'nara',
+    bg: '#181c14',
+    emotion: 'alegria',
+    text: 'Las tardes en el patio antes de que el horario nos partiera el día. Todavía sé dónde dejabas la chaqueta al entrar.',
+    duration: 750,
+  },
+  L24: {
+    title: 'ANDÉN DE LA MAÑANA',
+    character: 'shadow',
+    bg: '#171f24',
+    emotion: 'neutral',
+    text: 'No hace falta arreglar diez años en una sola frase. Basta con abrir la puerta y decir que sigues aquí.',
+    duration: 760,
+  },
   S1: {
     title: 'HABITACIÓN 0',
     character: 'shadow',
@@ -259,6 +283,7 @@ const MEMORY_SCENES = {
   L7:'archive', L8:'corridor', L9:'mirror', L10:'roof', L11:'garden',
   L12:'hospital', L13:'mirror', L14:'sky', L15:'water', L16:'garden',
   L17:'control', L18:'corridor', L19:'descent', L20:'hospital', L21:'phone',
+  L22:'archive', L23:'garden', L24:'bus',
   S1:'bedroom', S2:'void', S3:'platform', S4:'tape', S5:'roots', S6:'arena',
 };
 
@@ -559,10 +584,23 @@ function finishMemoryCinematic(){
   _memoryCineAwardsMemory = false;
 }
 
-// Salta la cinemática (ESPACIO/ENTER/ESC). Sigue registrando el
-// recuerdo y volviendo a la selección de niveles.
+// Salta la cinemática inmediatamente (ESC).
 function skipMemoryCinematic(){
   if(!_memoryCineActive) return;
+  finishMemoryCinematic();
+}
+
+// Avanza inteligentemente: si el texto aún se escribe, lo completa; si ya terminó, cierra.
+function advanceMemoryCinematic(){
+  if(!_memoryCineActive || !_memoryCineData) return;
+  const fullLen = _memoryCineData.text.length;
+  const textStart = 95;
+  const revealed = Math.max(0, Math.floor((_memoryCineFrame - textStart) * 1.15));
+  if(_memoryCineFrame < textStart || revealed < fullLen){
+    _memoryCineFrame = Math.min(_memoryCineData.duration - 60, textStart + Math.ceil(fullLen / 1.15) + 4);
+    Audio.sfx('menu');
+    return;
+  }
   finishMemoryCinematic();
 }
 
@@ -635,26 +673,27 @@ function drawMemoryCinematic(){
   }
 
   // Título del recuerdo (arriba)
-  ctx2.fillStyle = 'rgba(201, 169, 97, ' + (alpha * 0.9) + ')';
+  ctx2.fillStyle = 'rgba(201, 169, 97, ' + (alpha * 0.92) + ')';
   ctx2.font = '14px Silkscreen';
   ctx2.textAlign = 'center';
   ctx2.textBaseline = 'top';
-  ctx2.fillText('· ' + data.title + ' ·', W/2, 60);
+  ctx2.fillText('· ' + data.title + ' ·', W/2, 54);
   ctx2.font = '9px Silkscreen';
-  ctx2.fillStyle = 'rgba(232,221,196,' + (alpha * 0.62) + ')';
-  ctx2.fillText(_memoryCineAwardsMemory ? 'RECUERDO RECUPERADO' : 'ECO DE LA ESTACIÓN', W/2, 80);
+  ctx2.fillStyle = 'rgba(232,221,196,' + (alpha * 0.65) + ')';
+  ctx2.fillText(_memoryCineAwardsMemory ? 'RECUERDO RECUPERADO' : 'ECO DE LA ESTACIÓN', W/2, 74);
 
-  // Texto del recuerdo (centro-abajo, aparece tras 2s)
-  const textAlpha = t > 120 ? Math.min(1, (t - 120) / 60) * alpha : 0;
+  // Texto del recuerdo con máquina de escribir suave
+  const textStart = 95;
+  const textAlpha = t > textStart ? Math.min(1, (t - textStart) / 34) * alpha : 0;
   if(textAlpha > 0){
+    const revealed = Math.min(data.text.length, Math.max(1, Math.floor((t - textStart) * 1.15)));
+    const shown = data.text.slice(0, revealed);
     ctx2.globalAlpha = textAlpha;
-    ctx2.fillStyle = '#E8DDC4';  // marfil cálido
+    ctx2.fillStyle = '#E8DDC4';
     ctx2.font = '13px Silkscreen';
     ctx2.textAlign = 'center';
     ctx2.textBaseline = 'middle';
-    // Ajusta el salto a la tipografía real y al ancho medido. El texto ocupa
-    // solo el espacio que necesita y deja visible el decorado del andén.
-    const maxTextW=Math.min(W*.72,700), words=data.text.split(/\s+/), lines=[];
+    const maxTextW=Math.min(W*.72,700), words=shown.split(/\s+/), lines=[];
     let cur='';
     for(const word of words){
       const candidate=cur?cur+' '+word:word;
@@ -662,27 +701,42 @@ function drawMemoryCinematic(){
       else cur=candidate;
     }
     if(cur) lines.push(cur);
-    const lineH=19, contentW=Math.max(...lines.map(line=>ctx2.measureText(line).width));
-    const panelW=Math.min(W*.78,contentW+38), panelH=lines.length*lineH+16;
-    const panelX=(W-panelW)/2, panelY=H*.855-panelH/2;
-    const startY=panelY+panelH/2-(lines.length-1)*lineH/2;
-    // Una placa breve de subtítulos, sin marco grueso ni esquinas decorativas.
-    ctx2.globalAlpha=textAlpha*.88;
-    ctx2.fillStyle='#11191e';ctx2.fillRect(panelX,panelY,panelW,panelH);
-    ctx2.fillStyle='#c98263';ctx2.fillRect(panelX,panelY,18,2);
+    const fullWords=data.text.split(/\s+/), fullLines=[];
+    let fc='';
+    for(const w of fullWords){
+      const cand=fc?fc+' '+w:w;
+      if(fc && ctx2.measureText(cand).width>maxTextW){fullLines.push(fc);fc=w;}
+      else fc=cand;
+    }
+    if(fc) fullLines.push(fc);
+    const lineH=19, contentW=Math.max(...fullLines.map(line=>ctx2.measureText(line).width));
+    const panelW=Math.min(W*.78,contentW+40), panelH=fullLines.length*lineH+18;
+    const panelX=(W-panelW)/2, panelY=H*.85-panelH/2;
+    const startY=panelY+panelH/2-(fullLines.length-1)*lineH/2;
+    ctx2.globalAlpha=textAlpha*.90;
+    ctx2.fillStyle='#10171b';ctx2.fillRect(panelX,panelY,panelW,panelH);
+    ctx2.strokeStyle='#4b545a';ctx2.lineWidth=1;ctx2.strokeRect(panelX,panelY,panelW,panelH);
+    ctx2.fillStyle=info.glow||'#c98263';ctx2.fillRect(panelX,panelY,22,2);
     ctx2.globalAlpha = textAlpha;
     for(let i = 0; i < lines.length; i++){
-      ctx2.fillText(lines[i], W/2, startY + i * lineH + (1-textAlpha)*5);
+      ctx2.fillText(lines[i], W/2, startY + i * lineH + (1-textAlpha)*4);
     }
     ctx2.globalAlpha = 1;
   }
 
-  // Indicador "ESPACIO para saltar" abajo
-  ctx2.globalAlpha = alpha * 0.5;
-  ctx2.fillStyle = '#736B5E';
+  // Barra de progreso inferior y guía de teclas
+  const barW = 160, barX = 18, barY = H - 18;
+  ctx2.globalAlpha = alpha * 0.85;
+  ctx2.fillStyle = '#222e31';
+  ctx2.fillRect(barX, barY, barW, 4);
+  ctx2.fillStyle = info.glow || '#b89e61';
+  ctx2.fillRect(barX, barY, barW * Math.min(1, t / Math.max(1, dur)), 4);
+
+  ctx2.globalAlpha = alpha * 0.65;
+  ctx2.fillStyle = '#b4aba0';
   ctx2.font = '9px Silkscreen';
-  ctx2.textAlign = 'center';
+  ctx2.textAlign = 'right';
   ctx2.textBaseline = 'bottom';
-  ctx2.fillText('ESPACIO · ENTER · ESC  PARA SALTAR', W/2, H - 12);
+  ctx2.fillText('[ESPACIO] AVANZAR · [ESC] SALTAR', W - 18, H - 10);
   ctx2.globalAlpha = 1;
 }

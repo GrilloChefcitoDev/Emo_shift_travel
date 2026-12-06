@@ -93,6 +93,9 @@ function breakDashBarrier(h){
   // 6 frames (100 ms) → violaba ambos. Corregido a 3 frames (50 ms):
   // peso sin cine. La sacudida de 8 px se mantiene (decaimiento 0.85).
   if(typeof triggerHitStop === 'function') triggerHitStop(3);
+  if(typeof triggerImpactRing === 'function'){
+    triggerImpactRing(h.x+CFG.TILE/2, h.y+CFG.TILE/2, '#d2492a', {r0:6, r1:30, life:15, essential:true});
+  }
   if(Game.settings && Game.settings.shakeAmount > 0){
     Game.camera.shake = Math.max(Game.camera.shake, 8 * Game.settings.shakeAmount);
   }
@@ -247,6 +250,9 @@ function updateTileInteractions(p){
         st.broken = true;
         Game.stats.brittle = (Game.stats.brittle||0) + 1;
         Audio.sfx('enemyDeath');
+        if(typeof triggerImpactRing === 'function'){
+          triggerImpactRing(tx*CFG.TILE+CFG.TILE/2, feetTy*CFG.TILE+CFG.TILE/2, '#bfe8f0', {r0:4, r1:22, life:14});
+        }
         for(let i=0;i<16;i++) spawnParticle(tx*CFG.TILE+CFG.TILE/2, feetTy*CFG.TILE+CFG.TILE/2, i%2?'#bfe8f0':'#7ab8c8', {spread:3, life:26, size:2, gravity:0.22});
         if(Game.stats.brittle === 15) unlockAchievement('demolidor');
       }
