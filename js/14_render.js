@@ -1368,23 +1368,74 @@ function drawBoss(){
   }
 }
 
-// Dibuja todas las partículas vivas (polvo, chispas, humo...).
+// Dibuja todas las partículas vivas (polvo, chispas, humo...) v13.29.
 // v9.2: ahora vive en el pool (11_particles.js). Game.particles es
 // un buffer legacy: syncLegacyParticles() lo vuelca al pool en
 // update(), pero por si queda algo, también lo dibujamos aquí.
+// v13.29: Formas más variadas (círculos, cuadrados, rombos), estelas
+// de velocidad, y tintado emocional para chispas de dash/ataque.
 function drawParticles(){
   // 1) Pool (fuente principal)
   forEachActiveParticle((p) => {
-    const sx = p.x - Game.camera.x;
-    const sy = p.y - Game.camera.y;
-    ctx.fillStyle = p.color;
-    ctx.globalAlpha = Math.min(1, p.life/p.maxLife);
-    ctx.fillRect(sx, sy, p.size, p.size);
+    const sx = Math.round(p.x - Game.camera.x);
+    const sy = Math.round(p.y - Game.camera.y);
+    const alpha = Math.min(1, p.life/p.maxLife);
+    ctx.globalAlpha = alpha;
+
+    // Determinar tipo de partícula por color/tamaño
+    const isSpark = p.color.startsWith('#ff') || p.color.startsWith('#f0') || p.color.startsWith('#e8'); // cálidos = chispas
+    const isDust  = p.size <= 2 && (p.color === '#6b5b4b' || p.color === '#8b7b6b' || p.color === '#5a4a3a');
+    const isEmotionalBurst = p.size >= 3 && p.maxLife > 40;
+
+    if(isSpark && !isDust){
+      // CHISPAS: rombo alargado en dirección de velocidad
+      const vlen = Math.sqrt(p.vx*p.vx + p.vy*p.vy);
+      if(vlen > 0.5){
+        const angle = Math.atan2(p.vy, p.vx);
+        const len = Math.max(p.size, vlen * 0.8);
+        ctx.fillStyle = p.color;
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(len, 0);
+        ctx.lineTo(0, p.size/2);
+        ctx.lineTo(-len*0.3, 0);
+        ctx.lineTo(0, -p.size/2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else {
+        // chispa estática: cuadrado con brillo central
+        ctx.fillStyle = p.color;
+        ctx.fillRect(sx - p.size/2, sy - p.size/2, p.size, p.size);
+        ctx.fillStyle = '#fff8d0';
+        ctx.fillRect(sx, sy, 1, 1);
+      }
+    } else if(isEmotionalBurst){
+      // EXPLOSIÓN EMOCIONAL: anillo expandiéndose + partículas centrales
+      const progress = 1 - p.life/p.maxLife;
+      const ringR = Math.max(2, p.size * progress * 2);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(sx, sy, ringR, 0, Math.PI*2);
+      ctx.fill();
+      // centro
+      ctx.fillStyle = '#fff';
+      ctx.globalAlpha = alpha * 0.6;
+      ctx.fillRect(sx-1, sy-1, 2, 2);
+    } else {
+      // POLVO/HUMO: círculo suave con alpha degradado
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(1, p.size/2), 0, Math.PI*2);
+      ctx.fill();
+    }
   });
   // 2) Legacy (por si algún módulo añadió a Game.particles directamente)
   for(const p of Game.particles){
-    const sx = p.x - Game.camera.x;
-    const sy = p.y - Game.camera.y;
+    const sx = Math.round(p.x - Game.camera.x);
+    const sy = Math.round(p.y - Game.camera.y);
     ctx.fillStyle = p.color;
     ctx.globalAlpha = Math.min(1, p.life/p.maxLife);
     ctx.fillRect(sx, sy, p.size, p.size);
@@ -1481,24 +1532,25 @@ function drawNaraHairOverlay(ctx, p, sx, sy, alpha, scale, fx){
     ctx.fillRect(Math.round(headCx - 3*s + jx), Math.round(headTopY - 3*s + jy), Math.round(6*s), Math.round(4*s));
     ctx.fillRect(Math.round(headCx + 5*s + jx), Math.round(headTopY + jy), Math.round(1*s), Math.round(4*s));
   } else if(p.emotion === 'alegria'){
-    // SUELTO Y ONDULADO: banda + mechones de longitud media con borde
-    // ondulado (sinusoide) para leer "alegría" sin color.
+    // SUELTO Y ONDULADO v13.29: banda + mechones de longitud media con borde
+    // ondulado más definido y rebote vertical animado.
     ctx.fillStyle = hair;
     ctx.fillRect(Math.round(headCx - 7*s), Math.round(headTopY), Math.round(14*s), Math.round(3*s));
+    // mechones principales con onda animada
     for(let side=-1; side<=1; side+=2){
-      const baseX = headCx + side * 6 * s;
+      const baseX = headCx + side * 5 * s;
       const top = headTopY + 3*s;
-      for(let i=0;i<4;i++){
-        const bottom = top + (8 + Math.sin(t*0.12 + i*1.2 + (side>0?0:Math.PI)) * 2) * s;
-        ctx.fillRect(Math.round(baseX - side*1*s), Math.round(top), Math.round(2*s), Math.round(bottom - top));
+      // 2 mechones por lado
+      for(let i=0; i<2; i++){
+        const h = (10 + Math.sin(t*0.2 + i*2 + (side>0?0:Math.PI)) * 3) * s;
+        ctx.fillRect(Math.round(baseX - side*i*2*s), Math.round(top), Math.round(3*s), Math.round(h));
       }
     }
+    // brillos en el cabello (rebote suave)
     ctx.fillStyle = hairSh;
-    for(let i=0;i<3;i++){
-      const bx = headCx + (-5 + i*4) * s;
-      const by = headTopY - 1*s + Math.sin(t*0.12 + i)*1*s;
-      ctx.fillRect(Math.round(bx), Math.round(by), Math.round(3*s), Math.round(2*s));
-    }
+    const shineX = headCx + Math.sin(t*0.1) * 3 * s;
+    ctx.fillRect(Math.round(shineX - 2*s), Math.round(headTopY + 0.5*s), Math.round(4*s), Math.round(1*s));
+    ctx.fillRect(Math.round(shineX - 1*s), Math.round(headTopY + 1.5*s), Math.round(2*s), Math.round(1*s));
   } else {
     // emoción desconocida (p. ej. 'tristeza' alias de calma): banda neutra.
     ctx.fillStyle = hair;

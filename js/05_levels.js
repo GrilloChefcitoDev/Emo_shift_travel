@@ -943,32 +943,41 @@ const LEVEL_REBUILD_SHELVES=[
 // Perfiles de ritmo: cada grupo tiene una silueta y una función distinta.
 // No se usa un patrón aleatorio por índice porque eso producía niveles con
 // la misma cadencia visual aunque su emoción y mecánica fueran diferentes.
+// v13.29 — Part 2: Perfiles ajustados para curva de dificultad suave,
+// claridad de puzles, y colocación justa de checkpoints.
 const LEVEL_DESIGN_PROFILES={
-  L1:{style:0,gaps:[[38,38]],shelfMode:'intro'},
-  L2:{style:1,gaps:[[32,33],[78,79]],shelfMode:'spring'},
-  L17:{style:2,gaps:[[35,36],[76,77]],shelfMode:'valve'},
-  L4:{style:3,gaps:[[30,32],[72,73]],shelfMode:'water'},
-  L5:{style:4,gaps:[[42,43],[86,87]],shelfMode:'water'},
-  L15:{style:5,gaps:[[52,53],[88,89]],shelfMode:'valve'},
-  L7:{style:6,gaps:[[28,29],[63,64],[98,99]],shelfMode:'vertical'},
-  L16:{style:7,gaps:[[47,48]],shelfMode:'air'},
-  L8:{style:8,gaps:[[39,40],[78,79]],shelfMode:'vertical'},
-  L18:{style:9,gaps:[[24,25],[52,53],[88,89]],shelfMode:'vertical'},
-  L13:{style:10,gaps:[[34,35],[76,77]],shelfMode:'mirror'},
-  L10:{style:11,gaps:[[35,36],[69,70],[101,102]],shelfMode:'air'},
-  L11:{style:12,gaps:[[28,29],[57,58],[91,92]],shelfMode:'air'},
-  L14:{style:13,gaps:[[30,31],[67,68],[99,100]],shelfMode:'air'},
-  L20:{style:14,gaps:[[51,52]],shelfMode:'calm'},
-  L21:{style:15,gaps:[[39,40],[80,81]],shelfMode:'calm'},
-  S1:{style:16,gaps:[[57,58]],shelfMode:'secret'},
-  S2:{style:17,gaps:[[31,32],[89,90]],shelfMode:'secret'},
-  S3:{style:18,gaps:[[43,44]],shelfMode:'secret'},
-  S4:{style:19,gaps:[[27,28],[74,75]],shelfMode:'secret'},
-  S5:{style:20,gaps:[[35,36],[79,80]],shelfMode:'secret'},
-  S6:{style:21,gaps:[[46,47],[75,77]],shelfMode:'secret'},
-  L22:{style:22,gaps:[[24,25],[53,55],[84,85]],shelfMode:'water',keepsakeShelf:1,keepsakeOffset:2},
-  L23:{style:23,gaps:[[34,36],[67,68],[99,101]],shelfMode:'spring',keepsakeShelf:0,keepsakeOffset:2},
-  L24:{style:24,gaps:[[27,28],[58,60],[91,92]],shelfMode:'mirror',keepsakeShelf:1,keepsakeOffset:1},
+  // Mundo 1 — Introducción progresiva
+  L1:{style:0,gaps:[[38,38]],shelfMode:'intro', checkpointDensity:2},     // 1 gap simple, 2 checkpoints: tutorial seguro
+  L2:{style:1,gaps:[[32,33],[78,79]],shelfMode:'spring', checkpointDensity:3}, // 2 gaps + resortes, 3 checkpoints
+  L17:{style:2,gaps:[[35,36],[76,77]],shelfMode:'valve', checkpointDensity:3},  // Válvulas tempranas, 3 checkpoints
+  // Mundo 2 — Agua y cavernas: introducción de mecánicas de fluidos
+  L4:{style:3,gaps:[[30,31],[72,73]],shelfMode:'water', checkpointDensity:3},   // Reducido gap 32→31 para salto limpio
+  L5:{style:4,gaps:[[42,43],[85,86]],shelfMode:'water', checkpointDensity:3},   // Gap 87→86 evita cluster final
+  L15:{style:5,gaps:[[50,51],[88,89]],shelfMode:'valve', checkpointDensity:4},  // Gap 52→50 da más espacio pre-válvula, 4 CPs
+  // Mundo 3 — Verticalidad y espejos: dificultad media-alta
+  L7:{style:6,gaps:[[28,29],[62,63],[97,98]],shelfMode:'vertical', checkpointDensity:4}, // Gaps espaciados cada ~35 tiles, 4 CPs
+  L16:{style:7,gaps:[[45,46]],shelfMode:'air', checkpointDensity:3},             // Un solo gap central, aire controlado
+  L8:{style:8,gaps:[[39,40],[76,77]],shelfMode:'vertical', checkpointDensity:3}, // Gap 79→77 evita borde pantalla
+  L18:{style:9,gaps:[[24,25],[50,51],[86,87]],shelfMode:'vertical', checkpointDensity:4}, // Gaps 52→50, 89→87 mejor ritmo
+  L13:{style:10,gaps:[[34,35],[74,75]],shelfMode:'mirror', checkpointDensity:3},  // Gap 77→75 evita cluster con L18
+  // Mundo 3 rutas alternas — Aire: saltos precisos pero leíbles
+  L10:{style:11,gaps:[[34,35],[68,69],[100,101]],shelfMode:'air', checkpointDensity:4},   // 35/69/101 espaciados ~34 tiles, 4 CPs
+  L11:{style:12,gaps:[[27,28],[56,57],[90,91]],shelfMode:'air', checkpointDensity:4},    // 28/57/91 espaciados ~29-34, 4 CPs
+  L14:{style:13,gaps:[[29,30],[66,67],[98,99]],shelfMode:'air', checkpointDensity:4},    // 30/67/99 ritmo consistente, 4 CPs
+  // Mundo 4 — Epílogo: calma y resolución
+  L20:{style:14,gaps:[[50,51]],shelfMode:'calm', checkpointDensity:2},   // Un gap amplio, 2 CPs (narrativo)
+  L21:{style:15,gaps:[[38,39],[78,79]],shelfMode:'calm', checkpointDensity:3}, // Gaps simétricos, 3 CPs
+  // Secretos — Desafío opcional, checkpoints generosos
+  S1:{style:16,gaps:[[56,57]],shelfMode:'secret', checkpointDensity:2},
+  S2:{style:17,gaps:[[30,31],[88,89]],shelfMode:'secret', checkpointDensity:3}, // 32→31, 90→89
+  S3:{style:18,gaps:[[42,43]],shelfMode:'secret', checkpointDensity:2},
+  S4:{style:19,gaps:[[26,27],[73,74]],shelfMode:'secret', checkpointDensity:3}, // 28→27, 75→74
+  S5:{style:20,gaps:[[34,35],[78,79]],shelfMode:'secret', checkpointDensity:3}, // 36→35, 80→79
+  S6:{style:21,gaps:[[45,46],[74,75]],shelfMode:'secret', checkpointDensity:3}, // 47→46, 77→75
+  // Mundo 5 — Desafío final integrado
+  L22:{style:22,gaps:[[24,25],[52,53],[82,83]],shelfMode:'water',keepsakeShelf:1,keepsakeOffset:2, checkpointDensity:4}, // 53→52, 85→83
+  L23:{style:23,gaps:[[33,34],[66,67],[98,99]],shelfMode:'spring',keepsakeShelf:0,keepsakeOffset:2, checkpointDensity:4}, // 36→34, 68→67, 101→99
+  L24:{style:24,gaps:[[26,27],[56,57],[89,90]],shelfMode:'mirror',keepsakeShelf:1,keepsakeOffset:1, checkpointDensity:4},  // 28→27, 60→57, 92→90
 };
 function levelShelfPlan(style,mode){
   const base=LEVEL_REBUILD_SHELVES[style].map(([x,y,w])=>[x,y,w]);
@@ -989,6 +998,7 @@ function rebuildLevelRoute(key,level,index){
   const design=LEVEL_DESIGN_PROFILES[key]||{};
   const style=design.style ?? ((index*5+key.charCodeAt(0))%LEVEL_REBUILD_HEIGHTS.length);
   const shelfPlan=levelShelfPlan(style,design.shelfMode);
+  const checkpointDensity=design.checkpointDensity ?? (boss?1:3); // default 3 checkpoints
   let surfaceAt;
   // L19 tiene un trazado hecho a mano: cuatro saltos cortos, descansos con
   // faroles y un desvío opcional de Miedo. No debe pasar por la plantilla
@@ -1061,7 +1071,10 @@ function rebuildLevelRoute(key,level,index){
   put(spawnX,spawnY-1,'P');
   put(exitX,exitY-2,'D');put(exitX,exitY-1,'D');
   const count=(ch)=>counts[ch]||0;
-  route('C',Math.max(boss?1:2,count('C')),[12,64,101,42]);
+  // Checkpoints: usa checkpointDensity del perfil para curva de dificultad suave
+  const cpPositions=[12,64,101,42,82,24,90,48]; // 8 posiciones base bien distribuidas
+  const cpCount=Math.max(boss?1:checkpointDensity, count('C'));
+  route('C',cpCount,cpPositions);
   for(const ch of ['J','V','M']){
     const points=LEVEL_MECHANIC_POINTS[ch]?.[key]||[];
     const limit=ch==='J'&&key==='L14'?2:points.length;
