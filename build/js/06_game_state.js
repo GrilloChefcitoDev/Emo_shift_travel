@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const SAVE_VERSION = 10;   // Reconstrucción v2: añade decisions, dialogueLog, soulsMet, hospitalInterludesSeen (compatible v1..v10)
+const SAVE_VERSION = 11;   // Pulido integral: añade seenCinematics, socialTalked, contentWarningAccepted, softenIntenseScenes, skipSeenCinematics (compatible v1..v11)
 const SAVE_KEY = 'emoShift_v9_save';
 
 const Game = {
@@ -42,7 +42,7 @@ const Game = {
   _completingLevel: false,
   memoryPoints: 0,
   totalFragments: 0,
-  settings: { musicVol:0.5, sfxVol:0.8, shakeAmount:0.8, assistJump:0, showFps:false, reduceFx:false, debugMode:false, textSpeed:1 },
+  settings: { musicVol:0.5, sfxVol:0.8, shakeAmount:0.8, assistJump:0, showFps:false, reduceFx:false, debugMode:false, textSpeed:'normal', softenIntenseScenes:false, skipSeenCinematics:false },
   accessory: { outfit:'standard', scarf:'default', hat:'none' },
   unlockedAccessories: { outfit:['standard'], scarf:['default'], hat:['none','cap'] },
   upgrades: { dashRange:0, doubleJump:0, slowFall:0, revealRadius:0, maxHp:0, cooldown:0 },
@@ -66,6 +66,9 @@ const Game = {
   dialogueLog: [],
   soulsMet: {},
   hospitalInterludesSeen: {},
+  seenCinematics: {},
+  socialTalked: {},
+  contentWarningAccepted: false,
   // v11 — Diálogo activo (cola de líneas + índice).
   dialogueQueue: null,
   dialogueIndex: 0,
@@ -212,6 +215,8 @@ function loadGameSave(){
       if(typeof s.reduceFx === 'boolean') Game.settings.reduceFx = s.reduceFx;
       if(typeof s.debugMode === 'boolean') Game.settings.debugMode = s.debugMode;
       if(['slow','normal','fast'].includes(s.textSpeed)) Game.settings.textSpeed = s.textSpeed;
+      if(typeof s.softenIntenseScenes === 'boolean') Game.settings.softenIntenseScenes = s.softenIntenseScenes;
+      if(typeof s.skipSeenCinematics === 'boolean') Game.settings.skipSeenCinematics = s.skipSeenCinematics;
     }
 
     if(_isArr(blob.unlockedLevels)){
@@ -346,8 +351,20 @@ function loadGameSave(){
         if(_isStr(hk) && blob.hospitalInterludesSeen[hk] === true) Game.hospitalInterludesSeen[hk] = true;
       }
     }
-    if(_isObj(blob.settings) && _isNum(blob.settings.textSpeed, 0.5, 2.5)){
-      Game.settings.textSpeed = blob.settings.textSpeed;
+    if(_isObj(blob.seenCinematics)){
+      Game.seenCinematics = {};
+      for(const ck in blob.seenCinematics){
+        if(_isStr(ck) && blob.seenCinematics[ck] === true) Game.seenCinematics[ck] = true;
+      }
+    }
+    if(_isObj(blob.socialTalked)){
+      Game.socialTalked = {};
+      for(const stk in blob.socialTalked){
+        if(_isStr(stk) && _isNum(blob.socialTalked[stk], 0, 999)) Game.socialTalked[stk] = blob.socialTalked[stk];
+      }
+    }
+    if(typeof blob.contentWarningAccepted === 'boolean'){
+      Game.contentWarningAccepted = blob.contentWarningAccepted;
     }
 
     if(_isNum(blob.memoryPoints, 0, 999999)) Game.memoryPoints = Math.floor(blob.memoryPoints);
@@ -477,6 +494,9 @@ function saveGame(){
       dialogueLog: (Game.dialogueLog || []).slice(-60),
       soulsMet: Game.soulsMet || {},
       hospitalInterludesSeen: Game.hospitalInterludesSeen || {},
+      seenCinematics: Game.seenCinematics || {},
+      socialTalked: Game.socialTalked || {},
+      contentWarningAccepted: !!Game.contentWarningAccepted,
       memoryPoints: Game.memoryPoints,
       totalFragments: Game.totalFragments,
       keepsakesFound: Game.keepsakesFound,

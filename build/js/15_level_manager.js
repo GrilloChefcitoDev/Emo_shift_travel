@@ -124,6 +124,7 @@ function loadLevel(key){
   if(Game.currentLevel.isBoss) initBoss();
   // v11 — NPC del hermano (tile 'Q' si existe) + se registra el estado
   if(typeof initBrotherNPC === 'function') initBrotherNPC();
+  if(typeof SocialWorld !== 'undefined') SocialWorld.initForLevel(key);
   // v13.28 — Lore Fragments: spawnear fragmentos ambientales para este nivel
   if(typeof spawnLoreFragmentsForLevel === 'function') spawnLoreFragmentsForLevel(Game.levelKey);
   document.getElementById('fragTotal').textContent = Game.fragmentsTotal;
@@ -308,13 +309,17 @@ function describeRouteDestination(key, secret){
   if(!level) return { badge: 'DESTINO', convergence: '' };
   if(secret){
     return {
-      badge: '◈ RECUERDO OCULTO',
+      badge: 'DOCUMENTO OCULTO',
+      noteVariant: 'sealed',
+      accent: '#c792ea',
       convergence: 'Desvío opcional · al terminar vuelves a esta bifurcación.',
     };
   }
   if(level.isCampaignFinal){
     return {
       badge: '★ CIERRE DE CAMPAÑA',
+      noteVariant: 'sealed',
+      accent: '#f4d37c',
       convergence: 'Camino directo al encuentro final de la historia.',
     };
   }
@@ -336,18 +341,24 @@ function describeRouteDestination(key, secret){
   const convTarget = (cursor !== key && LEVELS[cursor]) ? LEVELS[cursor].name + ' (' + cursor + ')' : '';
   if(key === 'L19'){
     return {
-      badge: '◆ RUTA EXTENDIDA (L19–L24)',
+      badge: 'RUTA EXTENDIDA (L19–L24)',
+      noteVariant: 'folded',
+      accent: '#6fb3a9',
       convergence: 'Recorrido narrativo largo sobre la espera · converge en La Voz Original (L12).',
     };
   }
   if(level.isRoute){
     return {
-      badge: '◇ RUTA ALTERNA',
+      badge: 'RUTA ALTERNA',
+      noteVariant: 'folded',
+      accent: '#6fb3a9',
       convergence: convTarget ? 'Desvío opcional · converge en ' + convTarget + '.' : 'Desvío opcional de la campaña.',
     };
   }
   return {
-    badge: '◆ RUTA PRINCIPAL',
+    badge: 'RUTA PRINCIPAL',
+    noteVariant: 'common',
+    accent: '#dfbf7b',
     convergence: convTarget ? 'Continúa hacia ' + convTarget + '.' : 'Siguiente parada del recorrido principal.',
   };
 }
@@ -395,8 +406,11 @@ function openTravelRoute(fromKey,mainNexts){
     button.type='button';
     button.className='route-choice-card'+(secret?' secret':(level.isRoute?' route':' main'))+(done?' completed':'');
     button.dataset.levelKey = key;
+    const noteIconHtml = (typeof PixelArtPack !== 'undefined')
+      ? '<img class="map-note-sprite" src="' + PixelArtPack.noteDataURL(info.noteVariant || 'common', info.accent || '#dfbf7b', !done) + '" alt="" draggable="false">'
+      : '';
     button.innerHTML=
-      '<span class="route-choice-mark" aria-hidden="true"></span>' +
+      '<span class="route-choice-mark" aria-hidden="true">' + noteIconHtml + '</span>' +
       '<span class="route-choice-copy">' +
         '<span class="route-choice-badge"></span>' +
         '<strong></strong>' +

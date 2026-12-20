@@ -597,50 +597,52 @@ function drawLoreFragments() {
       });
     }
 
-    // Icono del fragmento (diamante pulsante)
-    const size = 16 + pulse * 6;
-    ctx.globalAlpha = 0.6 + pulse * 0.4;
-    ctx.fillStyle = emotionColor;
+    // Sombra suave en el suelo bajo la nota
+    const bob = Math.sin(fragment.pulseTimer * 0.08) * 3;
+    const ny = sy - 8 + bob;
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = '#090d14';
     ctx.beginPath();
-    ctx.moveTo(sx, sy - size);
-    ctx.lineTo(sx + size, sy);
-    ctx.lineTo(sx, sy + size);
-    ctx.lineTo(sx - size, sy);
-    ctx.closePath();
+    ctx.ellipse(sx, sy + 10, 10, 3, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Brillo exterior
-    ctx.globalAlpha = 0.2 + pulse * 0.15;
-    ctx.strokeStyle = emotionColor;
-    ctx.lineWidth = 2;
+    // Halo tibio discreto para legibilidad sobre fondos nocturnos
+    ctx.globalAlpha = 0.14 + pulse * 0.12;
+    ctx.fillStyle = emotionColor;
     ctx.beginPath();
-    ctx.moveTo(sx, sy - size * 1.5);
-    ctx.lineTo(sx + size * 1.5, sy);
-    ctx.lineTo(sx, sy + size * 1.5);
-    ctx.lineTo(sx - size * 1.5, sy);
-    ctx.closePath();
-    ctx.stroke();
+    ctx.arc(sx, ny, 15 + pulse * 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Sprite pixel-art de nota / papel / fragmento / carta sellada (sin diamantes ni triángulos)
+    const noteVariant = (typeof PixelArtPack !== 'undefined')
+      ? PixelArtPack.noteVariantForLoreCategory(fragment.category)
+      : 'common';
+    if (typeof PixelArtPack !== 'undefined') {
+      PixelArtPack.drawNote(ctx, sx, ny, noteVariant, emotionColor, fragment.showPrompt ? 1.65 : 1.45, !!fragment.showPrompt);
+    }
 
     // Prompt de interaccion
     if (fragment.showPrompt) {
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = '#12181f';
-      ctx.font = 'bold 10px Silkscreen';
-      ctx.textAlign = 'center';
-      const label = 'E · LEER';
+      ctx.globalAlpha = 0.94;
+      ctx.fillStyle = '#121822';
+      ctx.font = 'bold 9px Silkscreen, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const label = 'E · LEER NOTA';
       const tw = ctx.measureText(label).width;
       const bw = tw + 16, bh = 20;
-      const py = sy - size - 30;
+      const py = ny - 20;
 
       ctx.fillRect(sx - bw/2, py - bh, bw, bh);
-      ctx.strokeStyle = emotionColor;
+      ctx.strokeStyle = '#dfbf7b';
       ctx.lineWidth = 1;
       ctx.strokeRect(sx - bw/2, py - bh, bw, bh);
 
       ctx.fillStyle = '#f4c842';
-      ctx.fillText('E', sx - bw/2 + 10, py - bh/2 + 4);
-      ctx.fillStyle = '#e8ddc4';
-      ctx.fillText('· LEER', sx - bw/2 + 18, py - bh/2 + 4);
+      ctx.fillText('E', sx - bw/2 + 8, py - bh/2);
+      ctx.fillStyle = '#efe2c6';
+      ctx.fillText(' · LEER NOTA', sx - bw/2 + 16, py - bh/2);
     }
 
     ctx.restore();

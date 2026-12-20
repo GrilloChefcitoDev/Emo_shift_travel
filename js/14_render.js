@@ -2169,6 +2169,7 @@ function render(){
   }
   drawBoss();
   // v11 — NPC del hermano (detrás de Nara: ella pasa por delante)
+  if(typeof SocialWorld !== 'undefined') SocialWorld.draw();
   if(typeof drawBrotherNPC === 'function') drawBrotherNPC();
   for(const p of getActivePlayers()) drawPlayer(p);
   drawParticles();

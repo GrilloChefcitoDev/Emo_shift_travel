@@ -14,9 +14,26 @@ let cinemaEnding = null;
 let cinemaLineStartT = 0;
 let cinemaShownChars = -1;
 
-// Reproduce una cinemática (diálogos con retratos) y ejecuta un callback al terminar.
+let cinemaSceneId = null;
+
+// Reproduce una cinemática con puesta en escena analógico-liminal, registro de escenas vistas
+// y soporte seguro para omitir escenas repetidas o atenuar escenas intensas.
 function showCinematic(lines, callback, options=null){
-  cinemaQueue = lines;
+  const sceneId = (options && options.sceneId) ? options.sceneId
+    : (options && options.ending ? 'ending_' + options.ending
+      : (options && options.interlude ? 'interlude_' + options.interlude : null));
+  if(sceneId && Game.settings && Game.settings.skipSeenCinematics && Game.seenCinematics && Game.seenCinematics[sceneId] && !(options && options.forcePlay)){
+    if(callback) callback();
+    return;
+  }
+  cinemaSceneId = sceneId;
+  const processedLines = (lines || []).map(l => {
+    if(Game.settings && Game.settings.softenIntenseScenes && l.softText){
+      return { ...l, text: l.softText };
+    }
+    return l;
+  });
+  cinemaQueue = processedLines;
   cinemaIndex = 0;
   cinemaCallback = callback;
   cinemaEnding = options&&options.ending ? options.ending : null;
@@ -102,8 +119,8 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
   const speakerId=String(speaker||'').toUpperCase();
   const queueText=cinemaQueue.map(l=>`${l.speaker||''} ${l.text||''}`).join(' ').toLowerCase();
   const queueSpeakers=cinemaQueue.map(l=>String(l.speaker||'').toUpperCase()).join(' ');
-  const inHospitalScene=(queueSpeakers.includes('TOMÁS (HOSPITAL)') || queueSpeakers.includes('TOMÁS (TELÉFONO)')) && !cinemaEnding;
-  const memoryBrotherPresent=cinemaQueue.some(l=>['HERMANO','RECUERDO DE TOMÁS','ECO DE TOMÁS','TOMÁS'].includes(String(l.speaker||'').toUpperCase()));
+  const inHospitalScene=(queueSpeakers.includes('TOMÁS · HOSPITAL') || queueSpeakers.includes('TOMÁS (HOSPITAL)') || queueSpeakers.includes('TOMÁS (TELÉFONO)')) && !cinemaEnding;
+  const memoryBrotherPresent=cinemaQueue.some(l=>['HERMANO','RECUERDO DE TOMÁS','ECO DE TOMÁS','PROYECCIÓN DE TOMÁS','TOMÁS'].includes(String(l.speaker||'').toUpperCase()));
   const bossType=queueSpeakers.includes('ECO MENOR')?'menor':queueSpeakers.includes('GUARDIÁN')?'guardian':queueSpeakers.includes('ESPEJO')?'espejo':queueSpeakers.includes('VOZ')?'final':null;
   const explicitScene = String(line?.scene || cinemaQueue[0]?.scene || '').toLowerCase();
   let sceneKind=explicitScene || (inHospitalScene?'hospital':bossType?(bossType==='espejo'?'mirror':'station'):
@@ -264,14 +281,31 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
   const naraEmotion=speakerId==='NARA'?'miedo':'neutral';
   const naraAnim=speakerId==='NARA'?'interact':'idle';
   if(typeof drawNara==='function'){
-    drawNara(cctx,speakerId==='NARA'?250:222,floor-82,naraAnim,t,naraEmotion,1,1,2.5,Game.accessory,null);
-    if(memoryBrotherPresent && !inHospitalScene && !bossType && typeof drawShadowBrother==='function'){
-      // El guía usa el sprite propio del hermano, nunca una segunda Nara.
-      drawShadowBrother(cctx,438-9*2.5,floor-30*2.5,'idle',t,-1,1,2.5,null);
+    const isNaraSpeaking = speakerId === 'NARA';
+    drawNara(cctx, isNaraSpeaking ? 250 : 222, floor-76, isNaraSpeaking ? 'talk' : 'idle', t, naraEmotion, 1, 1, 2.5, Game.accessory, null);
+    if(memoryBrotherPresent && !inHospitalScene && !bossType){
+      if(typeof NPCRework !== 'undefined'){
+        NPCRework.drawNPC(cctx, 'tomas', 452, floor, -1, t, naraEmotion, 2.45);
+      } else if(typeof drawShadowBrother==='function'){
+        drawShadowBrother(cctx,438-9*2.5,floor-30*2.5,'idle',t,-1,1,2.5,null);
+      }
     }
   }
-  // Gesto pequeño: el teléfono vibra una vez por ciclo, sin cubrir diálogo.
-  if(sceneKind==='archive'||speakerId==='HERMANO'||speakerId==='RECUERDO DE TOMÁS'||speakerId==='ECO DE TOMÁS'){
+  // Marco cinematográfico letterbox analógico + contador de cinta
+  cctx.fillStyle = '#0a0e16';
+  cctx.fillRect(0, 0, W, 16);
+  cctx.fillRect(0, H - 16, W, 16);
+  cctx.fillStyle = '#c9a45c';
+  cctx.fillRect(0, 16, W, 1);
+  cctx.fillRect(0, H - 17, W, 1);
+  cctx.fillStyle = '#e8dac0';
+  cctx.font = '9px Silkscreen, monospace';
+  cctx.textAlign = 'right';
+  const tapeSec = String(Math.floor((t / 60) % 60)).padStart(2, '0');
+  const tapeMin = String(Math.floor((index + 1))).padStart(2, '0');
+  cctx.fillText((inHospitalScene ? 'HOSPITAL · CINTA ' : 'ANDÉN CERO · CINTA ') + tapeMin + ':' + tapeSec, W - 12, 12);
+  cctx.textAlign = 'left';
+  if(sceneKind==='archive'||speakerId==='HERMANO'||speakerId==='RECUERDO DE TOMÁS'||speakerId==='ECO DE TOMÁS'||speakerId==='PROYECCIÓN DE TOMÁS'){
     const pulse=(Math.sin(t*.18)>0)?1:0;
     cctx.fillStyle='#252d31';cctx.fillRect(388,218,13,24);cctx.fillStyle='#a8b5ad';cctx.fillRect(391,221,7,13);cctx.fillStyle='#bd8067';cctx.fillRect(393,237,3,2);
     cctx.strokeStyle='#b49c69';cctx.lineWidth=1;cctx.beginPath();cctx.arc(394,229,8+pulse*4,-1.2,1.2);cctx.stroke();
@@ -317,14 +351,21 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
   cctx.restore();
 }
 
-// Cierra la cinemática en curso y ejecuta su callback final.
+// Cierra la cinemática en curso, registra escena vista y ejecuta su callback final.
 function closeCinematic(){
+  if(cinemaSceneId){
+    if(!Game.seenCinematics) Game.seenCinematics = {};
+    Game.seenCinematics[cinemaSceneId] = true;
+    if(typeof saveGame === 'function') saveGame();
+  }
   document.getElementById('cinematic').classList.remove('show');
   Game.state = 'playing';
   Game.stats.startTime = Date.now();
-  if(cinemaCallback) cinemaCallback();
+  const cb = cinemaCallback;
   cinemaCallback = null;
   cinemaEnding = null;
+  cinemaSceneId = null;
+  if(cb) cb();
 }
 
 // Finales A, B y C — Canon oficial (Sección 1): Nara decide en el umbral tras La Voz Original
@@ -339,35 +380,35 @@ function showFinalCinematic(forcedEnding){
       // FINAL C SECRETO — LA FRECUENCIA VERDADERA
       lines = [
         {speaker:'NARRADOR', text:'La Voz Original deja de rugir y se convierte en un acorde limpio. Por primera vez, la melodía de la cinta de Tomás llena todo el Andén Cero sin interferencias.'},
-        {speaker:'EL MAQUINISTA SILENCIOSO', text:'"Escuchaste a las almas perdidas, miraste tu pasado sin negarlo y reconociste tu propia voz. El umbral ya no es una jaula."' },
-        {speaker:'ECO DE TOMÁS', text:'"Yo solo fui el puente que trajo su música hasta aquí. Lo que viene ahora es tuyo, Nara. No tienes que volver perfecta."' },
-        {speaker:'NARA', text:'"Lo que viví dolió, y no puedo cambiar el pasado. Pero sí puedo elegir qué hacer con lo que sigue."' },
-        {speaker:'NARRADOR', text:'El andén se disuelve en luz tibia de mañana. En la habitación del hospital, la cinta llega al final de la cara B y hace clic.'},
-        {speaker:'NARRADOR', text:'Nara abre los ojos despacio. Los auriculares siguen sobre sus oídos; junto a la cama, Tomás levanta la mirada con una mezcla de alivio y incredulidad.'},
-        {speaker:'TOMÁS', text:'"Nara… estás aquí. No te apures, voy a avisar a la doctora. Te puse nuestra cinta todos los días."' },
-        {speaker:'NARA', text:'"La escuché, Tomás. Gracias por no soltar la señal."' },
-        {speaker:'NARRADOR', text:'La recuperación tomará tiempo, límites claros y ayuda real. Pero esta vez Nara no despierta sola ni en silencio.'},
+        {speaker:'EL MAQUINISTA SILENCIOSO', text:'"Escuchaste a quienes cargaban sus propias historias, miraste tus recuerdos sin obligarte a negar lo que dolió y elegiste tu propia voz."' },
+        {speaker:'PROYECCIÓN DE TOMÁS', text:'"Yo nací de tu memoria y del cariño que guardas por él. No soy tu hermano real ni puedo decidir por ti, Nara… pero ya estás lista para volver a verlo sin miedo."' },
+        {speaker:'NARA', text:'"Lo que viví dejó cicatrices, y no tengo que fingir que todo está perdonado. Pero quiero estar viva y poner mis propios límites."' },
+        {speaker:'NARRADOR', text:'La proyección sonríe y se disuelve en luz cálida de mañana. En la habitación real del hospital, la cinta llega al final de la cara B y hace clic.'},
+        {speaker:'NARRADOR', text:'Nara abre los ojos despacio. Los auriculares siguen sobre sus oídos; junto a la cama, el Tomás real levanta la mirada con un alivio que apenas le cabe en el pecho.'},
+        {speaker:'TOMÁS · HOSPITAL', text:'"¿Nara? No te apures, voy a llamar a la doctora. No sabía si me escuchabas… solo puse nuestra cinta cada tarde."' },
+        {speaker:'NARA', text:'"La escuché, Tomás. Y esta vez no voy a guardar silencio."' },
+        {speaker:'NARRADOR', text:'La recuperación tomará tiempo, ayuda profesional y límites claros. Pero Nara despierta con su propia voz intacta.'},
       ];
     } else if(ending === 'B'){
       // FINAL B — PERMANECER EN EL UMBRAL
       lines = [
-        {speaker:'NARRADOR', text:'La Voz Original se aparta y deja un andén silencioso bajo una lluvia suave. La melodía de Tomás sigue llegando a lo lejos, firme pero sin apresurarla.'},
-        {speaker:'NARA', text:'"Todavía hay partes de mi historia que no entiendo y preguntas que me dan miedo. No estoy lista para cruzar todavía."' },
-        {speaker:'ECO DE TOMÁS', text:'"Entonces quédate un momento más aquí. El amor no puede decidir por ti; solo puede mantener la luz encendida mientras encuentras tus respuestas."' },
-        {speaker:'NARRADOR', text:'En la habitación del hospital, el monitor sigue latiendo con serenidad. Tomás acomoda los auriculares y vuelve a poner la cinta desde el principio.'},
-        {speaker:'TOMÁS', text:'"Cuando quieras volver, aquí sigo esperando, hermanita."' },
-        {speaker:'NARRADOR', text:'Nara permanece en el umbral, mirando las vías aún por explorar. No es un final cerrado: es una pausa honesta antes de elegir de nuevo.'},
+        {speaker:'NARRADOR', text:'La Voz Original se aparta y deja un andén silencioso bajo una lluvia suave. La melodía de la cinta sigue sonando a lo lejos, sin apuro.'},
+        {speaker:'NARA', text:'"Todavía hay partes de mi historia que duelen demasiado y preguntas que no sé responder. Hoy no estoy lista para cruzar."' },
+        {speaker:'PROYECCIÓN DE TOMÁS', text:'"Soy solo lo que recuerdas de él, así que no sé qué está pensando allá afuera… pero sí sé que nunca te obligaría a correr antes de estar lista."' },
+        {speaker:'NARRADOR', text:'En la habitación del hospital, el monitor sigue latiendo estable. El Tomás real acomoda los auriculares y da la vuelta al casete.'},
+        {speaker:'TOMÁS · HOSPITAL', text:'"Tómate el tiempo que necesites, hermanita. Yo sigo aquí."' },
+        {speaker:'NARRADOR', text:'Nara permanece en el umbral mirando los andenes todavía abiertos. No es rendirse: es una pausa honesta antes de volver a elegir.'},
       ];
     } else {
       // FINAL A — REGRESAR A LA VIDA
       lines = [
-        {speaker:'NARRADOR', text:'La Voz Original se disuelve en ceniza luminosa. Los faroles del Andén Cero se encienden en fila, señalando el regreso hacia el sonido de la cinta.'},
-        {speaker:'NARA', text:'"No todo en mi casa tiene arreglo fácil, y todavía me da miedo volver. Pero quiero estar viva y decidir mi propio camino."' },
-        {speaker:'ECO DE TOMÁS', text:'"Nunca estuviste sola del todo. Sigue la melodía; él está justo al otro lado."' },
-        {speaker:'NARRADOR', text:'El andén se aclara hasta transformarse en el techo blanco del hospital. El latido del monitor se mezcla con el final de la canción.'},
-        {speaker:'TOMÁS', text:'"¿Nara? ¡Nara, me escuchas! No intentes hablar rápido, estoy aquí contigo."' },
+        {speaker:'NARRADOR', text:'La Voz Original se disuelve en ceniza luminosa. Los faroles de El Andén Cero se encienden en fila hacia el sonido de la cinta.'},
+        {speaker:'NARA', text:'"No todo afuera es justo ni fácil de arreglar, y todavía me da miedo. Pero quiero volver, vivir a mi manera y decidir en quién confío."' },
+        {speaker:'PROYECCIÓN DE TOMÁS', text:'"Llegaste hasta aquí por ti misma, Nara. Yo me quedo en tus recuerdos; él te espera del otro lado de la música."' },
+        {speaker:'NARRADOR', text:'El andén se aclara hasta convertirse en el techo blanco del hospital. El latido del monitor se mezcla con el final de la canción.'},
+        {speaker:'TOMÁS · HOSPITAL', text:'"¿Nara? ¡Me escuchas! Respira despacio, estoy aquí contigo."' },
         {speaker:'NARA', text:'"Tomás… todavía suena nuestra cinta."' },
-        {speaker:'NARRADOR', text:'No existe una cura mágica para todo lo vivido, pero al apretar la mano de su hermano, Nara da el primer paso para reconstruir su vida.'},
+        {speaker:'NARRADOR', text:'No existe una cura mágica para lo vivido, pero al apretar la mano de su hermano, Nara da el primer paso para reconstruir su vida.'},
       ];
     }
     lines.forEach(l => { if(typeof recordNarrativeLog === 'function') recordNarrativeLog(l.speaker, l.text, 'FINAL ' + ending); });
@@ -408,21 +449,21 @@ function showFinalCinematic(forcedEnding){
 // MÓDULO 17: HISTORIA INTRO
 // ============================================================
 const STORY_INTRO = [
-  {chapter:'PRÓLOGO · LA LLUVIA', speaker:'NARRADOR', text:'Nara creció aprendiendo a guardar silencio cuando la casa se volvía difícil. Una tarde de lluvia, al cruzar la avenida, un accidente la dejó en coma.'},
-  {chapter:'PRÓLOGO · EL HOSPITAL', speaker:'NARRADOR', text:'En la habitación del hospital solo se oye el pulso lento del monitor. Su hermano mayor, Tomás, llega sin saber cómo alcanzarla al otro lado del silencio.'},
-  {chapter:'PRÓLOGO · LA CINTA', speaker:'TOMÁS', text:'"Traje nuestra cinta vieja, Nara. La que escuchábamos cuando queríamos olvidar el ruido de casa. Te voy a poner los auriculares."' },
-  {chapter:'PRÓLOGO · EL VÍNCULO', speaker:'NARRADOR', text:'Al presionar play, la melodía atraviesa el silencio del monitor y se convierte en un hilo tibio entre la habitación del hospital y la conciencia de Nara.'},
-  {chapter:'PRÓLOGO · EL ANDÉN CERO', speaker:'NARRADOR', text:'Nara abre los ojos, pero no en el hospital. Está en El Andén Cero: un mundo liminal entre la mente, la vida y la muerte donde las almas perdidas afrontan lo que las retiene.'},
-  {chapter:'PRÓLOGO · ECO DE TOMÁS', speaker:'ECO DE TOMÁS', text:'"No soy tu hermano tal como está allá afuera; soy el eco que viaja con la música de la cinta. No sé todo lo que guarda este lugar, pero caminaré contigo."' },
-  {chapter:'PRÓLOGO · LA PREGUNTA', speaker:'NARA', text:'"¿Esto significa que estoy muerta… o todavía puedo volver?"' },
-  {chapter:'PRÓLOGO · EL CAMINO', speaker:'ECO DE TOMÁS', text:'"El andén no decide por ti. Aquí tus recuerdos y tus emociones toman forma: solo mirando lo que dolió y lo que también amaste podrás elegir tu propio destino."' },
-  {chapter:'LAS EMOCIONES · IRA', speaker:'ECO DE TOMÁS', text:'"La Ira no es un defecto: es fuerza para romper barreras y decir que algo no fue justo."' },
-  {chapter:'LAS EMOCIONES · CALMA', speaker:'ECO DE TOMÁS', text:'"La Calma te sostiene sobre el agua, frena las caídas y enfría lo que amenaza con desbordarse."' },
-  {chapter:'LAS EMOCIONES · MIEDO', speaker:'ECO DE TOMÁS', text:'"El Miedo revela plataformas ocultas y peligros disfrazados: señala dónde mirar antes de dar el paso."' },
-  {chapter:'LAS EMOCIONES · ALEGRÍA', speaker:'ECO DE TOMÁS', text:'"Y la Alegría devuelve el impulso ligero, el doble salto y las corrientes de los momentos buenos que siguen siendo tuyos."' },
-  {chapter:'EL ANDÉN · ALMAS PERDIDAS', speaker:'NARRADOR', text:'A lo largo de las regiones habitan otras almas detenidas en sus propias preguntas. Escucharlas y explorar rutas ocultas cambiará cómo comprendes este mundo.'},
-  {chapter:'EL ANDÉN · LA SEÑAL', speaker:'TOMÁS (A LO LEJOS)', text:'"Si puedes oír esta canción… tómate el tiempo que necesites. Aquí te espero."' },
-  {chapter:'COMIENZO', speaker:'NARA', text:'"Está bien. Voy a recorrer el Andén Cero, recordar quién soy y decidir por mí misma si regreso."' },
+  {chapter:'PRÓLOGO · LA LLUVIA', speaker:'NARRADOR', text:'Nara creció aprendiendo a callar cuando la casa se volvía insegura y las promesas se rompían. Una tarde de lluvia, al cruzar la avenida, un accidente la dejó en coma.', softText:'Nara creció entre momentos difíciles en casa y aprendió a guardar silencio. Una tarde de lluvia, tras un accidente en la avenida, quedó inconsciente en el hospital.'},
+  {chapter:'PRÓLOGO · EL HOSPITAL', speaker:'NARRADOR', text:'En la habitación del hospital solo se escucha el pulso del monitor. Su hermano mayor, Tomás, llega sin saber cómo atravesar ese silencio.'},
+  {chapter:'PRÓLOGO · LA CINTA', speaker:'TOMÁS · HOSPITAL', text:'"Traje nuestra cinta vieja, Nara. La que escuchábamos cuando queríamos apagar el ruido de afuera. Te voy a poner los auriculares."' },
+  {chapter:'PRÓLOGO · EL VÍNCULO', speaker:'NARRADOR', text:'Al pulsar play, la melodía atraviesa el zumbido del hospital y enciende un hilo cálido en la conciencia dormida de Nara.'},
+  {chapter:'PRÓLOGO · EL ANDÉN CERO', speaker:'NARRADOR', text:'Nara abre los ojos, pero no en la camilla. Está en El Andén Cero: un umbral liminal donde las memorias, los miedos y las almas detenidas toman forma.'},
+  {chapter:'PRÓLOGO · UNA PROYECCIÓN FAMILIAR', speaker:'PROYECCIÓN DE TOMÁS', text:'"Hey… tranquila. Sé que parezco Tomás, pero no soy él hablándote desde el hospital. Soy la forma en que tu memoria lo recuerda cuando necesitas no caminar sola."' },
+  {chapter:'PRÓLOGO · LA PREGUNTA', speaker:'NARA', text:'"Entonces… ¿tampoco sabes si voy a despertar o qué está pasando allá afuera?"' },
+  {chapter:'PRÓLOGO · EL CAMINO', speaker:'PROYECCIÓN DE TOMÁS', text:'"Solo sé lo que vivimos antes —y a veces hasta confundo los días—. El Andén Cero no decide por ti: solo te deja mirar tu historia de frente para elegir tu propio destino."' },
+  {chapter:'LAS EMOCIONES · IRA', speaker:'PROYECCIÓN DE TOMÁS', text:'"La Ira no es un error: es fuerza para romper barreras y decir que lo que te hicieron no estuvo bien."' },
+  {chapter:'LAS EMOCIONES · CALMA', speaker:'PROYECCIÓN DE TOMÁS', text:'"La Calma te sostiene sobre el agua, frena las caídas y te deja respirar sin obligarte a olvidar."' },
+  {chapter:'LAS EMOCIONES · MIEDO', speaker:'PROYECCIÓN DE TOMÁS', text:'"El Miedo revela plataformas ocultas y riesgos disfrazados: te avisa dónde pisar con cuidado."' },
+  {chapter:'LAS EMOCIONES · ALEGRÍA', speaker:'PROYECCIÓN DE TOMÁS', text:'"Y la Alegría guarda tus momentos luminosos: el doble salto y las corrientes que siguen siendo tuyas."' },
+  {chapter:'EL ANDÉN · REFUGIOS Y HABITANTES', speaker:'NARRADOR', text:'Entre las estaciones encontrarás refugios tranquilos, notas perdidas y habitantes con sus propias heridas y formas de seguir adelante.'},
+  {chapter:'EL ANDÉN · LA SEÑAL', speaker:'TOMÁS · HOSPITAL', text:'"Si alcanzas a oír esta cinta… tómate el tiempo que necesites, Nara. Aquí te espero."' },
+  {chapter:'COMIENZO', speaker:'NARA', text:'"Está bien. Voy a recorrer El Andén Cero, escuchar lo que guarda y decidir por mí misma si regreso."' },
 ];
 
 let storyIndex = 0;

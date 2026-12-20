@@ -30,6 +30,10 @@ function showOptions(){
   document.getElementById('assistJumpVal').textContent = Math.round(Game.settings.assistJump * 100);
   const tsEl = document.getElementById('textSpeed');
   if(tsEl) tsEl.value = Game.settings.textSpeed || 'normal';
+  const softEl = document.getElementById('softenIntense');
+  if(softEl) softEl.value = Game.settings.softenIntenseScenes ? 'yes' : 'no';
+  const skipEl = document.getElementById('skipSeenCin');
+  if(skipEl) skipEl.value = Game.settings.skipSeenCinematics ? 'yes' : 'no';
   document.getElementById('showFps').value = Game.settings.showFps ? 'yes' : 'no';
   document.getElementById('reduceFx').value = Game.settings.reduceFx ? 'yes' : 'no';
   const dbgEl = document.getElementById('debugMode');
@@ -72,6 +76,10 @@ function bindOptions(){
   });
   const tsSel = document.getElementById('textSpeed');
   if(tsSel) tsSel.addEventListener('change', e => { Game.settings.textSpeed = e.target.value || 'normal'; saveGame(); });
+  const softSel = document.getElementById('softenIntense');
+  if(softSel) softSel.addEventListener('change', e => { Game.settings.softenIntenseScenes = e.target.value === 'yes'; saveGame(); });
+  const skipSel = document.getElementById('skipSeenCin');
+  if(skipSel) skipSel.addEventListener('change', e => { Game.settings.skipSeenCinematics = e.target.value === 'yes'; saveGame(); });
   document.getElementById('showFps').addEventListener('change', e => { Game.settings.showFps = e.target.value === 'yes'; saveGame(); });
   document.getElementById('reduceFx').addEventListener('change', e => { Game.settings.reduceFx = e.target.value === 'yes'; saveGame(); });
   const dbgSel = document.getElementById('debugMode');

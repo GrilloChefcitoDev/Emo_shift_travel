@@ -289,20 +289,25 @@ function setShopCategory(category){
   _shopCategory=category;renderShop();Audio.playUi('tab');
 }
 
-// Iconos de 8 bits dibujados en una cuadrícula de 4px, con pigmentos mate unificados.
+// Iconos pixel-art 16x16->32x32 unificados desde PixelArtPack (estética analógico-liminal).
 function drawShopPixelIcon(canvas,item){
-  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
-  const palettes={upgrade:['#dfbf7b','#8d6741'],consumable:['#93bcae','#4d7266'],cosmetic:['#c98f84','#765f7a']};
-  const [light,dark]=palettes[item.kind]||palettes.upgrade;
-  ctx.fillStyle='#10181d';ctx.fillRect(0,0,32,32);ctx.fillStyle='#19242b';ctx.fillRect(2,2,28,28);ctx.fillStyle='#b69358';ctx.fillRect(2,2,28,2);
-  const id=item.id;
-  if(id.includes('potion')){ctx.fillStyle=light;ctx.fillRect(12,6,8,4);ctx.fillRect(9,10,14,14);ctx.fillRect(12,24,8,3);ctx.fillStyle=dark;ctx.fillRect(12,14,8,6);ctx.fillStyle='#d9c8a0';ctx.fillRect(13,11,3,3);}
-  else if(id.includes('shield')){ctx.fillStyle=light;ctx.fillRect(8,7,16,3);ctx.fillRect(6,10,20,12);ctx.fillRect(9,22,14,4);ctx.fillRect(13,26,6,3);ctx.fillStyle=dark;ctx.fillRect(13,10,6,13);}
-  else if(id.includes('life')||id.includes('Hp')){ctx.fillStyle=light;ctx.fillRect(6,10,8,8);ctx.fillRect(18,10,8,8);ctx.fillRect(10,18,12,5);ctx.fillRect(13,23,6,4);ctx.fillStyle=dark;ctx.fillRect(14,12,4,8);}
-  else if(id.includes('scarf')){ctx.fillStyle=light;ctx.fillRect(7,10,18,6);ctx.fillRect(13,16,7,10);ctx.fillRect(9,23,6,4);ctx.fillStyle=dark;ctx.fillRect(10,12,12,2);}
-  else if(id.includes('hat')){ctx.fillStyle=light;ctx.fillRect(11,7,10,5);ctx.fillRect(8,12,16,7);ctx.fillRect(6,19,20,4);ctx.fillStyle=dark;ctx.fillRect(14,4,4,4);}
-  else if(id.includes('outfit')){ctx.fillStyle=light;ctx.fillRect(11,7,10,5);ctx.fillRect(8,12,16,12);ctx.fillRect(6,15,4,9);ctx.fillRect(22,15,4,9);ctx.fillStyle=dark;ctx.fillRect(13,13,6,8);}
-  else {ctx.fillStyle=light;ctx.fillRect(13,6,6,5);ctx.fillRect(9,11,14,5);ctx.fillRect(7,16,18,6);ctx.fillRect(11,22,10,5);ctx.fillStyle=dark;ctx.fillRect(14,11,4,12);}
+  const ctx=canvas.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle='#101822';ctx.fillRect(0,0,32,32);
+  ctx.fillStyle='#182430';ctx.fillRect(2,2,28,28);
+  ctx.fillStyle='#c9a45c';ctx.fillRect(2,2,28,2);
+  if(typeof PixelArtPack === 'undefined') return;
+  const id = String(item.id || '');
+  let kind = 'cassette', accent = '#dfbf7b';
+  if(id.includes('potion')){ kind = 'potion'; accent = '#5fa89f'; }
+  else if(id.includes('shield')){ kind = 'shield'; accent = '#8f7ec4'; }
+  else if(id.includes('life') || id.includes('Hp')){ kind = 'extra_life'; accent = '#d9644a'; }
+  else if(id.includes('scarf')){ kind = 'cosmetic_scarf'; accent = '#c97b59'; }
+  else if(id.includes('hat')){ kind = 'cosmetic_hat'; accent = '#dfbf7b'; }
+  else if(id.includes('outfit')){ kind = 'cosmetic_coat'; accent = '#5fa89f'; }
+  else if(item.kind === 'upgrade'){ kind = 'cassette'; accent = '#dfbf7b'; }
+  const src = PixelArtPack.getItemIconCanvas(kind, accent);
+  ctx.drawImage(src, 2, 2, 28, 28);
 }
 
 // Procesa la compra de un item. Devuelve true si tuvo éxito.

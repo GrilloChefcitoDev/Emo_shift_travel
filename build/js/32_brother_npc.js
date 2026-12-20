@@ -80,10 +80,10 @@ const NPC_SOUL_BY_LEVEL = {
 };
 
 const NPC_SOUL_META = {
-  tomas:      { id:'tomas',      name:'ECO DE TOMÁS',    short:'ECO DE TOMÁS',   aura:'#7ec4cf', badge:'#9ad7e0', symbol:'♪' },
-  relojero:   { id:'relojero',   name:'DON AURELIO',     short:'DON AURELIO',    aura:'#e2b659', badge:'#f4d37c', symbol:'◷' },
-  lira:       { id:'lira',       name:'LIRA',            short:'LIRA',           aura:'#c792ea', badge:'#dfb8f7', symbol:'◈' },
-  maquinista: { id:'maquinista', name:'EL MAQUINISTA',   short:'EL MAQUINISTA',  aura:'#d97757', badge:'#f09a7a', symbol:'❖' },
+  tomas:      { id:'tomas',      name:'PROYECCIÓN DE TOMÁS', short:'PROY. TOMÁS',    aura:'#7ec4cf', badge:'#f0d79a', symbol:'♪' },
+  relojero:   { id:'relojero',   name:'DON AURELIO',         short:'DON AURELIO',    aura:'#e2b659', badge:'#f4d37c', symbol:'◷' },
+  lira:       { id:'lira',       name:'LIRA',                short:'LIRA',           aura:'#c792ea', badge:'#dfb8f7', symbol:'◈' },
+  maquinista: { id:'maquinista', name:'EL MAQUINISTA',       short:'EL MAQUINISTA',  aura:'#d97757', badge:'#f09a7a', symbol:'❖' },
 };
 
 function getCurrentNPCSoul(levelKey){
@@ -98,27 +98,27 @@ function getCurrentNPCSoul(levelKey){
 const BROTHER_DIALOGUES = {
   L1: {
     first: [
-      {speaker:'ECO DE TOMÁS', text:'¿Escuchas ese zumbido bajito al inicio de la canción? Siempre se comía las eses de la cinta vieja.'},
-      {speaker:'NARA', text:'¿Tomás? ¿Qué hago aquí? Lo último que recuerdo fue la lluvia y las luces en la avenida.'},
-      {speaker:'ECO DE TOMÁS', text:'Escúchame despacio, Nara. Tu cuerpo está en el hospital, en coma. El Tomás real está junto a tu cama; te puso unos auriculares con nuestra cinta.'},
-      {speaker:'NARA', text:'Entonces tú no eres…'},
-      {speaker:'ECO DE TOMÁS', text:'Soy el eco que viaja con la música y nuestros recuerdos. No sé todo lo que pasa allá afuera ni puedo decidir por ti, pero no te dejaré caminar sola.'},
-      {speaker:'ECO DE TOMÁS', text:'Esto es El Andén Cero. Sigue las vías, recoge tus recuerdos y usa Ira (1) + Dash (SHIFT) si una barrera bloquea el paso.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'¿Escuchas ese zumbido tibio al inicio de la pista? Siempre se comía las eses… creo que la grabamos un jueves. ¿O era domingo?'},
+      {speaker:'NARA', text:'Era sábado en la tarde, Tomás. Cuando nadie estaba peleando en la sala.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Ves, ya se nota que no soy tu hermano de carne y hueso: soy la proyección que tu mente armó con nuestros recuerdos. Solo sé lo que tú recuerdas conmigo.'},
+      {speaker:'NARA', text:'¿Y el Tomás real?'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'No puedo verlo desde aquí ni saber qué está pensando ahora. Pero si nuestra música suena en este andén, es porque allá afuera alguien sigue buscando llegar hasta ti.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Tómate un respiro en este refugio, habla con Doña Carmen si quieres, y usa Ira (1) + Dash (SHIFT) cuando encuentres una barrera frágil.'},
     ],
     repeat: [
-      {speaker:'ECO DE TOMÁS', text:'Mientras la cinta siga girando en tus auriculares, mi voz podrá alcanzarte en algunos andenes.'},
-      {speaker:'NARA', text:'Gracias por quedarte cerca, aunque solo seas un eco.'},
-      {speaker:'ECO DE TOMÁS', text:'Siempre te acompaño a cruzar los pasillos oscuros, estrella fugaz.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'No sé todo lo que guarda El Andén Cero, pero sí recuerdo cómo te gustaba explorar cada rincón antes de cruzar una puerta.'},
+      {speaker:'NARA', text:'Gracias por quedarte cerca, aunque seas un recuerdo mío.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Al fin y al cabo, soy la parte de tu memoria que sabe que mereces cuidado.'},
     ],
   },
   L4: {
     first: [
-      {speaker:'ECO DE TOMÁS', text:'¿Te acuerdas del charco en la azotea? Yo juraba que era un mar y tú me obligabas a hacer barquitos de papel.'},
-      {speaker:'NARA', text:'Ese día no hubo gritos en casa. Solo lluvia y risas.'},
-      {speaker:'ECO DE TOMÁS', text:'Por eso la Calma (2) te mantiene a flote aquí. Recordar lo bueno no borra lo difícil, pero te recuerda por qué vale la pena respirar.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'¿Te acuerdas del charco de la azotea? Yo juraba que era un mar y… espera, ¿hicimos barcos de papel o tapas de botella?'},
+      {speaker:'NARA', text:'Barcos con las hojas viejas de mi cuaderno. Ese día no tuvimos que escondernos de nadie.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'A veces me faltan detalles porque soy parte de tu memoria, Nara. Usa Calma (2) aquí para flotar sobre el agua y respirar sin apuro.'},
     ],
     repeat: [
-      {speaker:'ECO DE TOMÁS', text:'Con Calma (2) flotas sobre el agua y caes más suave. Si calientas una válvula con Ira, el vapor te eleva.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Con Calma (2) flotas sobre el agua y caes más suave. Si calientas una válvula con Ira, el vapor te eleva.'},
     ],
   },
   L7: {
@@ -135,12 +135,12 @@ const BROTHER_DIALOGUES = {
   },
   L10: {
     first: [
-      {speaker:'ECO DE TOMÁS', text:'El viento de aquí arriba despeina igual que en la terraza donde volábamos cometas de plástico.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'El viento de aquí arriba despeina igual que en la terraza donde volábamos cometas de plástico.'},
       {speaker:'NARA', text:'A veces me da rabia pensar en lo que quedó roto en casa… y luego recuerdo estas tardes y todo se mezcla.'},
-      {speaker:'ECO DE TOMÁS', text:'Es normal que se mezcle. Con Alegría (4) tienes doble salto y aprovechas las corrientes ascendentes. Confía en el segundo impulso.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Es normal que se mezcle. Con Alegría (4) tienes doble salto y aprovechas las corrientes ascendentes. Confía en el segundo impulso.'},
     ],
     repeat: [
-      {speaker:'ECO DE TOMÁS', text:'Con Alegría (4) también rebotas mucho más alto sobre los farolines flotantes y recargas tu dash aéreo.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Con Alegría (4) también rebotas mucho más alto sobre los farolines flotantes y recargas tu dash aéreo.'},
     ],
   },
   L13: {
@@ -186,22 +186,22 @@ const BROTHER_DIALOGUES = {
   },
   L20: {
     first: [
-      {speaker:'ECO DE TOMÁS', text:'¿Escuchas ese pitido suave entre canciones? Es el monitor del hospital. Tu hermano no se ha movido de la silla desde ayer.'},
-      {speaker:'NARA', text:'Siento culpa de que esté pasando tanto miedo por mi accidente.'},
-      {speaker:'ECO DE TOMÁS', text:'No fue tu culpa, Nara. Que te atropellaran no es un castigo ni una deuda tuya. Él está ahí porque te quiere, no para cobrarte nada.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Esta sala de espera se parece a tantas tardes en que nos sentábamos sin saber qué iba a pasar en casa.'},
+      {speaker:'NARA', text:'A veces siento culpa por todo lo que otros descargaron sobre nosotros… y hasta por haber cruzado esa calle.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Escúchame bien, Nara: nada de lo que te hicieron ni el accidente fueron tu culpa. Y nadie puede exigirte que perdones lo que todavía te duele.'},
     ],
     repeat: [
-      {speaker:'ECO DE TOMÁS', text:'Tómate un respiro aquí. Incluso el camino de vuelta necesita pausas.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Descansa en la banca si lo necesitas. Aquí no hay enemigos; solo gente que sabe lo que es esperar.'},
     ],
   },
   L24: {
     first: [
-      {speaker:'ECO DE TOMÁS', text:'Este es el último andén antes de La Voz Original. Después de esa puerta, la decisión será completamente tuya.'},
-      {speaker:'NARA', text:'Me da miedo despertar y que los problemas de casa sigan existiendo.'},
-      {speaker:'ECO DE TOMÁS', text:'Seguirán existiendo, y no tienes que resolverlos sola ni hoy mismo. Pero también existen límites, ayuda real y días que todavía no has vivido.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Ya casi llegas a La Voz Original. Después de esa puerta, yo no puedo cruzar contigo: soy un recuerdo tuyo, y lo que viene es tu vida real.'},
+      {speaker:'NARA', text:'Me da miedo despertar y que los problemas de antes sigan ahí.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Seguirán ahí, pero tú ya no eres la niña que tenía que callar todo sola. Puedes pedir ayuda, poner límites y elegir con quién caminas.'},
     ],
     repeat: [
-      {speaker:'ECO DE TOMÁS', text:'Cuando cruces hacia La Voz Original, recuerda: ninguna emoción sobra y ninguna manda sola.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Cuando cruces hacia La Voz Original, recuerda: ninguna emoción sobra y ninguna manda sola.'},
     ],
   },
   S5: {
@@ -222,121 +222,121 @@ const PROGRESS_REACTIVE_DIALOGUES = {
   // Fragmentos en nivel actual
   fragments: {
     low: [ // 0-33%
-      {speaker:'ECO DE TOMÁS', text:'Aún quedan muchos fragmentos por aquí. Los recuerdos no se guardan solos.'},
-      {speaker:'ECO DE TOMÁS', text:'Veo que el camino empieza a brillar. Sigue recogiendo lo que dejamos atrás.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Aún quedan muchos fragmentos por aquí. Los recuerdos no se guardan solos.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Veo que el camino empieza a brillar. Sigue recogiendo lo que dejamos atrás.'},
     ],
     mid: [ // 34-66%
-      {speaker:'ECO DE TOMÁS', text:'Más de la mitad. Cada fragmento duele menos que el anterior, ¿verdad?'},
-      {speaker:'ECO DE TOMÁS', text:'Casi lo tienes. Lo que falta está en las esquinas que no miraste.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Más de la mitad. Cada fragmento duele menos que el anterior, ¿verdad?'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Casi lo tienes. Lo que falta está en las esquinas que no miraste.'},
     ],
     high: [ // 67-99%
-      {speaker:'ECO DE TOMÁS', text:'Queda muy poco. El último siempre es el que más cuesta soltar.'},
-      {speaker:'ECO DE TOMÁS', text:'Casi completo. Cuando lo termines, este recuerdo brillará distinto.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Queda muy poco. El último siempre es el que más cuesta soltar.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Casi completo. Cuando lo termines, este recuerdo brillará distinto.'},
     ],
     complete: [ // 100%
-      {speaker:'ECO DE TOMÁS', text:'Lo hiciste. Todos los fragmentos. Ahora este lugar recuerda lo que fuimos.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Lo hiciste. Todos los fragmentos. Ahora este lugar recuerda lo que fuimos.'},
       {speaker:'NARA',    text:'Y sin embargo, me siento igual de incompleta.'},
-      {speaker:'ECO DE TOMÁS', text:'Esa sensación no se arregla con fragmentos. Se arregla con tiempo. Y él te espera al final.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Esa sensación no se arregla con fragmentos. Se arregla con tiempo. Y él te espera al final.'},
     ],
   },
 
   // Progreso global - niveles completados
   levelsCompleted: {
     early: [ // 1-3
-      {speaker:'ECO DE TOMÁS', text:'Llevas pocos niveles. El viaje empieza en la estación, no en el destino.'},
-      {speaker:'ECO DE TOMÁS', text:'Los primeros pasos son los que más duelen. Pero también los que más importan.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Llevas pocos niveles. El viaje empieza en la estación, no en el destino.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Los primeros pasos son los que más duelen. Pero también los que más importan.'},
     ],
     mid: [ // 4-7
-      {speaker:'ECO DE TOMÁS', text:'Ya has cruzado varias estaciones. El ritmo empieza a ser familiar.'},
-      {speaker:'ECO DE TOMÁS', text:'A veces pienso que el Tomás real estaría orgulloso. Otras, que solo querría que pararas a descansar.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Ya has cruzado varias estaciones. El ritmo empieza a ser familiar.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'A veces pienso que el Tomás real estaría orgulloso. Otras, que solo querría que pararas a descansar.'},
     ],
     late: [ // 8-12
-      {speaker:'ECO DE TOMÁS', text:'Casi al final. Lo que viene ahora no se resuelve con saltos ni dashes.'},
-      {speaker:'ECO DE TOMÁS', text:'Has llegado lejos. Más lejos de lo que yo llegué en mi momento.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Casi al final. Lo que viene ahora no se resuelve con saltos ni dashes.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Has llegado lejos. Más lejos de lo que yo llegué en mi momento.'},
     ],
     final: [ // 13+
-      {speaker:'ECO DE TOMÁS', text:'El último tramo. No hay más recuerdos después de este. Solo él.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'El último tramo. No hay más recuerdos después de este. Solo él.'},
       {speaker:'NARA',    text:'¿Y si no sé qué decir cuando le vea?'},
-      {speaker:'ECO DE TOMÁS', text:'Entonces no digas nada. Solo estate ahí. A veces eso es todo lo que hace falta.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Entonces no digas nada. Solo estate ahí. A veces eso es todo lo que hace falta.'},
     ],
   },
 
   // Jefes derrotados
   bossesDefeated: {
     1: [
-      {speaker:'ECO DE TOMÁS', text:'Derrotaste al primero. El Eco Menor era solo la bienvenida. Lo que viene... pesa más.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Derrotaste al primero. El Eco Menor era solo la bienvenida. Lo que viene... pesa más.'},
     ],
     2: [
-      {speaker:'ECO DE TOMÁS', text:'Dos jefes. El Guardián del Silencio cayó. Tu ira ya no es solo ruido; es dirección.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Dos jefes. El Guardián del Silencio cayó. Tu ira ya no es solo ruido; es dirección.'},
     ],
     3: [
-      {speaker:'ECO DE TOMÁS', text:'Tres. El Espejo te devolvió tu propia cara. Duele verse desde fuera, ¿verdad?'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Tres. El Espejo te devolvió tu propia cara. Duele verse desde fuera, ¿verdad?'},
       {speaker:'NARA',    text:'Me vi huyendo. Me vi quedándome. Me vi eligiéndome.'},
-      {speaker:'ECO DE TOMÁS', text:'Y por eso ganaste. El Espejo no se vence con fuerza. Se vence con verdad.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Y por eso ganaste. El Espejo no se vence con fuerza. Se vence con verdad.'},
     ],
     4: [
-      {speaker:'ECO DE TOMÁS', text:'Los cuatro ecos callaron. La Corona Final ya no tiene guardianes. Solo tú y la puerta.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Los cuatro ecos callaron. La Corona Final ya no tiene guardianes. Solo tú y la puerta.'},
       {speaker:'NARA',    text:'Todo este viaje... ¿para qué?'},
-      {speaker:'ECO DE TOMÁS', text:'Para que cuando abras esa puerta, no tengas que cargar con nada que no sea tuyo.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Para que cuando abras esa puerta, no tengas que cargar con nada que no sea tuyo.'},
     ],
   },
 
   // Emociones desbloqueadas
   emotionsUnlocked: {
     calma: [
-      {speaker:'ECO DE TOMÁS', text:'Calma. La primera vez que flotaste fue en el charco de la azotea. Yo te empujé sin querer.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Calma. La primera vez que flotaste fue en el charco de la azotea. Yo te empujé sin querer.'},
       {speaker:'NARA',    text:'Y yo te salpicé a propósito.'},
-      {speaker:'ECO DE TOMÁS', text:'Flota de verdad esta vez. El agua recuerda quién fuimos.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Flota de verdad esta vez. El agua recuerda quién fuimos.'},
     ],
     miedo: [
-      {speaker:'ECO DE TOMÁS', text:'Miedo. No para esconderte. Para ver lo que los demás ignoran. Las plataformas que solo existen si las miras.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Miedo. No para esconderte. Para ver lo que los demás ignoran. Las plataformas que solo existen si las miras.'},
       {speaker:'NARA',    text:'¿Y si lo que veo no me gusta?'},
-      {speaker:'ECO DE TOMÁS', text:'Entonces el Miedo hizo su trabajo. Te avisó. Ahora decides tú.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Entonces el Miedo hizo su trabajo. Te avisó. Ahora decides tú.'},
     ],
     alegria: [
-      {speaker:'ECO DE TOMÁS', text:'Alegría. El doble salto. La vez que saltamos del columpio al mismo tiempo y reímos hasta que nos dolió el estómago.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Alegría. El doble salto. La vez que saltamos del columpio al mismo tiempo y reímos hasta que nos dolió el estómago.'},
       {speaker:'NARA',    text:'Aterricé mal. Tú me llevaste a casa a la espalda.'},
-      {speaker:'ECO DE TOMÁS', text:'Segunda oportunidad. Siempre hay una segunda oportunidad si saltas con fe.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Segunda oportunidad. Siempre hay una segunda oportunidad si saltas con fe.'},
     ],
   },
 
   // Bestiario - especies descubiertas
   bestiary: {
     few: [ // 1-3
-      {speaker:'ECO DE TOMÁS', text:'Empezaste el bestiario. Cada criatura es un recuerdo que se negó a irse.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Empezaste el bestiario. Cada criatura es un recuerdo que se negó a irse.'},
     ],
     some: [ // 4-6
-      {speaker:'ECO DE TOMÁS', text:'Medio bestiario. Ya sabes qué emoción calma a cada uno. Eso es más poder del que crees.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Medio bestiario. Ya sabes qué emoción calma a cada uno. Eso es más poder del que crees.'},
     ],
     many: [ // 7+
-      {speaker:'ECO DE TOMÁS', text:'Casi completo. Conoces a todas las sombras por su nombre. Ya no te sorprenden.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Casi completo. Conoces a todas las sombras por su nombre. Ya no te sorprenden.'},
       {speaker:'NARA',    text:'¿Y si una de ellas soy yo?'},
-      {speaker:'ECO DE TOMÁS', text:'Entonces la conoces mejor que nadie. Y sabes exactamente cómo calmarla.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Entonces la conoces mejor que nadie. Y sabes exactamente cómo calmarla.'},
     ],
   },
 
   // Recuerdos desbloqueados (cinemáticas de memoria)
   memoriesUnlocked: {
     few: [ // 1-3
-      {speaker:'ECO DE TOMÁS', text:'Has visto algunas cinemáticas de memoria. Esos momentos... son nuestros, no solo tuyos.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Has visto algunas cinemáticas de memoria. Esos momentos... son nuestros, no solo tuyos.'},
     ],
     some: [ // 4-7
-      {speaker:'ECO DE TOMÁS', text:'Cada memoria desbloqueada es una herida que deja de sangrar. No que cicatrice: que deja de sangrar.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Cada memoria desbloqueada es una herida que deja de sangrar. No que cicatrice: que deja de sangrar.'},
     ],
     many: [ // 8+
-      {speaker:'ECO DE TOMÁS', text:'Casi todas las memorias. El álbum está lleno. Solo falta la última foto: la de hoy.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Casi todas las memorias. El álbum está lleno. Solo falta la última foto: la de hoy.'},
     ],
   },
 
   // Fragmentos totales recogidos en toda la partida
   totalFragments: {
     milestone50: [
-      {speaker:'ECO DE TOMÁS', text:'50 fragmentos. Cincuenta pedazos de nosotros que elegiste no olvidar.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'50 fragmentos. Cincuenta pedazos de nosotros que elegiste no olvidar.'},
     ],
     milestone100: [
-      {speaker:'ECO DE TOMÁS', text:'100 fragmentos. Cien veces te detuviste a recoger lo que se caía. Eso cuenta más que cualquier dash.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'100 fragmentos. Cien veces te detuviste a recoger lo que se caía. Eso cuenta más que cualquier dash.'},
       {speaker:'NARA',    text:'A veces solo los recogía para no tener que mirar adelante.'},
-      {speaker:'ECO DE TOMÁS', text:'Y aun así miraste. Cada vez. Esa es la diferencia.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Y aun así miraste. Cada vez. Esa es la diferencia.'},
     ],
   },
 };
@@ -534,31 +534,19 @@ function drawBrotherNPC(){
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  // Sprite PNG real anclado a los pies
-  const fi = Math.floor(BrotherNPC.animTime * BROTHER_PNG.fps) % BROTHER_PNG.frames;
-  const img = BROTHER_PNG.getImage(dir, fi);
-  let drawn = false;
-  if(img){
-    const drawW = BROTHER_PNG.frameW;
-    const drawH = BROTHER_PNG.frameH;
-    const footY = sy + BrotherNPC.h;
-    const dx = sx + BrotherNPC.w/2 - drawW/2;
-    const dy = footY - drawH + 2;
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(img, dx, dy, drawW, drawH);
-    // Detalle distintivo pixel-art por alma no-Tomás (capa/emblema/farol)
-    if(soul.id !== 'tomas'){
-      ctx.globalAlpha = 0.85;
-      ctx.fillStyle = soul.aura;
-      ctx.fillRect(Math.round(sx + BrotherNPC.w/2 - 5), Math.round(dy + 22), 10, 4);
-      ctx.fillStyle = soul.badge;
-      ctx.fillRect(Math.round(sx + BrotherNPC.w/2 - 2), Math.round(dy + 6), 4, 4);
-      ctx.globalAlpha = 1;
+  // Sprite pixel-art único por personaje (NPCRework — sin recolorar al hermano)
+  const footY = sy + BrotherNPC.h;
+  const cxNpc = sx + BrotherNPC.w / 2;
+  if(typeof NPCRework !== 'undefined'){
+    NPCRework.drawNPC(ctx, soul.id, cxNpc, footY, BrotherNPC.facing, BrotherNPC.animTime, Player.emotion);
+  } else {
+    const fi = Math.floor(BrotherNPC.animTime * BROTHER_PNG.fps) % BROTHER_PNG.frames;
+    const img = BROTHER_PNG.getImage(dir, fi);
+    if(img){
+      const drawW = BROTHER_PNG.frameW, drawH = BROTHER_PNG.frameH;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, cxNpc - drawW/2, footY - drawH + 2, drawW, drawH);
     }
-    drawn = true;
-  }
-  if(!drawn && typeof drawShadowBrother === 'function'){
-    drawShadowBrother(ctx, sx, sy, 'idle', BrotherNPC.animTime, BrotherNPC.facing, 1, 1, null);
   }
   ctx.restore();
 

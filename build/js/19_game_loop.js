@@ -103,6 +103,7 @@ function fixedUpdate(){
   // v11 — Diálogo con el hermano: sólo anima al NPC, congela el mundo
   if(Game.state === 'dialogue'){
     if(typeof updateBrotherNPC === 'function') updateBrotherNPC();
+    if(typeof SocialWorld !== 'undefined') SocialWorld.update();
     updateToast();
     return;
   }
@@ -127,6 +128,7 @@ function fixedUpdate(){
     if(Game.onlineCoop && typeof OnlineCoop !== 'undefined') OnlineCoop.tick();
     // v11 — NPC del hermano: animación + mirar a Nara
     if(typeof updateBrotherNPC === 'function') updateBrotherNPC();
+    if(typeof SocialWorld !== 'undefined') SocialWorld.update();
     updateTrain();
     syncLegacyParticles();
     updateParticles();

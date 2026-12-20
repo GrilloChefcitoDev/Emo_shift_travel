@@ -88,14 +88,14 @@ const NARRATIVE_DECISIONS = {
 
 const SOUL_PROFILES = {
   tomas: {
-    name: 'Eco de Tomás',
-    role: 'Ancla musical de la cinta',
-    desc: 'Nace de la voz y la música que Tomás reproduce en el hospital. Comparte recuerdos infantiles, pero no puede ver todo lo que ocurre en el Andén Cero.',
+    name: 'Proyección de Tomás',
+    role: 'Memoria afectiva en El Andén Cero',
+    desc: 'Construida por el subconsciente de Nara a partir de recuerdos y cariño hacia su hermano. No es el Tomás real del hospital ni conoce lo que sucede allá afuera.',
   },
   relojero: {
     name: 'Don Aurelio · El Relojero',
     role: 'Alma perdida del Acueducto',
-    desc: 'Se quedó detenido esperando una disculpa que nunca llegó. Acompaña a Nara en las preguntas sobre límites y perdón.',
+    desc: 'Se quedó detenido esperando una disculpa que nunca llegó. Acompaña a Nara en las preguntas sobre límites y el derecho a no perdonar a la fuerza.',
   },
   lira: {
     name: 'Lira · La Niña del Farol',
@@ -105,9 +105,72 @@ const SOUL_PROFILES = {
   maquinista: {
     name: 'El Maquinista Silencioso',
     role: 'Guardián del Umbral Final',
-    desc: 'Conduce los trenes entre memorias y custodia la decisión que aguarda después de La Voz Original.',
+    desc: 'Custodia las señales entre memorias y respeta la decisión que aguarda después de La Voz Original.',
+  },
+  carmen: {
+    name: 'Doña Carmen · Objetos Perdidos',
+    role: 'Cuidadora del Refugio Central (L1 / L20)',
+    desc: 'Atiende el quiosco de cosas perdidas y robadas. Escucha con calma sin exigir explicaciones ni prometer arreglos mágicos.',
+  },
+  mateo: {
+    name: 'Mateo · Coleccionista de Boletos',
+    role: 'Viajero sin casa fija (L4 / L10)',
+    desc: 'Creció cambiando de hogares sin padres presentes. Usa humor seco y guarda boletos de los lugares donde sí fue tratado con respeto.',
+  },
+  beto: {
+    name: 'Beto · Técnico de Casetes',
+    role: 'Reparador en el Mirador (L7 / L20)',
+    desc: 'Aprendió a desconfiar tras años de promesas rotas y abusos de confianza en casa. Solo baja la guardia cuando alguien respeta su ritmo.',
   },
 };
+
+// ---- ADVERTENCIA DE CONTENIDO SENSIBLE (SECCIÓN 7.4) ----
+function showContentWarning(onContinue){
+  hideAllOverlays();
+  Game.state = 'paused';
+  let panel = document.getElementById('contentWarningOverlay');
+  if(!panel){
+    panel = document.createElement('div');
+    panel.id = 'contentWarningOverlay';
+    panel.className = 'overlay choice-overlay';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    document.getElementById('gameContainer').appendChild(panel);
+  }
+  const softChecked = Game.settings && Game.settings.softenIntenseScenes ? ' checked' : '';
+  const skipChecked = Game.settings && Game.settings.skipSeenCinematics ? ' checked' : '';
+  panel.innerHTML =
+    '<div class="choice-shell cw-shell">' +
+      '<div class="choice-kicker">AVISO DE CONTENIDO · CUIDADO DEL JUGADOR</div>' +
+      '<h1>TEMAS SENSIBLES EN ESTA HISTORIA</h1>' +
+      '<p class="choice-context">EMO-SHIFT TRAVEL aborda con respeto experiencias difíciles como inestabilidad familiar, negligencia, abandono, ausencia parental, robo de confianza y un accidente que deja a Nara en coma. No contiene violencia gráfica ni culpa a la protagonista.</p>' +
+      '<div class="cw-toggles">' +
+        '<label class="cw-toggle"><input type="checkbox" id="cwSoften"' + softChecked + '><span>Suavizar escenas intensas (reduce referencias directas)</span></label>' +
+        '<label class="cw-toggle"><input type="checkbox" id="cwSkipSeen"' + skipChecked + '><span>Omitir automáticamente escenas ya vistas</span></label>' +
+      '</div>' +
+      '<p class="cw-note">Puedes saltar cualquier cinemática con [ESC] en todo momento sin perder tu progreso.</p>' +
+      '<div class="cw-actions">' +
+        '<button type="button" class="btn focused" id="btnAcceptCW">ENTENDIDO · CONTINUAR</button>' +
+        '<button type="button" class="btn secondary" id="btnBackCW">VOLVER AL MENÚ</button>' +
+      '</div>' +
+    '</div>';
+  panel.querySelector('#btnAcceptCW').addEventListener('click', () => {
+    Game.settings.softenIntenseScenes = !!panel.querySelector('#cwSoften').checked;
+    Game.settings.skipSeenCinematics = !!panel.querySelector('#cwSkipSeen').checked;
+    Game.contentWarningAccepted = true;
+    saveGame();
+    panel.classList.remove('show');
+    Audio.playUi('confirm');
+    if(onContinue) onContinue();
+  });
+  panel.querySelector('#btnBackCW').addEventListener('click', () => {
+    panel.classList.remove('show');
+    Audio.playUi('back');
+    showMainMenu();
+  });
+  panel.classList.add('show');
+}
+window.showContentWarning = showContentWarning;
 
 function canUnlockSecretEndingC(){
   const secretsDone = ['S1','S2','S3','S4','S5','S6'].filter(k => (Game.completedLevels || []).includes(k)).length;

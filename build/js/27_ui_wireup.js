@@ -62,11 +62,14 @@ function initUI(){
     setSessionMode('single');
     document.getElementById('p2Hud').classList.remove('show');
     Audio.playUi('confirm');
-    if(!localStorage.getItem('emoShift_v3_storySeen')){
+    const launchStory = () => {
       localStorage.setItem('emoShift_v3_storySeen', '1');
       showStoryIntro();
+    };
+    if(!Game.contentWarningAccepted && typeof showContentWarning === 'function'){
+      showContentWarning(launchStory);
     } else {
-      showStoryIntro();
+      launchStory();
     }
   });
   const btnCampaignMap = document.getElementById('btnCampaignMap');

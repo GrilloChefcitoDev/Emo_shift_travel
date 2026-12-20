@@ -367,12 +367,18 @@ function getCampaignActForKey(key){
 
 function getCampaignRoleMeta(key){
   const lvl = LEVELS[key];
-  if(!lvl) return { id: 'main', label: 'RUTA PRINCIPAL', mark: '◆' };
-  if(lvl.isSecret) return { id: 'secret', label: 'RECUERDO OCULTO', mark: '◈' };
-  if(lvl.isCampaignFinal) return { id: 'final', label: 'JEFE FINAL · CIERRE', mark: '★' };
-  if(lvl.isBoss) return { id: 'boss', label: 'JEFE DE TRAMO', mark: '★' };
-  if(lvl.isRoute) return { id: 'route', label: 'RUTA ALTERNA', mark: '◇' };
-  return { id: 'main', label: 'RUTA PRINCIPAL', mark: '◆' };
+  if(!lvl) return { id: 'main', label: 'RUTA PRINCIPAL', mark: 'N', noteVariant: 'common', accent: '#dfbf7b' };
+  if(lvl.isSecret) return { id: 'secret', label: 'RECUERDO OCULTO', mark: 'S', noteVariant: 'sealed', accent: '#c792ea' };
+  if(lvl.isCampaignFinal) return { id: 'final', label: 'JEFE FINAL · CIERRE', mark: '★', noteVariant: 'sealed', accent: '#f4d37c' };
+  if(lvl.isBoss) return { id: 'boss', label: 'JEFE DE TRAMO', mark: '★', noteVariant: 'sealed', accent: '#d9644a' };
+  if(lvl.isRoute) return { id: 'route', label: 'RUTA ALTERNA', mark: 'R', noteVariant: 'folded', accent: '#6fb3a9' };
+  return { id: 'main', label: 'RUTA PRINCIPAL', mark: 'N', noteVariant: 'common', accent: '#dfbf7b' };
+}
+
+function makeMapNoteImg(variant, accent, active, alt){
+  if(typeof PixelArtPack === 'undefined') return '<span class="map-note-fallback">■</span>';
+  const src = PixelArtPack.noteDataURL(variant, accent, !!active);
+  return '<img class="map-note-sprite" src="' + src + '" alt="' + (alt || '') + '" draggable="false">';
 }
 
 function getEmotionDisplayName(em){
@@ -576,22 +582,21 @@ function showLevelSelect(preserveFilter){
   toolbar.append(tabsWrap, jumpBtn);
   shell.appendChild(toolbar);
 
-  // Leyenda clara (formas + iconos + estados, no solo color)
+  // Leyenda clara con sprites pixel-art de notas/papeles (sin triángulos ni rombos genéricos)
   const legend = document.createElement('div');
   legend.className = 'cmap-legend';
   legend.setAttribute('aria-label', 'Leyenda del mapa');
   [
-    ['current', '●', 'Siguiente'],
-    ['available', '◆', 'Principal'],
-    ['route', '◇', 'Ruta alterna'],
-    ['boss', '★', 'Jefe'],
-    ['completed', '✓', 'Completado'],
-    ['secret', '◈', 'Secreto'],
-    ['locked', '·', 'Bloqueado'],
-  ].forEach(([cls, sym, label]) => {
+    ['current',   'common', '#f4d37c', true,  'Siguiente'],
+    ['available', 'common', '#dfbf7b', false, 'Nota principal'],
+    ['route',     'folded', '#6fb3a9', false, 'Hoja alterna'],
+    ['boss',      'sealed', '#d9644a', true,  'Carta de jefe'],
+    ['completed', 'torn',   '#76a496', false, 'Completado'],
+    ['secret',    'sealed', '#c792ea', false, 'Documento secreto'],
+  ].forEach(([cls, variant, accent, active, label]) => {
     const item = document.createElement('span');
     item.className = 'cmap-legend-item ' + cls;
-    item.innerHTML = '<i aria-hidden="true">' + sym + '</i><span>' + label + '</span>';
+    item.innerHTML = makeMapNoteImg(variant, accent, active, '') + '<span>' + label + '</span>';
     legend.appendChild(item);
   });
   shell.appendChild(legend);
@@ -657,7 +662,7 @@ function showLevelSelect(preserveFilter){
     head.className = 'cmap-detail-head';
     head.innerHTML =
       '<div class="cmap-detail-badges">' +
-        '<span class="cmap-badge role-' + role.id + '">' + role.mark + ' ' + role.label + '</span>' +
+        '<span class="cmap-badge role-' + role.id + '">' + makeMapNoteImg(role.noteVariant || 'common', role.accent || '#dfbf7b', true, '') + ' ' + role.label + '</span>' +
         '<span class="cmap-badge status-' + statusCls + '">' + statusText + '</span>' +
       '</div>' +
       '<div class="cmap-detail-kicker">' + key + ' · TRAMO ' + act.roman + ' · ' + getEmotionDisplayName(lvl.emotion) + '</div>' +
@@ -672,7 +677,7 @@ function showLevelSelect(preserveFilter){
     metaBox.className = 'cmap-detail-meta';
     const metaRows = [];
     if(lvl.keepsakeName){
-      metaRows.push(['RELIQUIA', hasKeepsake ? '◆ ' + lvl.keepsakeName + ' (hallada)' : '◇ Pendiente de encontrar']);
+      metaRows.push(['RELIQUIA', hasKeepsake ? lvl.keepsakeName + ' (hallada)' : 'Pendiente de encontrar']);
     }
     if(typeof bestSec === 'number' && bestSec > 0 && typeof formatLevelTime === 'function'){
       metaRows.push(['MEJOR TIEMPO', formatLevelTime(bestSec)]);
@@ -870,17 +875,20 @@ function showLevelSelect(preserveFilter){
       card.style.setProperty('--map-x', xPct + '%');
       card.style.setProperty('--map-y', yPx + 'px');
 
-      const stateSym = !unlocked ? '×' : (completed ? '✓' : (isCurrent ? '●' : role.mark));
+      const noteVariant = !unlocked ? 'torn' : (completed ? 'folded' : (role.noteVariant || 'common'));
+      const noteAccent = !unlocked ? '#556373' : (completed ? '#76a496' : (isCurrent ? '#f4d37c' : role.accent));
+      const noteBadgeHtml = makeMapNoteImg(noteVariant, noteAccent, isCurrent && unlocked, '');
+      const statusBadge = completed ? '<span class="map-note-check" aria-hidden="true">✓</span>' : (!unlocked ? '<span class="map-note-lock" aria-hidden="true">×</span>' : '');
       const tags = [];
       if(lvl.isCampaignFinal) tags.push('<span class="cmap-chip final">FINAL</span>');
       else if(lvl.isBoss) tags.push('<span class="cmap-chip boss">JEFE</span>');
       else if(lvl.isSecret) tags.push('<span class="cmap-chip secret">SECRETO</span>');
       else if(lvl.isRoute) tags.push('<span class="cmap-chip route">ALTERNA</span>');
       if(outs.length > 1) tags.push('<span class="cmap-chip fork">⇄ ' + outs.length + ' RUTAS</span>');
-      if(lvl.keepsakeName) tags.push('<span class="cmap-chip relic' + (hasKeepsake ? ' found' : '') + '">' + (hasKeepsake ? '◆' : '◇') + '</span>');
+      if(lvl.keepsakeName) tags.push('<span class="cmap-chip relic' + (hasKeepsake ? ' found' : '') + '">' + makeMapNoteImg(hasKeepsake ? 'sealed' : 'torn', hasKeepsake ? '#f4d37c' : '#8fa3b4', hasKeepsake, '') + '</span>');
 
       card.innerHTML =
-        '<span class="lvl-mark cmap-mark" aria-hidden="true">' + stateSym + '</span>' +
+        '<span class="lvl-mark cmap-mark cmap-note-mark" aria-hidden="true">' + noteBadgeHtml + statusBadge + '</span>' +
         '<span class="lvl-copy cmap-node-copy">' +
           '<span class="cmap-node-top"><span class="lvl-num">' + key + '</span><span class="cmap-chips">' + tags.join('') + '</span></span>' +
           '<span class="lvl-name"></span>' +
@@ -917,7 +925,7 @@ function showLevelSelect(preserveFilter){
       const secDivider = document.createElement('div');
       secDivider.className = 'cmap-secret-band';
       secDivider.style.top = (secY - 46) + 'px';
-      secDivider.textContent = '◈ DESVÍOS SECRETOS DESCUBIERTOS';
+      secDivider.textContent = 'DOCUMENTOS SECRETOS DESCUBIERTOS';
       board.appendChild(secDivider);
       actSecrets.forEach((sk, i) => {
         const sx = actSecrets.length === 1 ? 50 : (i === 0 ? 31 : 69);
@@ -934,7 +942,7 @@ function showLevelSelect(preserveFilter){
     const mysteryBar = document.createElement('div');
     mysteryBar.className = 'cmap-mystery-bar';
     mysteryBar.style.top = curTop + 'px';
-    mysteryBar.textContent = '◈ Quedan ' + hiddenSecretCount + ' recuerdos ocultos por revelar avanzando en la campaña.';
+    mysteryBar.textContent = 'Quedan ' + hiddenSecretCount + ' documentos ocultos por revelar avanzando en la campaña.';
     board.appendChild(mysteryBar);
     curTop += 46;
   }
@@ -1061,7 +1069,7 @@ function drawJourneyLinks(map){
   svg.setAttribute('height', String(height));
   svg.setAttribute('aria-hidden', 'true');
 
-  // Marcadores de flecha discretos por estado
+  // Remaches analógicos de latón en extremos de vía (reemplaza triángulos SVG)
   const defs = document.createElementNS(ns, 'defs');
   [
     ['arrow-open', '#dfbf7b'],
@@ -1073,15 +1081,20 @@ function drawJourneyLinks(map){
     const marker = document.createElementNS(ns, 'marker');
     marker.setAttribute('id', id);
     marker.setAttribute('viewBox', '0 0 10 10');
-    marker.setAttribute('refX', '8');
+    marker.setAttribute('refX', '5');
     marker.setAttribute('refY', '5');
-    marker.setAttribute('markerWidth', '5');
-    marker.setAttribute('markerHeight', '5');
-    marker.setAttribute('orient', 'auto');
-    const poly = document.createElementNS(ns, 'polygon');
-    poly.setAttribute('points', '0,1 9,5 0,9');
-    poly.setAttribute('fill', color);
-    marker.appendChild(poly);
+    marker.setAttribute('markerWidth', '6');
+    marker.setAttribute('markerHeight', '6');
+    const pinOuter = document.createElementNS(ns, 'rect');
+    pinOuter.setAttribute('x', '1'); pinOuter.setAttribute('y', '1');
+    pinOuter.setAttribute('width', '8'); pinOuter.setAttribute('height', '8');
+    pinOuter.setAttribute('fill', '#141824');
+    const pinInner = document.createElementNS(ns, 'rect');
+    pinInner.setAttribute('x', '2.5'); pinInner.setAttribute('y', '2.5');
+    pinInner.setAttribute('width', '5'); pinInner.setAttribute('height', '5');
+    pinInner.setAttribute('fill', color);
+    marker.appendChild(pinOuter);
+    marker.appendChild(pinInner);
     defs.appendChild(marker);
   });
   svg.appendChild(defs);

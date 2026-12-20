@@ -257,8 +257,11 @@ function renderInventory(){
     const found = (Game.keepsakesFound || []).some(k => k.startsWith(lvlKey + ':'));
     const card = document.createElement('div');
     card.className = 'inv-relic-card' + (found ? ' found' : '');
+    const relicMark = (typeof PixelArtPack !== 'undefined')
+      ? `<img class="map-note-sprite" src="${PixelArtPack.iconDataURL('relic', found ? '#f0d79a' : '#556373')}" alt="">`
+      : (found ? '★' : '·');
     card.innerHTML =
-      `<div class="inv-relic-mark">${found ? '◆' : '◇'}</div>` +
+      `<div class="inv-relic-mark">${relicMark}</div>` +
       `<div class="inv-relic-title">${found ? (lvl.keepsakeName || ('Reliquia ' + lvlKey)) : 'Reliquia sin hallar'}</div>` +
       `<div class="inv-relic-loc">${lvlKey} · ${lvl.name || ''}</div>`;
     card.addEventListener('mouseenter', () => {

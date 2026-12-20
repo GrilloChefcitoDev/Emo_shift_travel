@@ -784,11 +784,14 @@ function updatePlayer(p, ctrls){
   if(p.squash < 0.02) p.squash = 0;
   if(p.stretch < 0.02) p.stretch = 0;
   if(p.dashTimer>0) p.state='dash';
-  else if(p.hurtTimer>0) p.state='hurt';   // v9.0: sprite herido al recibir daño
+  else if(p.hurtTimer>0) p.state='hurt';   // sprite herido al recibir daño
+  else if(Game.state==='dialogue') p.state='talk';
   else if(p.interacting) p.state='interact';
   else if(p.crouching) p.state='crouch';
   else if(p.lookingUp) p.state='lookup';
   else if(!p.grounded) p.state = p.vy<0 ? (p.usedDoubleJump ? 'djump' : 'jump') : (p.wallSliding?'wall':'fall');
+  else if(p.squash > 0.14) p.state='land';
+  else if(Math.abs(p.vx)>1.7 && ((p.facing < 0 && p.vx > 0.8) || (p.facing > 0 && p.vx < -0.8))) p.state='brake';
   else if(Math.abs(p.vx)>2.2) p.state='run';
   else if(Math.abs(p.vx)>0.4) p.state='walk';
   else p.state='idle';

@@ -193,6 +193,7 @@ window.addEventListener('keydown', e => {
     if(Controls.wasJustPressed('p1', 'interact', justPressed)){
       if(typeof triggerBossQTE === 'function' && triggerBossQTE()) return;
       if(typeof handleLoreFragmentInput === 'function' && handleLoreFragmentInput('KeyE')) return;
+      if(typeof SocialWorld !== 'undefined' && SocialWorld.tryInteract()) return;
       if(typeof talkToBrother === 'function') talkToBrother();
     }
     // P1 emotions
@@ -224,6 +225,7 @@ window.addEventListener('keydown', e => {
       ['controlsScreen', 'btnBackFromControls'],
       ['creditsScreen', 'btnBackFromCredits'],
       ['journalScreen', 'btnBackFromJournal'],
+      ['contentWarningOverlay', 'btnBackCW'],
       ['victoryScreen', 'btnVictoryMenu'],
     ];
     for(const [ovId, btnId] of escBackMap){
