@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EMO-SHIFT TRAVEL — Viaje de Recuerdos v13.27</title>
+<title>EMO-SHIFT TRAVEL — El Andén Cero</title>
 <link rel="icon" type="image/png" sizes="64x64" href="assets/logos/favicon-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/logos/apple-touch-icon.png">
 <link rel="stylesheet" href="css/styles.css">
@@ -39,36 +39,38 @@
   <div class="subtitle-bar" id="subBar"><span class="speaker" id="subSpeaker"></span><span id="subText"></span></div>
   <div class="toast" id="toast"><span class="t-title" id="toastTitle"></span><span id="toastBody"></span></div>
 
-  <!-- MAIN MENU v13.30 — Estación Nocturna y Logo protagonista -->
+  <!-- MAIN MENU — Estación Nocturna animada y Logo protagonista -->
   <div class="overlay menu-v19" id="mainMenu">
-    <div class="menu-bg-stars" aria-hidden="true"></div>
-    <div class="menu-bg-fog" aria-hidden="true"></div>
+    <canvas id="menuBgCanvas" width="480" height="270" aria-hidden="true"></canvas>
     <div class="menu-bg-vignette" aria-hidden="true"></div>
     <div class="menu-content-v19">
-      <div class="clarity-branding" style="margin-bottom: 8px;">
-        <img src="assets/logos/logo-landscape.png" alt="Clarity Logo" style="height: 36px; opacity: 0.85; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">
-      </div>
       <div class="menu-logo-stage">
         <img src="assets/ui/logo.png" alt="EMO-SHIFT TRAVEL" class="menu-logo-img-v19">
       </div>
-      <h2 class="menu-subtitle-v19">VIAJE DE RECUERDOS · GRILLO STUDIO</h2>
+      <h2 class="menu-subtitle-v19">EL ANDÉN CERO · GRILLO STUDIO</h2>
       <div class="emotions-row-v19">
         <div class="em-card-v19 ira"><div class="em-swatch-v19"></div><span class="em-name-v19">IRA</span><span class="em-sub-v19">BRASA</span></div>
         <div class="em-card-v19 calma"><div class="em-swatch-v19"></div><span class="em-name-v19">CALMA</span><span class="em-sub-v19">MAREA</span></div>
         <div class="em-card-v19 miedo"><div class="em-swatch-v19"></div><span class="em-name-v19">MIEDO</span><span class="em-sub-v19">VOLTAJE</span></div>
         <div class="em-card-v19 alegria"><div class="em-swatch-v19"></div><span class="em-name-v19">ALEGRÍA</span><span class="em-sub-v19">BRISA</span></div>
       </div>
+      <div class="menu-primary-row">
+        <button class="btn-v19 btn-continue focused" id="btnContinue" style="display:none">CONTINUAR</button>
+        <button class="btn-v19 btn-play-primary focused" id="btnPlay">JUGAR</button>
+      </div>
       <div class="menu-grid-v19">
-        <button class="btn-v19 focused" id="btnPlay">JUGAR</button>
-        <button class="btn-v19" id="btnMultiplayer">MULTIJUGADOR</button>
+        <button class="btn-v19" id="btnCampaignMap">MAPA DE CAMPAÑA</button>
+        <button class="btn-v19" id="btnJournal">DIARIO Y ALMAS</button>
         <button class="btn-v19" id="btnCustomize">PERSONALIZAR</button>
         <button class="btn-v19" id="btnUpgrades">MEJORAS</button>
+        <button class="btn-v19" id="btnBestiaryMenu">BESTIARIO</button>
         <button class="btn-v19" id="btnAchievements">LOGROS</button>
+        <button class="btn-v19" id="btnMultiplayer">CO-OP LOCAL</button>
         <button class="btn-v19" id="btnOptions">OPCIONES</button>
         <button class="btn-v19" id="btnControls">CONTROLES</button>
         <button class="btn-v19" id="btnCredits">CRÉDITOS</button>
       </div>
-      <p class="menu-version-v19">24 niveles · 6 secretos · 4 jefes · 3 finales</p>
+      <p class="menu-version-v19">24 niveles · 6 secretos · 4 jefes · 10 enemigos · 3 finales</p>
     </div>
   </div>
 
@@ -190,6 +192,7 @@
       <div class="opt-row"><label>Volumen efectos</label><div class="opt-control"><input type="range" id="volSfx" min="0" max="100" value="80"><span class="val" id="volSfxVal">80</span></div></div>
       <div class="opt-row"><label for="shakeAmount">Intensidad sacudida<div class="opt-help">Ajusta cuánto tiembla la pantalla en explosiones e impactos (0% = sin sacudida)</div></label><div class="opt-control"><input type="range" id="shakeAmount" min="0" max="150" step="1" value="80"><span class="val" id="shakeAmountVal">80%</span></div></div>
       <div class="opt-row"><label>Asistencia salto<div class="opt-help">Extiende coyote time + buffer (más perdón al saltar)</div></label><div class="opt-control"><input type="range" id="assistJump" min="0" max="100" value="0"><span class="val" id="assistJumpVal">0</span></div></div>
+      <div class="opt-row"><label>Velocidad de texto<div class="opt-help">Ritmo de aparición en cinemáticas y diálogos</div></label><div class="opt-control"><select id="textSpeed"><option value="slow">Lento</option><option value="normal">Normal</option><option value="fast">Rápido</option></select></div></div>
       <div class="opt-row"><label>Mostrar FPS</label><div class="opt-control"><select id="showFps"><option value="no">No</option><option value="yes">Sí</option></select></div></div>
       <div class="opt-row"><label>Reducir partículas<div class="opt-help">Mitade partículas + vida más corta (mejor rendimiento)</div></label><div class="opt-control"><select id="reduceFx"><option value="no">No</option><option value="yes">Sí (rendimiento)</option></select></div></div>
       <div class="opt-row"><label>Modo depuración<div class="opt-help">Muestra hitbox, velocidad y estado del jugador</div></label><div class="opt-control"><select id="debugMode"><option value="no">No</option><option value="yes">Sí</option></select></div></div>
@@ -237,10 +240,7 @@
   <!-- CINEMATIC -->
   <div class="overlay" id="cinematic">
     <div class="cinema-scene">
-      <div class="clarity-cinema-watermark" style="position:absolute;bottom:8px;right:12px;z-index:10;pointer-events:none;">
-        <img src="assets/logos/logo-256.png" alt="Clarity" style="height:28px;opacity:0.35;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.7));">
-      </div>
-  <div class="cinema-image" id="cinemaImage"></div>
+      <div class="cinema-image" id="cinemaImage"></div>
       <div class="cinema-text" id="cinemaText"><span class="speaker"></span><span class="dialogue"></span></div>
       <button class="btn secondary" id="cinemaNext">CONTINUAR</button>
       <div class="cinema-continue">PULSA ESPACIO O CONTINUAR</div>
@@ -401,6 +401,7 @@
 <script src="js/37_bestiary.js"></script>
 <script src="js/38_lore_fragments.js"></script>
 <script src="js/40_game_feel.js"></script>
+<script src="js/41_narrative_choices.js"></script>
 <script src="js/28_boot.js"></script>
 </body>
 </html>

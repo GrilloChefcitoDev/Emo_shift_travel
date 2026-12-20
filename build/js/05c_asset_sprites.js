@@ -43,16 +43,17 @@ const SPECIES = {
   //   hueso    → cráneo errante con picos de velocidad       0.90→1.05
   //   ratico   → ágil del andén                              1.15→1.25
   //   farolín  → criatura terrestre original, compacta y legible
-  brasita:  { key:'e_brasa',  n:7, mode:'ground', fps:0.14, h:30, hitW:26, hitH:24, speedMul:1.35, name:'Brasita'  },
-  gotita:   { key:'e_gota',   n:7, mode:'ground', fps:0.10, h:27, hitW:26, hitH:20, speedMul:0.85, name:'Gotita'   },
-  voltio:   { key:'e_voltio', n:6, mode:'fly',    fps:0.16, h:30, hitW:28, hitH:22, speedMul:1.35, name:'Voltio'   },
-  petalo:   { key:'e_petalo', n:6, mode:'fly',    fps:0.12, h:30, hitW:26, hitH:24, speedMul:1.10, name:'Pétalo'   },
-  ferrus:   { key:'e_ferrus', n:6, mode:'ground', fps:0.08, h:27, hitW:30, hitH:20, speedMul:0.50, name:'Ferrus'   },
-  hueso:    { key:'e_hueso',  n:7, mode:'fly',    fps:0.12, h:30, hitW:24, hitH:24, speedMul:1.05, name:'Hueso'    },
-  ratico:   { key:'e_ratico', n:5, mode:'ground', fps:0.16, h:24, hitW:28, hitH:18, speedMul:1.25, name:'Ratico'   },
-  // v12.4 — Reemplazo visual del antiguo Vigía: Farolín es pequeño,
-  // terrestre y de lectura clara; su sprite original vive en el módulo 36.
-  farolin:    { key:'e_ratico', n:2, mode:'ground', fps:0.10, h:28, hitW:26, hitH:22, speedMul:0.85, name:'Farolín' },
+  brasita:  { key:'e_brasa',  n:7, mode:'ground', role:'chaser',    hp:1, fps:0.14, h:30, hitW:26, hitH:24, speedMul:1.35, name:'Brasita'  },
+  gotita:   { key:'e_gota',   n:7, mode:'ground', role:'zone',      hp:1, fps:0.10, h:27, hitW:26, hitH:20, speedMul:0.85, name:'Gotita'   },
+  voltio:   { key:'e_voltio', n:6, mode:'fly',    role:'ambusher',  hp:1, fps:0.16, h:30, hitW:28, hitH:22, speedMul:1.35, name:'Voltio'   },
+  petalo:   { key:'e_petalo', n:6, mode:'fly',    role:'flyer',     hp:1, fps:0.12, h:30, hitW:26, hitH:24, speedMul:1.10, name:'Pétalo'   },
+  ferrus:   { key:'e_ferrus', n:6, mode:'ground', role:'defensive', hp:1, fps:0.08, h:27, hitW:30, hitH:22, speedMul:0.55, name:'Ferrus'   },
+  hueso:    { key:'e_hueso',  n:7, mode:'fly',    role:'ambusher',  hp:1, fps:0.12, h:30, hitW:24, hitH:24, speedMul:1.05, name:'Hueso'    },
+  ratico:   { key:'e_ratico', n:5, mode:'ground', role:'patrol',    hp:1, fps:0.16, h:24, hitW:28, hitH:18, speedMul:1.25, name:'Ratico'   },
+  farolin:  { key:'e_ratico', n:2, mode:'ground', role:'support',   hp:1, fps:0.10, h:28, hitW:26, hitH:22, speedMul:0.85, name:'Farolín'  },
+  // Reconstrucción v2 — 2 nuevos arquetipos originales: atacante a distancia y élite/minijefe
+  centella:  { key:'e_voltio', n:6, mode:'fly',    role:'ranged',   hp:1, fps:0.14, h:30, hitW:26, hitH:24, speedMul:0.75, name:'Centella'  },
+  centinela: { key:'e_ferrus', n:6, mode:'ground', role:'elite',    hp:3, fps:0.09, h:36, hitW:34, hitH:30, speedMul:0.65, name:'Centinela' },
 };
 
 // Compatibilidad: 15_level_manager y 07_player leen ENEMY_SPRITES
@@ -86,10 +87,11 @@ const LEVEL_ENEMY_VARIANTS = {
 // NO se mezclan (sus criaturas de arena ya están ajustadas a mano).
 const LEVEL_ENEMY_MIX = {
   L1:'farolin',   L2:'farolin',   L4:'farolin',   L5:'farolin',
-  L7:'farolin',   L10:'farolin',  L11:'farolin',  L13:'farolin',
-  L14:'farolin',  L15:'farolin',  L16:'farolin',
-  L17:'farolin',  L18:'farolin',  L19:'farolin',
-  L20:'farolin',  L21:'farolin',
+  L7:'centella',  L8:'centella',  L10:'farolin',  L11:'centinela',
+  L13:'centinela', L14:'centella', L15:'farolin',  L16:'farolin',
+  L17:'centinela', L18:'centella', L19:'farolin',  L20:'farolin',
+  L21:'centella',  L22:'centinela', L23:'farolin',  L24:'centinela',
+  S2:'centella',   S4:'centinela', S6:'centinela',
 };
 
 // ------------------------------------------------------------

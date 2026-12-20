@@ -127,31 +127,108 @@ const NARA_PNG = {
     return img;
   },
 
-  // Tiñe sólo los píxeles rojizos de la zona de cabello del sprite.
-  // La máscara se limita a la cabeza para preservar bufanda y vestuario.
+  // Tiñe cabello (por emoción), abrigo/atuendo y bufanda (por personalización) sobre el PNG real.
   tintedCache: {},
-  getEmotionImage(img, src, dir, fi, emotion){
-    const key = `${src}|${dir}|${fi}|${emotion}`;
+  _OUTFIT_RGB: {
+    longcoat:    { coat:[62,74,98],   coatSh:[36,44,62] },
+    shortjacket: { coat:[128,72,58],  coatSh:[78,42,36] },
+    vest:        { coat:[92,108,82],  coatSh:[54,66,50] },
+    hoodie:      { coat:[74,96,118],  coatSh:[44,58,76] },
+    berry:       { coat:[134,62,84],  coatSh:[82,36,52] },
+    station:     { coat:[58,78,86],   coatSh:[32,46,52] },
+    starnight:   { coat:[48,46,84],   coatSh:[26,24,52] },
+  },
+  _SCARF_RGB: {
+    red:    [206,86,72],
+    blue:   [92,162,196],
+    green:  [104,168,116],
+    gold:   [224,188,104],
+    purple: [158,128,196],
+    winter: [224,232,238],
+  },
+  getEmotionImage(img, src, dir, fi, emotion, acc){
+    const outfitId = (acc && acc.outfit && acc.outfit !== 'standard') ? acc.outfit : 'standard';
+    const scarfId  = (acc && acc.scarf  && acc.scarf  !== 'default')  ? acc.scarf  : 'default';
+    const key = `${src}|${dir}|${fi}|${emotion}|${outfitId}|${scarfId}`;
     if(this.tintedCache[key]) return this.tintedCache[key];
     const cv = document.createElement('canvas');
     cv.width = this.frameW; cv.height = this.frameH;
     const cc = cv.getContext('2d', {willReadFrequently:true});
     let frame;
     try { cc.drawImage(img, 0, 0); frame=cc.getImageData(0, 0, cv.width, cv.height); }
-    catch(e){ this.tintedCache[key]=img; return img; } // Si el navegador bloquea canvas local, conserva el sprite intacto.
+    catch(e){ this.tintedCache[key]=img; return img; }
     const P = PALETTES[emotion] || PALETTES.ira;
     const rgb = hex => hex.match(/[\da-f]{2}/gi).map(v=>parseInt(v,16));
     const main = rgb(P.hair), shade = rgb(P.hairSh);
-    for(let y=0; y<21; y++) for(let x=0; x<cv.width; x++){
-      const i=(y*cv.width+x)*4, r=frame.data[i], g=frame.data[i+1], b=frame.data[i+2];
-      if(frame.data[i+3] && r>g*1.35 && r>b*1.3 && r-g>35){
+    const outPal = this._OUTFIT_RGB[outfitId] || null;
+    const scCol = this._SCARF_RGB[scarfId] || null;
+    for(let y=0; y<cv.height; y++) for(let x=0; x<cv.width; x++){
+      const i=(y*cv.width+x)*4, a=frame.data[i+3];
+      if(!a) continue;
+      const r=frame.data[i], g=frame.data[i+1], b=frame.data[i+2];
+      // Cabello (zona superior)
+      if(y < 21 && r>g*1.35 && r>b*1.3 && r-g>35){
         const c=(r+g+b)/3 < 100 ? shade : main;
+        frame.data[i]=c[0]; frame.data[i+1]=c[1]; frame.data[i+2]=c[2];
+      } else if(scCol && y >= 17 && y <= 24 && r > 120 && r > b * 1.15 && Math.abs(r - g) > 25){
+        // Bufanda alrededor del cuello
+        const luma = (r+g+b)/3;
+        const k = luma < 110 ? 0.68 : 1.0;
+        frame.data[i]=Math.min(255,Math.round(scCol[0]*k));
+        frame.data[i+1]=Math.min(255,Math.round(scCol[1]*k));
+        frame.data[i+2]=Math.min(255,Math.round(scCol[2]*k));
+      } else if(outPal && y >= 21 && y <= 34 && b >= r * 0.9 && (r+g+b)/3 > 38 && (r+g+b)/3 < 190){
+        // Abrigo/chaqueta del torso
+        const c = (r+g+b)/3 < 95 ? outPal.coatSh : outPal.coat;
         frame.data[i]=c[0]; frame.data[i+1]=c[1]; frame.data[i+2]=c[2];
       }
     }
     cc.putImageData(frame,0,0);
     this.tintedCache[key]=cv;
     return cv;
+  },
+  // Dibuja accesorios de cabeza anclados exactamente a la coronilla real del PNG (sin flotar)
+  drawAnchoredHat(ctx, cx, footY, hatId, emotion, s, state){
+    const crownY = Math.round(footY - (state === 'crouch' ? 19 : 26) * s);
+    const p = Math.max(1, Math.round(s));
+    const P = PALETTES[emotion] || PALETTES.ira;
+    ctx.save();
+    if(hatId === 'cap'){
+      ctx.fillStyle = '#2d3d4a';
+      ctx.fillRect(cx - 6*p, crownY - 2*p, 12*p, 3*p);
+      ctx.fillStyle = '#dfbf7b';
+      ctx.fillRect(cx - 5*p, crownY - 3*p, 10*p, 1*p);
+      ctx.fillStyle = '#1b262e';
+      ctx.fillRect(cx - 2*p, crownY, 10*p, 1*p);
+    } else if(hatId === 'beanie'){
+      ctx.fillStyle = P.trim || '#c97b59';
+      ctx.fillRect(cx - 6*p, crownY - 3*p, 12*p, 4*p);
+      ctx.fillStyle = '#efe6d2';
+      ctx.fillRect(cx - 6*p, crownY, 12*p, 1*p);
+      ctx.fillRect(cx - 1*p, crownY - 5*p, 3*p, 2*p);
+    } else if(hatId === 'flower'){
+      ctx.fillStyle = '#6ea082';
+      ctx.fillRect(cx + 2*p, crownY - 1*p, 3*p, 2*p);
+      ctx.fillStyle = '#e59a8e';
+      ctx.fillRect(cx + 3*p, crownY - 4*p, 3*p, 3*p);
+      ctx.fillStyle = '#f2d388';
+      ctx.fillRect(cx + 4*p, crownY - 3*p, 1*p, 1*p);
+    } else if(hatId === 'crown'){
+      ctx.fillStyle = '#dfbf7b';
+      ctx.fillRect(cx - 5*p, crownY - 2*p, 10*p, 2*p);
+      ctx.fillRect(cx - 5*p, crownY - 4*p, 2*p, 2*p);
+      ctx.fillRect(cx - 1*p, crownY - 5*p, 2*p, 3*p);
+      ctx.fillRect(cx + 3*p, crownY - 4*p, 2*p, 2*p);
+      ctx.fillStyle = '#d67e67';
+      ctx.fillRect(cx - 1*p, crownY - 2*p, 2*p, 1*p);
+    } else if(hatId === 'halo'){
+      ctx.strokeStyle = '#f0dba0';
+      ctx.lineWidth = Math.max(1, p);
+      ctx.beginPath();
+      ctx.ellipse(cx, crownY - 5*p, 6*p, 2*p, 0, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.restore();
   },
 
   flashCache: {},
@@ -262,7 +339,7 @@ const NARA_PNG = {
       if(fx.bob) ctx.translate(0, -fx.bob * s);
     }
 
-    const colored = this.getEmotionImage(img, anim.src, dir, fi, emotion);
+    const colored = this.getEmotionImage(img, anim.src, dir, fi, emotion, acc);
     ctx.drawImage(colored, dx, dy, drawW, drawH);
     if(fx && fx.hitFlashColor && fx.hitFlashAlpha > 0){
       const flashCv = this.getFlashImage(colored, anim.src, dir, fi, fx.hitFlashColor);
@@ -274,12 +351,9 @@ const NARA_PNG = {
       }
     }
 
-    // ===== Gorro (si lleva) — v9.3: pasa las métricas PNG (48x48,
-    // baseline 38) para que drawHat lo ubique correctamente =====
-    // Dibujado ANTES del ctx.restore() para que comparta alpha y
-    // transformaciones del personaje (squash/tilt/bob).
+    // Gorro anclado con precisión a la coronilla real del PNG (sin flotar)
     if(acc && acc.hat && acc.hat !== 'none'){
-      drawHat(ctx, cx, footY, acc.hat, emotion, s, this.frameW, this.baseline);
+      this.drawAnchoredHat(ctx, cx, footY, acc.hat, emotion, s, state);
     }
 
     ctx.restore();

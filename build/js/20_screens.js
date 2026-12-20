@@ -12,7 +12,120 @@ function hideAllOverlays(){
   // de que el usuario ya haya decidido ir a otra.
   if(typeof cancelPendingScreenTimers === 'function') cancelPendingScreenTimers();
   if(typeof stopCreditsRoll==='function') stopCreditsRoll();
+  if(typeof stopMainMenuBackdrop==='function') stopMainMenuBackdrop();
+  if(typeof stopCustomizePreview==='function') stopCustomizePreview();
+  const loreOv = document.getElementById('loreFragmentOverlay');
+  if(loreOv) loreOv.remove();
   document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
+}
+
+let _menuBgRaf = null;
+function stopMainMenuBackdrop(){
+  if(_menuBgRaf){ cancelAnimationFrame(_menuBgRaf); _menuBgRaf = null; }
+}
+function drawMainMenuBackdrop(nowSec){
+  const cv = document.getElementById('menuBgCanvas');
+  if(!cv) return;
+  const c2 = cv.getContext('2d');
+  c2.imageSmoothingEnabled = false;
+  const W = cv.width, H = cv.height;
+  // Cielo nocturno liminal en bandas limpias pixel-art
+  c2.fillStyle = '#0a0f18'; c2.fillRect(0, 0, W, H);
+  c2.fillStyle = '#0f1724'; c2.fillRect(0, Math.floor(H*0.26), W, Math.floor(H*0.30));
+  c2.fillStyle = '#151f2f'; c2.fillRect(0, Math.floor(H*0.56), W, Math.floor(H*0.24));
+  c2.fillStyle = '#101723'; c2.fillRect(0, Math.floor(H*0.80), W, Math.ceil(H*0.20));
+
+  // Estrellas con parpadeo determinista
+  for(let i=0; i<64; i++){
+    const sx = (i * 73 + 17) % W;
+    const sy = (i * 37 + 9) % Math.floor(H * 0.56);
+    const pulse = 0.28 + 0.52 * (0.5 + 0.5 * Math.sin(nowSec * 1.5 + i * 1.7));
+    c2.fillStyle = (i % 5 === 0)
+      ? `rgba(224,188,118,${pulse.toFixed(2)})`
+      : (i % 7 === 0 ? `rgba(126,196,207,${pulse.toFixed(2)})` : `rgba(228,224,212,${(pulse*0.8).toFixed(2)})`);
+    const sz = (i % 9 === 0) ? 2 : 1;
+    c2.fillRect(sx, sy, sz, sz);
+  }
+
+  // Horizonte de edificios distantes con ventanas cálidas
+  for(let i=0; i<12; i++){
+    const bw = 26 + ((i * 19) % 28);
+    const bh = 28 + ((i * 23) % 44);
+    const bx = i * 42 - 6;
+    const by = Math.floor(H * 0.74) - bh;
+    c2.fillStyle = '#111926';
+    c2.fillRect(bx, by, bw, bh);
+    c2.fillStyle = '#1a2536';
+    c2.fillRect(bx, by, bw, 2);
+    for(let wy = by + 6; wy < by + bh - 6; wy += 9){
+      for(let wx = bx + 4; wx < bx + bw - 5; wx += 8){
+        if(((wx + wy + i) % 5) === 0){
+          c2.fillStyle = ((wx + i) % 2 === 0) ? 'rgba(226,182,89,0.45)' : 'rgba(126,196,207,0.28)';
+          c2.fillRect(wx, wy, 3, 4);
+        }
+      }
+    }
+  }
+
+  // Viaducto del Andén Cero
+  const vy = Math.floor(H * 0.76);
+  c2.fillStyle = '#0d131d';
+  c2.fillRect(0, vy, W, 6);
+  c2.fillStyle = '#263447';
+  c2.fillRect(0, vy, W, 2);
+  for(let px = 18; px < W; px += 64){
+    c2.fillStyle = '#0b1018';
+    c2.fillRect(px, vy + 6, 12, H - vy);
+    c2.fillStyle = '#1c2635';
+    c2.fillRect(px + 2, vy + 6, 2, H - vy);
+  }
+
+  // Tren espectral cruzando suavemente el viaducto
+  const trainW = 164;
+  const tx = Math.floor(((nowSec * 22) % (W + trainW + 80)) - trainW - 20);
+  c2.fillStyle = '#1e2b3a';
+  c2.fillRect(tx, vy - 14, trainW, 13);
+  c2.fillStyle = '#4e6378';
+  c2.fillRect(tx, vy - 15, trainW, 2);
+  for(let w = 0; w < 6; w++){
+    const wx = tx + 10 + w * 25;
+    c2.fillStyle = 'rgba(235,196,112,0.85)';
+    c2.fillRect(wx, vy - 11, 16, 6);
+    c2.fillStyle = 'rgba(235,196,112,0.12)';
+    c2.fillRect(wx - 2, vy - 13, 20, 10);
+  }
+  // Haz frontal de luz del tren
+  c2.fillStyle = 'rgba(235,196,112,0.14)';
+  c2.beginPath();
+  c2.moveTo(tx + trainW, vy - 8);
+  c2.lineTo(tx + trainW + 52, vy - 18);
+  c2.lineTo(tx + trainW + 52, vy + 2);
+  c2.closePath();
+  c2.fill();
+
+  // Faroles cálidos del andén en primer plano (izquierda y derecha)
+  for(const lx of [34, W - 40]){
+    c2.fillStyle = '#1a2330';
+    c2.fillRect(lx + 2, vy - 26, 2, 26);
+    c2.fillStyle = '#e2b659';
+    c2.fillRect(lx, vy - 30, 6, 6);
+    const glowR = 16 + Math.sin(nowSec * 2.2 + lx) * 2;
+    c2.fillStyle = 'rgba(226,182,89,0.12)';
+    c2.beginPath();
+    c2.arc(lx + 3, vy - 27, glowR, 0, Math.PI * 2);
+    c2.fill();
+  }
+
+  // Motas luminosas flotando hacia arriba (4 emociones)
+  const moteCols = ['#e0684a', '#6fb3a9', '#9c8ac4', '#c9b86e'];
+  for(let i=0; i<16; i++){
+    const mx = Math.floor(((i * 39 + nowSec * (4 + (i % 3))) % W));
+    const my = Math.floor(H - (((i * 29 + nowSec * (8 + (i % 4) * 3)) % (H * 0.72))));
+    c2.fillStyle = moteCols[i % 4];
+    c2.globalAlpha = 0.25 + 0.25 * Math.sin(nowSec * 2 + i);
+    c2.fillRect(mx, my, 2, 2);
+  }
+  c2.globalAlpha = 1;
 }
 
 let _creditsTimer=null,_creditsLastTime=0,_creditsPauseUntil=0,_creditsSpeed=1,_creditsPaused=false,_creditsBgRaf=null;
@@ -102,7 +215,34 @@ function showMainMenu(){
   document.getElementById('hud').style.display = 'none';
   document.getElementById('p2Hud').classList.remove('show');
   if(typeof updateComboHUD === 'function') updateComboHUD();
-  document.getElementById('mainMenu').classList.add('show');
+  const menuEl = document.getElementById('mainMenu');
+  if(menuEl) menuEl.classList.add('show');
+
+  // Mostrar botón CONTINUAR cuando exista progreso guardado
+  const btnContinue = document.getElementById('btnContinue');
+  const btnPlay = document.getElementById('btnPlay');
+  const completedCount = (Game.completedLevels || []).filter(k => LEVELS[k] && !LEVELS[k].isSecret).length;
+  const hasProgress = completedCount > 0 || (Game.unlockedLevels && Game.unlockedLevels.length > 1) || !!localStorage.getItem('emoShift_v3_storySeen');
+  if(btnContinue){
+    if(hasProgress){
+      btnContinue.style.display = '';
+      btnContinue.textContent = completedCount > 0 ? `CONTINUAR · ${completedCount}/24` : 'CONTINUAR VIAJE';
+      btnContinue.classList.add('focused');
+      if(btnPlay){ btnPlay.textContent = 'NUEVA PARTIDA'; btnPlay.classList.remove('focused'); }
+    } else {
+      btnContinue.style.display = 'none';
+      if(btnPlay){ btnPlay.textContent = 'INICIAR VIAJE'; btnPlay.classList.add('focused'); }
+    }
+  }
+
+  // Arrancar fondo animado de la estación nocturna
+  stopMainMenuBackdrop();
+  const tickMenuBg = (now) => {
+    if(!menuEl || !menuEl.classList.contains('show')){ _menuBgRaf = null; return; }
+    drawMainMenuBackdrop(now * 0.001);
+    _menuBgRaf = requestAnimationFrame(tickMenuBg);
+  };
+  _menuBgRaf = requestAnimationFrame(tickMenuBg);
   Audio.startMusic('menu');
 }
 

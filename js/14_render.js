@@ -847,6 +847,23 @@ function drawEchoes(){
       drawEcoGhost(e, sx, sy);
     }
   }
+  // Proyectiles de enemigos a distancia (Centella) y ondas de élite (Centinela)
+  if(Game.enemyProjectiles && Game.enemyProjectiles.length){
+    for(const pr of Game.enemyProjectiles){
+      const px = pr.x - Game.camera.x, py = pr.y - Game.camera.y;
+      ctx.save();
+      ctx.fillStyle = pr.color || '#f0c46b';
+      ctx.globalAlpha = 0.28;
+      ctx.beginPath(); ctx.arc(px, py, pr.r + 4, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff5dc';
+      ctx.fillRect(px - pr.r/2, py - pr.r/2, pr.r, pr.r);
+      ctx.strokeStyle = pr.color || '#f0c46b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px - pr.r/2 - 1, py - pr.r/2 - 1, pr.r + 2, pr.r + 2);
+      ctx.restore();
+    }
+  }
 }
 
 // Criatura con sprite real: animación por frames, volteo según dirección,
@@ -881,13 +898,87 @@ function drawEnemyCreature(e, sx, sy){
   // v13.0 — las criaturas terrestres rediseñadas usan sus secuencias PNG
   // completas. Los voladores mantienen el sprite procedural lateral de
   // siempre; faltantes de PNG vuelven al RLE original.
-  const newDrawn = (typeof ENEMY_PX_SPRITES !== 'undefined' && ENEMY_PX_SPRITES.tryDraw) ?
-    ENEMY_PX_SPRITES.tryDraw(ctx, e, sx, sy, drawH, drawW, e.dir > 0) : false;
-  if(!newDrawn){
-    const pngDrawn = (typeof ENEMY_PNG !== 'undefined' && ENEMY_PNG.tryDraw) ?
-      ENEMY_PNG.tryDraw(ctx, e, sx, sy, drawH, drawW, e.dir > 0) : false;
-    if(!pngDrawn){
-      drawSpeciesFrame(def.key, idx, sx - drawW/2, spriteY + (isFly ? bob : 0), drawW, drawH, e.dir > 0);
+  // Contraste figura/fondo discreto: evita que criaturas oscuras se pierdan en edificios nocturnos
+  ctx.save();
+  ctx.globalAlpha = e.variant === 'centinela' ? 0.24 : 0.16;
+  ctx.fillStyle = e.variant === 'centella' ? '#f0c46b' : (e.variant === 'centinela' ? '#d67e67' : '#d8d2be');
+  ctx.beginPath();
+  ctx.ellipse(sx, spriteY + (isFly ? bob : 0) + drawH * 0.56, drawW * 0.48, drawH * 0.42, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  if(e.variant === 'centella'){
+    // Sprite pixel-art propio de Centella (orbe de señal con alas de cobre)
+    const cy = spriteY + bob + drawH / 2;
+    const flap = Math.sin(Game.time * 0.28 + e.phase) * 4;
+    ctx.save();
+    ctx.fillStyle = '#8b5e3c';
+    ctx.fillRect(sx - 13, cy - 4 + flap, 7, 4);
+    ctx.fillRect(sx + 6, cy - 4 - flap, 7, 4);
+    ctx.fillStyle = '#2d2438';
+    ctx.fillRect(sx - 7, cy - 7, 14, 14);
+    ctx.strokeStyle = '#dfbf7b';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(sx - 7, cy - 7, 14, 14);
+    ctx.fillStyle = e.telegraph > 0 ? '#fff5dc' : '#f0c46b';
+    ctx.fillRect(sx - 3, cy - 3, 6, 6);
+    ctx.restore();
+  } else if(e.variant === 'centinela'){
+    // Sprite pixel-art propio de Centinela (guardián acorazado 3 HP)
+    const cy = footY - 30;
+    ctx.save();
+    ctx.fillStyle = e.hurtCd > 14 ? '#fff5dc' : '#3a2d33';
+    ctx.fillRect(sx - 13, cy, 26, 28);
+    ctx.fillStyle = '#6c5150';
+    ctx.fillRect(sx - 11, cy + 2, 22, 10);
+    ctx.fillStyle = '#dfbf7b';
+    ctx.fillRect(sx - 8, cy + 6, 16, 3); // visor dorado
+    ctx.fillStyle = '#d67e67';
+    ctx.fillRect(sx - 4, cy - 5, 8, 5); // cresta élite
+    ctx.strokeStyle = '#d67e67';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(sx - 13, cy, 26, 28);
+    ctx.restore();
+  } else {
+    const newDrawn = (typeof ENEMY_PX_SPRITES !== 'undefined' && ENEMY_PX_SPRITES.tryDraw) ?
+      ENEMY_PX_SPRITES.tryDraw(ctx, e, sx, sy, drawH, drawW, e.dir > 0) : false;
+    if(!newDrawn){
+      const pngDrawn = (typeof ENEMY_PNG !== 'undefined' && ENEMY_PNG.tryDraw) ?
+        ENEMY_PNG.tryDraw(ctx, e, sx, sy, drawH, drawW, e.dir > 0) : false;
+      if(!pngDrawn){
+        drawSpeciesFrame(def.key, idx, sx - drawW/2, spriteY + (isFly ? bob : 0), drawW, drawH, e.dir > 0);
+      }
+    }
+  }
+
+  // Escudo frontal de Ferrus (lectura clara de defensa frontal)
+  if(e.variant === 'ferrus' && e._emotionalBehavior !== 'cooled'){
+    ctx.save();
+    const shX = sx + e.dir * (drawW * 0.44);
+    ctx.fillStyle = '#dfbf7b';
+    ctx.fillRect(shX - 2, footY - 20, 4, 18);
+    ctx.restore();
+  }
+  // Aviso previo visual (telegraph) para Centella, Centinela y Brasita
+  if(e.telegraph > 0){
+    ctx.save();
+    const pulse = 0.45 + 0.45 * Math.sin(Game.time * 0.5);
+    ctx.strokeStyle = e.variant === 'centinela' ? '#d67e67' : '#f0dba0';
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = pulse;
+    ctx.beginPath();
+    ctx.arc(sx, sy, (e.variant === 'centinela' ? 22 : 16) + (32 - Math.min(32, e.telegraph)) * 0.25, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  // Barra de vida de 3 pips para enemigos de élite (Centinela)
+  if((e.maxHp || 1) > 1){
+    const bw = 28, bx = sx - bw / 2, by = footY - drawH - 9;
+    ctx.fillStyle = '#0d1419';
+    ctx.fillRect(bx - 1, by - 1, bw + 2, 6);
+    for(let hi = 0; hi < e.maxHp; hi++){
+      ctx.fillStyle = hi < (e.hp || 0) ? '#dfbf7b' : '#354147';
+      ctx.fillRect(bx + hi * 9 + 1, by, 7, 4);
     }
   }
 

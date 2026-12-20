@@ -7,8 +7,10 @@
     "dev": "node server.js",
     "start": "node server.js",
     "check:js": "node scripts/sync-build.mjs --check-only",
+    "verify:build": "node scripts/sync-build.mjs --check-only",
     "build:web": "node scripts/sync-build.mjs",
     "build": "node scripts/sync-build.mjs",
+    "package:itch": "node scripts/package-itch.mjs",
     "lint": "node scripts/sync-build.mjs --check-only"
   },
   "dependencies": {

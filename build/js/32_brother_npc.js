@@ -62,126 +62,156 @@ const BrotherNPC = {
   levelKey: null,
 };
 
-// ---------------- DIÁLOGOS CONTEXTUALES ----------------
-// v11 — Voz del hermano según referencias indie: recuerdos compartidos,
-// bromas entre hermanos, evasión de temas dolorosos, pistas jugables
-// sólo cuando hacen falta. Nada de frases crípticas en cada línea.
+// ---------------- PERFILES DE ALMAS DEL ANDÉN CERO (4 VOCES) ----------------
+// Cada estación con tile 'Q' alberga un habitante o eco con voz propia,
+// paleta de aura, insignia sobre la cabeza y memoria de las decisiones de Nara.
+const NPC_SOUL_BY_LEVEL = {
+  L1:  'tomas',
+  L4:  'tomas',
+  L10: 'tomas',
+  L20: 'tomas',
+  L24: 'tomas',
+  L15: 'relojero',
+  L13: 'relojero',
+  L7:  'lira',
+  L16: 'lira',
+  L11: 'maquinista',
+  S5:  'maquinista',
+};
+
+const NPC_SOUL_META = {
+  tomas:      { id:'tomas',      name:'ECO DE TOMÁS',    short:'ECO DE TOMÁS',   aura:'#7ec4cf', badge:'#9ad7e0', symbol:'♪' },
+  relojero:   { id:'relojero',   name:'DON AURELIO',     short:'DON AURELIO',    aura:'#e2b659', badge:'#f4d37c', symbol:'◷' },
+  lira:       { id:'lira',       name:'LIRA',            short:'LIRA',           aura:'#c792ea', badge:'#dfb8f7', symbol:'◈' },
+  maquinista: { id:'maquinista', name:'EL MAQUINISTA',   short:'EL MAQUINISTA',  aura:'#d97757', badge:'#f09a7a', symbol:'❖' },
+};
+
+function getCurrentNPCSoul(levelKey){
+  const id = NPC_SOUL_BY_LEVEL[levelKey || BrotherNPC.levelKey] || 'tomas';
+  return NPC_SOUL_META[id] || NPC_SOUL_META.tomas;
+}
+
+// ---------------- DIÁLOGOS CONTEXTUALES (CANON SECCIÓN 1) ----------------
+// 4 voces diferenciadas: Eco de Tomás (vínculo cálido a través de la cinta),
+// Don Aurelio (relojero nostálgico), Lira (pasajera temerosa y observadora),
+// El Maquinista Silencioso (guardián sobrio del umbral entre vida y muerte).
 const BROTHER_DIALOGUES = {
   L1: {
     first: [
-      {speaker:'RECUERDO DE TOMÁS', text:'¿Esa cinta sonaba igual que antes? Siempre se comía las eses.'},
-      {speaker:'NARA',    text:'Todavía la guardo en el mismo bolsillo. El izquierdo.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Claro, el izquierdo. Donde no se te caiga al correr... aunque corras poco.'},
-      {speaker:'NARA',    text:'Yo no corro poco. Yo corro con estilo.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Antes de seguir: no soy tu hermano aquí y ahora. Soy una parte de lo que vivieron. El Tomás real está en el hospital, recibiendo ayuda.'},
-      {speaker:'NARA', text:'¿Y si no sé cómo acercarme?'},
-      {speaker:'RECUERDO DE TOMÁS', text:'No tienes que resolverlo sola ni encontrar las palabras perfectas. Caminemos hasta que puedas elegir las tuyas.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Sigue las vías, estrella fugaz. Los fragmentos recuerdan lo bueno y lo difícil.'},
+      {speaker:'ECO DE TOMÁS', text:'¿Escuchas ese zumbido bajito al inicio de la canción? Siempre se comía las eses de la cinta vieja.'},
+      {speaker:'NARA', text:'¿Tomás? ¿Qué hago aquí? Lo último que recuerdo fue la lluvia y las luces en la avenida.'},
+      {speaker:'ECO DE TOMÁS', text:'Escúchame despacio, Nara. Tu cuerpo está en el hospital, en coma. El Tomás real está junto a tu cama; te puso unos auriculares con nuestra cinta.'},
+      {speaker:'NARA', text:'Entonces tú no eres…'},
+      {speaker:'ECO DE TOMÁS', text:'Soy el eco que viaja con la música y nuestros recuerdos. No sé todo lo que pasa allá afuera ni puedo decidir por ti, pero no te dejaré caminar sola.'},
+      {speaker:'ECO DE TOMÁS', text:'Esto es El Andén Cero. Sigue las vías, recoge tus recuerdos y usa Ira (1) + Dash (SHIFT) si una barrera bloquea el paso.'},
     ],
     repeat: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Soy un recuerdo; no puedo saber qué siente él ahora. Pero sí recuerdo que nunca te dejaba cruzar sola un pasillo oscuro.'},
-      {speaker:'NARA',    text:'¿Me estás cuidando o te estás riendo?'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Las dos cosas. Así éramos.'},
+      {speaker:'ECO DE TOMÁS', text:'Mientras la cinta siga girando en tus auriculares, mi voz podrá alcanzarte en algunos andenes.'},
+      {speaker:'NARA', text:'Gracias por quedarte cerca, aunque solo seas un eco.'},
+      {speaker:'ECO DE TOMÁS', text:'Siempre te acompaño a cruzar los pasillos oscuros, estrella fugaz.'},
     ],
   },
   L4: {
     first: [
-      {speaker:'RECUERDO DE TOMÁS', text:'¿Te acuerdas del charco de la azotea? Yo decía que era un mar.'},
-      {speaker:'NARA',    text:'Y yo decía que eso era una excusa para no secarlo.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Flota con Calma aquí. El recuerdo conserva el charco y la risa; no tiene que borrar las discusiones.'},
+      {speaker:'ECO DE TOMÁS', text:'¿Te acuerdas del charco en la azotea? Yo juraba que era un mar y tú me obligabas a hacer barquitos de papel.'},
+      {speaker:'NARA', text:'Ese día no hubo gritos en casa. Solo lluvia y risas.'},
+      {speaker:'ECO DE TOMÁS', text:'Por eso la Calma (2) te mantiene a flote aquí. Recordar lo bueno no borra lo difícil, pero te recuerda por qué vale la pena respirar.'},
     ],
     repeat: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Calma no es quedarse quieto. Es dejar que la corriente haga la mitad del trabajo.'},
+      {speaker:'ECO DE TOMÁS', text:'Con Calma (2) flotas sobre el agua y caes más suave. Si calientas una válvula con Ira, el vapor te eleva.'},
     ],
   },
   L7: {
     first: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Aquí las cosas que no miraste se ponen visibles. No pasa nada, mira despacio.'},
-      {speaker:'NARA',    text:'¿Tú también dejaste cosas sin mirar?'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Todos. Por eso el Miedo sirve: enseña dónde poner el pie, no dónde esconderse.'},
+      {speaker:'LIRA', text:'Shhh… si caminas tan rápido no ves los escalones que desaparecen.'},
+      {speaker:'NARA', text:'¿Quién eres? No te había visto en el andén anterior.'},
+      {speaker:'LIRA', text:'Soy Lira. Llevo mucho tiempo mirando estos cables nocturnos sin atreverme a cruzar. Aquí arriba, lo que te asusta también puede sostenerte.'},
+      {speaker:'NARA', text:'¿El miedo sirve para avanzar?'},
+      {speaker:'LIRA', text:'Cuando activas Miedo (3), los puentes invisibles se iluminan. A veces reconocer que algo asusta es lo único que te impide caer al vacío.'},
     ],
     repeat: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Pulsa 3 y las plataformas ocultas aparecen. Parpadean, pero aguantan.'},
+      {speaker:'LIRA', text:'Pulsa 3 para revelar las plataformas ocultas y ver venir a los enemigos que caen desde lo alto.'},
     ],
   },
   L10: {
     first: [
-      {speaker:'RECUERDO DE TOMÁS', text:'¿Sabes qué me gusta de este recuerdo? El viento nos despeinaba igual. No puedo prometerte cómo se siente él ahora.'},
-      {speaker:'NARA',    text:'El doble salto me debe algo después de todas esas caídas.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Con Alegría salta dos veces. Confía en la segunda, aunque no veas dónde caes.'},
+      {speaker:'ECO DE TOMÁS', text:'El viento de aquí arriba despeina igual que en la terraza donde volábamos cometas de plástico.'},
+      {speaker:'NARA', text:'A veces me da rabia pensar en lo que quedó roto en casa… y luego recuerdo estas tardes y todo se mezcla.'},
+      {speaker:'ECO DE TOMÁS', text:'Es normal que se mezcle. Con Alegría (4) tienes doble salto y aprovechas las corrientes ascendentes. Confía en el segundo impulso.'},
     ],
     repeat: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Las corrientes suben más si entras por el centro. Lo aprendí cayendo, obviamente.'},
+      {speaker:'ECO DE TOMÁS', text:'Con Alegría (4) también rebotas mucho más alto sobre los farolines flotantes y recargas tu dash aéreo.'},
     ],
   },
   L13: {
     first: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Cada puerta pide una llave distinta. Pero un recuerdo no tiene todas las respuestas de una persona.'},
-      {speaker:'NARA',    text:'¿Y si no soy ninguna de esas llaves?'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Entonces la puerta se equivoca, no tú. Pisa el botón y comprobarás que cede.'},
+      {speaker:'DON AURELIO', text:'Otra viajera en la estación de los reflejos… ¿Vienes a arreglar un minuto pasado o a aprender a soltarlo?'},
+      {speaker:'NARA', text:'Los espejos muestran cosas que preferiría olvidar.'},
+      {speaker:'DON AURELIO', text:'Los relojes se rompen cuando uno intenta girar las agujas hacia atrás, muchacha. Pisa el interruptor y mira de frente lo que se abre.'},
     ],
     repeat: [
-      {speaker:'RECUERDO DE TOMÁS', text:'El cristal se rompe si te detienes. En este nivel y en la vida, pero aquí es más rápido.'},
+      {speaker:'DON AURELIO', text:'El cristal frágil cede si te quedas quieta demasiado tiempo. Igual que el pasado cuando lo miras sin avanzar.'},
     ],
   },
   L15: {
     first: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Este depósito guarda las palabras que ninguno supo usar aquella noche. Recordarlo no significa justificarlo.'},
-      {speaker:'NARA',    text:'No cambiaste de tema esa vez. Simplemente te fuiste.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Lo sé. Guarda este recuerdo por mí: ahora sí puedo mirarlo.'},
+      {speaker:'DON AURELIO', text:'Buenas noches, pequeña. Soy Aurelio, relojero de oficio. Llevo años ajustando estas tuberías para conservar una tarde de domingo que ya pasó.'},
+      {speaker:'NARA', text:'¿Usted también está atrapado en El Andén Cero?'},
+      {speaker:'DON AURELIO', text:'Todos los que habitamos este umbral dejamos una pregunta abierta. Si calientas las válvulas con Ira y flotas con Calma, el vapor te llevará más alto.'},
     ],
     repeat: [
-      {speaker:'RECUERDO DE TOMÁS', text:'El vapor de las válvulas empuja con Calma. Recuerda: primero Ira calienta, luego flota.'},
+      {speaker:'DON AURELIO', text:'Primero Ira para despertar la válvula; luego Calma para dejarte llevar por el vapor. El tiempo también tiene su ritmo.'},
     ],
   },
   L11: {
     first: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Desde esta cumbre se ven varios caminos hacia adelante. No hace falta elegir el más corto ni el más duro para que cuente.'},
-      {speaker:'NARA', text:'¿Y si todavía no estoy lista para llegar a La Voz Original?'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Entonces puedes tomar el desvío por lo pendiente y caminar a tu ritmo. Yo solo guardo lo que vivimos; el paso lo decides tú.'},
+      {speaker:'EL MAQUINISTA', text:'Has llegado a la cumbre, Nara. Desde aquí se ven las vías que llevan directo a La Voz Original y los desvíos hacia lo que aún dejaste pendiente.'},
+      {speaker:'NARA', text:'¿Usted conduce el tren que saca a las almas de aquí?'},
+      {speaker:'EL MAQUINISTA', text:'Yo solo mantengo limpias las señales. El Andén Cero existe entre la vida y la muerte para que cada alma mire su historia sin engaños y decida por sí misma.'},
+      {speaker:'EL MAQUINISTA', text:'Ningún amor de afuera puede elegir en tu lugar; solo puede alumbrar el andén mientras tú tomas tu decisión.'},
     ],
     repeat: [
-      {speaker:'RECUERDO DE TOMÁS', text:'En la cumbre las cuatro emociones trabajan juntas: recuerda que los resortes y corrientes recargan tu dash aéreo.'},
+      {speaker:'EL MAQUINISTA', text:'Si tomas la ruta hacia lo pendiente (L19–L24) o exploras los recuerdos ocultos, comprenderás mejor lo que aguarda tras La Voz Original.'},
     ],
   },
   L16: {
     first: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Debajo de estos jardines hay cosas que evitábamos mirar. No tienes que bajar hasta que estés lista.'},
-      {speaker:'NARA',    text:'¿Me protegías de una caída o de la verdad?'},
-      {speaker:'RECUERDO DE TOMÁS', text:'De las dos. Ya estás grande: mira abajo cuando quieras, con Miedo puesto.'},
+      {speaker:'LIRA', text:'Este jardín crece entre rieles viejos. Pensé que después de tanto dolor nada podía volver a brotar aquí.'},
+      {speaker:'NARA', text:'Mi mamá cuidaba plantas pequeñas en la ventana incluso en los días peores.'},
+      {speaker:'LIRA', text:'Entonces ya entiendes el secreto del jardín: cuidar algo vivo no borra las cicatrices, pero te recuerda que sigues aquí.'},
     ],
     repeat: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Los resortes no muerden. Bueno, la primera vez uno me mordió el orgullo.'},
+      {speaker:'LIRA', text:'Si te acercas al borde con Miedo activo, verás senderos que casi nadie nota. Y los resortes te impulsan sin lastimarte.'},
     ],
   },
   L20: {
     first: [
-      {speaker:'RECUERDO DE TOMÁS', text:'El zumbido de la máquina de café… qué curioso cómo el recuerdo conserva hasta eso.'},
-      {speaker:'NARA', text:'Afuera el hospital está igual de silencioso. A veces siento que tendría que estar haciendo algo más.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'No eres la doctora ni tienes que arreglarlo sola. Esperar acompañada y pedir ayuda a tía Clara también es cuidar.'},
+      {speaker:'ECO DE TOMÁS', text:'¿Escuchas ese pitido suave entre canciones? Es el monitor del hospital. Tu hermano no se ha movido de la silla desde ayer.'},
+      {speaker:'NARA', text:'Siento culpa de que esté pasando tanto miedo por mi accidente.'},
+      {speaker:'ECO DE TOMÁS', text:'No fue tu culpa, Nara. Que te atropellaran no es un castigo ni una deuda tuya. Él está ahí porque te quiere, no para cobrarte nada.'},
     ],
     repeat: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Aquí el camino respira más despacio. Usa Calma si necesitas tomar aire entre saltos.'},
+      {speaker:'ECO DE TOMÁS', text:'Tómate un respiro aquí. Incluso el camino de vuelta necesita pausas.'},
     ],
   },
   L24: {
     first: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Ya casi llegas al final de este andén. Después de la puerta, lo que sigue ya no es un recuerdo mío.'},
-      {speaker:'NARA', text:'Me da un poco de miedo volver a la llamada real y no saber qué decir.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'No puedo saber qué siente él hoy en el hospital. Pero sí recuerdo que con un "hola" siempre encontrábamos por dónde empezar.'},
+      {speaker:'ECO DE TOMÁS', text:'Este es el último andén antes de La Voz Original. Después de esa puerta, la decisión será completamente tuya.'},
+      {speaker:'NARA', text:'Me da miedo despertar y que los problemas de casa sigan existiendo.'},
+      {speaker:'ECO DE TOMÁS', text:'Seguirán existiendo, y no tienes que resolverlos sola ni hoy mismo. Pero también existen límites, ayuda real y días que todavía no has vivido.'},
     ],
     repeat: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Cuando cruces hacia La Voz Original, recuerda que ninguna emoción sobra y ninguna manda sola.'},
+      {speaker:'ECO DE TOMÁS', text:'Cuando cruces hacia La Voz Original, recuerda: ninguna emoción sobra y ninguna manda sola.'},
     ],
   },
   S5: {
     first: [
-      {speaker:'RECUERDO DE TOMÁS', text:'¿Ves las gotas bajando por la tubería? De niña decías que parecían el mapa de un tren secreto.'},
-      {speaker:'NARA', text:'Y tú me seguías la corriente hasta que salía el bus.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Algunas pistas no necesitan explicación grande: basta con seguir el rastro con calma.'},
+      {speaker:'EL MAQUINISTA', text:'Pocas almas descienden hasta las Raíces del Prisma. Aquí se mezclan las señales de todos los que aún escuchan una voz desde el mundo vivo.'},
+      {speaker:'NARA', text:'¿La música de Tomás es lo único que me mantiene conectada?'},
+      {speaker:'EL MAQUINISTA', text:'La cinta tendió el puente, Nara. Pero quien caminó cada tramo y escuchó a quienes sufrían aquí fuiste tú. Eso cambia la frecuencia del umbral.'},
     ],
     repeat: [
-      {speaker:'RECUERDO DE TOMÁS', text:'En estas raíces el agua y el vapor hacen el camino. Ira calienta la válvula; Calma te eleva.'},
+      {speaker:'EL MAQUINISTA', text:'Las raíces guardan secretos que abren una comprensión más honda al final del viaje. Usa Ira y Calma en las válvulas para salir.'},
     ],
   },
 };
@@ -192,121 +222,121 @@ const PROGRESS_REACTIVE_DIALOGUES = {
   // Fragmentos en nivel actual
   fragments: {
     low: [ // 0-33%
-      {speaker:'RECUERDO DE TOMÁS', text:'Aún quedan muchos fragmentos por aquí. Los recuerdos no se guardan solos.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Veo que el camino empieza a brillar. Sigue recogiendo lo que dejamos atrás.'},
+      {speaker:'ECO DE TOMÁS', text:'Aún quedan muchos fragmentos por aquí. Los recuerdos no se guardan solos.'},
+      {speaker:'ECO DE TOMÁS', text:'Veo que el camino empieza a brillar. Sigue recogiendo lo que dejamos atrás.'},
     ],
     mid: [ // 34-66%
-      {speaker:'RECUERDO DE TOMÁS', text:'Más de la mitad. Cada fragmento duele menos que el anterior, ¿verdad?'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Casi lo tienes. Lo que falta está en las esquinas que no miraste.'},
+      {speaker:'ECO DE TOMÁS', text:'Más de la mitad. Cada fragmento duele menos que el anterior, ¿verdad?'},
+      {speaker:'ECO DE TOMÁS', text:'Casi lo tienes. Lo que falta está en las esquinas que no miraste.'},
     ],
     high: [ // 67-99%
-      {speaker:'RECUERDO DE TOMÁS', text:'Queda muy poco. El último siempre es el que más cuesta soltar.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Casi completo. Cuando lo termines, este recuerdo brillará distinto.'},
+      {speaker:'ECO DE TOMÁS', text:'Queda muy poco. El último siempre es el que más cuesta soltar.'},
+      {speaker:'ECO DE TOMÁS', text:'Casi completo. Cuando lo termines, este recuerdo brillará distinto.'},
     ],
     complete: [ // 100%
-      {speaker:'RECUERDO DE TOMÁS', text:'Lo hiciste. Todos los fragmentos. Ahora este lugar recuerda lo que fuimos.'},
+      {speaker:'ECO DE TOMÁS', text:'Lo hiciste. Todos los fragmentos. Ahora este lugar recuerda lo que fuimos.'},
       {speaker:'NARA',    text:'Y sin embargo, me siento igual de incompleta.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Esa sensación no se arregla con fragmentos. Se arregla con tiempo. Y él te espera al final.'},
+      {speaker:'ECO DE TOMÁS', text:'Esa sensación no se arregla con fragmentos. Se arregla con tiempo. Y él te espera al final.'},
     ],
   },
 
   // Progreso global - niveles completados
   levelsCompleted: {
     early: [ // 1-3
-      {speaker:'RECUERDO DE TOMÁS', text:'Llevas pocos niveles. El viaje empieza en la estación, no en el destino.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Los primeros pasos son los que más duelen. Pero también los que más importan.'},
+      {speaker:'ECO DE TOMÁS', text:'Llevas pocos niveles. El viaje empieza en la estación, no en el destino.'},
+      {speaker:'ECO DE TOMÁS', text:'Los primeros pasos son los que más duelen. Pero también los que más importan.'},
     ],
     mid: [ // 4-7
-      {speaker:'RECUERDO DE TOMÁS', text:'Ya has cruzado varias estaciones. El ritmo empieza a ser familiar.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'A veces pienso que el Tomás real estaría orgulloso. Otras, que solo querría que pararas a descansar.'},
+      {speaker:'ECO DE TOMÁS', text:'Ya has cruzado varias estaciones. El ritmo empieza a ser familiar.'},
+      {speaker:'ECO DE TOMÁS', text:'A veces pienso que el Tomás real estaría orgulloso. Otras, que solo querría que pararas a descansar.'},
     ],
     late: [ // 8-12
-      {speaker:'RECUERDO DE TOMÁS', text:'Casi al final. Lo que viene ahora no se resuelve con saltos ni dashes.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Has llegado lejos. Más lejos de lo que yo llegué en mi momento.'},
+      {speaker:'ECO DE TOMÁS', text:'Casi al final. Lo que viene ahora no se resuelve con saltos ni dashes.'},
+      {speaker:'ECO DE TOMÁS', text:'Has llegado lejos. Más lejos de lo que yo llegué en mi momento.'},
     ],
     final: [ // 13+
-      {speaker:'RECUERDO DE TOMÁS', text:'El último tramo. No hay más recuerdos después de este. Solo él.'},
+      {speaker:'ECO DE TOMÁS', text:'El último tramo. No hay más recuerdos después de este. Solo él.'},
       {speaker:'NARA',    text:'¿Y si no sé qué decir cuando le vea?'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Entonces no digas nada. Solo estate ahí. A veces eso es todo lo que hace falta.'},
+      {speaker:'ECO DE TOMÁS', text:'Entonces no digas nada. Solo estate ahí. A veces eso es todo lo que hace falta.'},
     ],
   },
 
   // Jefes derrotados
   bossesDefeated: {
     1: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Derrotaste al primero. El Eco Menor era solo la bienvenida. Lo que viene... pesa más.'},
+      {speaker:'ECO DE TOMÁS', text:'Derrotaste al primero. El Eco Menor era solo la bienvenida. Lo que viene... pesa más.'},
     ],
     2: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Dos jefes. El Guardián del Silencio cayó. Tu ira ya no es solo ruido; es dirección.'},
+      {speaker:'ECO DE TOMÁS', text:'Dos jefes. El Guardián del Silencio cayó. Tu ira ya no es solo ruido; es dirección.'},
     ],
     3: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Tres. El Espejo te devolvió tu propia cara. Duele verse desde fuera, ¿verdad?'},
+      {speaker:'ECO DE TOMÁS', text:'Tres. El Espejo te devolvió tu propia cara. Duele verse desde fuera, ¿verdad?'},
       {speaker:'NARA',    text:'Me vi huyendo. Me vi quedándome. Me vi eligiéndome.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Y por eso ganaste. El Espejo no se vence con fuerza. Se vence con verdad.'},
+      {speaker:'ECO DE TOMÁS', text:'Y por eso ganaste. El Espejo no se vence con fuerza. Se vence con verdad.'},
     ],
     4: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Los cuatro ecos callaron. La Corona Final ya no tiene guardianes. Solo tú y la puerta.'},
+      {speaker:'ECO DE TOMÁS', text:'Los cuatro ecos callaron. La Corona Final ya no tiene guardianes. Solo tú y la puerta.'},
       {speaker:'NARA',    text:'Todo este viaje... ¿para qué?'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Para que cuando abras esa puerta, no tengas que cargar con nada que no sea tuyo.'},
+      {speaker:'ECO DE TOMÁS', text:'Para que cuando abras esa puerta, no tengas que cargar con nada que no sea tuyo.'},
     ],
   },
 
   // Emociones desbloqueadas
   emotionsUnlocked: {
     calma: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Calma. La primera vez que flotaste fue en el charco de la azotea. Yo te empujé sin querer.'},
+      {speaker:'ECO DE TOMÁS', text:'Calma. La primera vez que flotaste fue en el charco de la azotea. Yo te empujé sin querer.'},
       {speaker:'NARA',    text:'Y yo te salpicé a propósito.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Flota de verdad esta vez. El agua recuerda quién fuimos.'},
+      {speaker:'ECO DE TOMÁS', text:'Flota de verdad esta vez. El agua recuerda quién fuimos.'},
     ],
     miedo: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Miedo. No para esconderte. Para ver lo que los demás ignoran. Las plataformas que solo existen si las miras.'},
+      {speaker:'ECO DE TOMÁS', text:'Miedo. No para esconderte. Para ver lo que los demás ignoran. Las plataformas que solo existen si las miras.'},
       {speaker:'NARA',    text:'¿Y si lo que veo no me gusta?'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Entonces el Miedo hizo su trabajo. Te avisó. Ahora decides tú.'},
+      {speaker:'ECO DE TOMÁS', text:'Entonces el Miedo hizo su trabajo. Te avisó. Ahora decides tú.'},
     ],
     alegria: [
-      {speaker:'RECUERDO DE TOMÁS', text:'Alegría. El doble salto. La vez que saltamos del columpio al mismo tiempo y reímos hasta que nos dolió el estómago.'},
+      {speaker:'ECO DE TOMÁS', text:'Alegría. El doble salto. La vez que saltamos del columpio al mismo tiempo y reímos hasta que nos dolió el estómago.'},
       {speaker:'NARA',    text:'Aterricé mal. Tú me llevaste a casa a la espalda.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Segunda oportunidad. Siempre hay una segunda oportunidad si saltas con fe.'},
+      {speaker:'ECO DE TOMÁS', text:'Segunda oportunidad. Siempre hay una segunda oportunidad si saltas con fe.'},
     ],
   },
 
   // Bestiario - especies descubiertas
   bestiary: {
     few: [ // 1-3
-      {speaker:'RECUERDO DE TOMÁS', text:'Empezaste el bestiario. Cada criatura es un recuerdo que se negó a irse.'},
+      {speaker:'ECO DE TOMÁS', text:'Empezaste el bestiario. Cada criatura es un recuerdo que se negó a irse.'},
     ],
     some: [ // 4-6
-      {speaker:'RECUERDO DE TOMÁS', text:'Medio bestiario. Ya sabes qué emoción calma a cada uno. Eso es más poder del que crees.'},
+      {speaker:'ECO DE TOMÁS', text:'Medio bestiario. Ya sabes qué emoción calma a cada uno. Eso es más poder del que crees.'},
     ],
     many: [ // 7+
-      {speaker:'RECUERDO DE TOMÁS', text:'Casi completo. Conoces a todas las sombras por su nombre. Ya no te sorprenden.'},
+      {speaker:'ECO DE TOMÁS', text:'Casi completo. Conoces a todas las sombras por su nombre. Ya no te sorprenden.'},
       {speaker:'NARA',    text:'¿Y si una de ellas soy yo?'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Entonces la conoces mejor que nadie. Y sabes exactamente cómo calmarla.'},
+      {speaker:'ECO DE TOMÁS', text:'Entonces la conoces mejor que nadie. Y sabes exactamente cómo calmarla.'},
     ],
   },
 
   // Recuerdos desbloqueados (cinemáticas de memoria)
   memoriesUnlocked: {
     few: [ // 1-3
-      {speaker:'RECUERDO DE TOMÁS', text:'Has visto algunas cinemáticas de memoria. Esos momentos... son nuestros, no solo tuyos.'},
+      {speaker:'ECO DE TOMÁS', text:'Has visto algunas cinemáticas de memoria. Esos momentos... son nuestros, no solo tuyos.'},
     ],
     some: [ // 4-7
-      {speaker:'RECUERDO DE TOMÁS', text:'Cada memoria desbloqueada es una herida que deja de sangrar. No que cicatrice: que deja de sangrar.'},
+      {speaker:'ECO DE TOMÁS', text:'Cada memoria desbloqueada es una herida que deja de sangrar. No que cicatrice: que deja de sangrar.'},
     ],
     many: [ // 8+
-      {speaker:'RECUERDO DE TOMÁS', text:'Casi todas las memorias. El álbum está lleno. Solo falta la última foto: la de hoy.'},
+      {speaker:'ECO DE TOMÁS', text:'Casi todas las memorias. El álbum está lleno. Solo falta la última foto: la de hoy.'},
     ],
   },
 
   // Fragmentos totales recogidos en toda la partida
   totalFragments: {
     milestone50: [
-      {speaker:'RECUERDO DE TOMÁS', text:'50 fragmentos. Cincuenta pedazos de nosotros que elegiste no olvidar.'},
+      {speaker:'ECO DE TOMÁS', text:'50 fragmentos. Cincuenta pedazos de nosotros que elegiste no olvidar.'},
     ],
     milestone100: [
-      {speaker:'RECUERDO DE TOMÁS', text:'100 fragmentos. Cien veces te detuviste a recoger lo que se caía. Eso cuenta más que cualquier dash.'},
+      {speaker:'ECO DE TOMÁS', text:'100 fragmentos. Cien veces te detuviste a recoger lo que se caía. Eso cuenta más que cualquier dash.'},
       {speaker:'NARA',    text:'A veces solo los recogía para no tener que mirar adelante.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'Y aun así miraste. Cada vez. Esa es la diferencia.'},
+      {speaker:'ECO DE TOMÁS', text:'Y aun así miraste. Cada vez. Esa es la diferencia.'},
     ],
   },
 };
@@ -374,21 +404,49 @@ function talkToBrother(){
   BrotherNPC.cooldown = 20;
   BrotherNPC.facing = (Player.x < BrotherNPC.x) ? -1 : 1;
 
+  const soul = getCurrentNPCSoul(BrotherNPC.levelKey);
+  if(!Game.soulsMet) Game.soulsMet = {};
+  Game.soulsMet[soul.id] = true;
+
   const dlgSet = BROTHER_DIALOGUES[BrotherNPC.levelKey];
   const talked = Game.brotherTalked && Game.brotherTalked[BrotherNPC.levelKey];
   let lines;
   if(!dlgSet){
     lines = [
-      {speaker:'RECUERDO DE TOMÁS', text:'Aparezco donde la cinta todavía suena. Soy lo que recuerdas de nosotros, no una ventana a lo que él piensa hoy.'},
-      {speaker:'NARA',    text:'No quiero despedirme de él.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'No tienes que hacerlo. Puedes acercarte cuando estés preparada y dejar que él responda a su manera.'},
+      {speaker:soul.name, text:'Aparezco donde la cinta todavía suena. Soy un eco de lo que recuerdas, no la decisión final.'},
+      {speaker:'NARA',    text:'Todavía intento entender qué me espera al salir de aquí.'},
+      {speaker:soul.name, text:'Camina a tu ritmo. Ninguna respuesta real se fuerza.'},
     ];
   } else {
-    lines = talked ? dlgSet.repeat : dlgSet.first;
+    lines = (talked ? dlgSet.repeat : dlgSet.first).slice();
   }
 
-  // v14 — Integrar diálogos reactivos al progreso
-  lines = integrateProgressDialogue(lines);
+  // Reacción a decisiones tomadas por Nara con Don Aurelio y Lira
+  if(soul.id === 'relojero' && Game.decisions && Game.decisions.relojero){
+    lines.push({
+      speaker: 'DON AURELIO',
+      text: Game.decisions.relojero === 'acompanar'
+        ? 'Aún guardo tus palabras, pequeña. A veces escuchar sin prisa devuelve el pulso a un reloj parado.'
+        : 'Seguí tu consejo y dejé que las manecillas avanzaran sin forzarlas. Duele un poco, pero ya respiro mejor.',
+    });
+  }
+  if(soul.id === 'lira' && Game.decisions && Game.decisions.lira){
+    lines.push({
+      speaker: 'LIRA',
+      text: Game.decisions.lira === 'acompanar'
+        ? 'Cruzar contigo me enseñó que el miedo no manda cuando alguien camina al lado.'
+        : 'Gracias por no presionarme. Saber que puedo tomarme mi tiempo me dio valor para dar el primer paso.',
+    });
+  }
+
+  // Integrar diálogo reactivo al progreso solo para el Eco de Tomás (para no mezclar voces)
+  if(soul.id === 'tomas'){
+    lines = integrateProgressDialogue(lines);
+  }
+
+  lines.forEach(l => {
+    if(typeof recordNarrativeLog === 'function') recordNarrativeLog(l.speaker, l.text, BrotherNPC.levelKey);
+  });
 
   Game.dialogueQueue = lines.map(l => ({speaker:l.speaker, text:l.text}));
   Game.dialogueIndex = 0;
@@ -439,40 +497,20 @@ function showNextDialogueLine(){
   if(sub) sub.classList.add('show');
 }
 
-// Update por frame: animación + cooldowns + mirar a Nara.
+// Update por frame: animación + cooldowns + mirar a Nara (sin secuestrar controles aleatoriamente).
 function updateBrotherNPC(){
   if(!BrotherNPC.active) return;
   BrotherNPC.animTime++;
   if(BrotherNPC.cooldown > 0) BrotherNPC.cooldown--;
   if(BrotherNPC.state !== 'talking' && isPlayerNearBrother()){
     BrotherNPC.facing = (Player.x + Player.w/2 < BrotherNPC.x + BrotherNPC.w/2) ? -1 : 1;
-
-    // v14 - Reactividad: si el jugador se queda parado, el hermano suelta comentarios
-    if (Math.random() < 0.0002) {
-        const ambientLines = [
-            '¿Recuerdas cómo bajábamos las escaleras? Saltando de tres en tres.',
-            'Este lugar parece estancado, igual que mis pensamientos de aquella vez.',
-            'No te apures, Nara. A veces, quedarse quieto es la forma más rápida de avanzar.',
-            'Cuidado donde pisas, este recuerdo tiene grietas.',
-            '¿Crees que el Tomás real esté pensando en nosotras ahora?',
-            'Ojalá el tiempo no se sintiera tan pesado aquí.'
-        ];
-        const line = ambientLines[Math.floor(Math.random() * ambientLines.length)];
-
-        // Disparar diálogo de ambiente (no requiere interacción directa)
-        Game.dialogueQueue = [{speaker:'RECUERDO DE TOMÁS', text:line}];
-        Game.dialogueIndex = 0;
-        Game._prevState = Game.state;
-        Game.state = 'dialogue';
-        showNextDialogueLine();
-        setTimeout(closeBrotherDialogue, 4000); // Se cierra solo
-    }
   }
 }
 
-// Render del hermano NPC: sprite PNG real (48×48) con fallback procedural.
+// Render del NPC habitante del Andén: sprite PNG real + identidad visual por alma.
 function drawBrotherNPC(){
   if(!BrotherNPC.active) return;
+  const soul = getCurrentNPCSoul(BrotherNPC.levelKey);
   const sx = BrotherNPC.x - Game.camera.x;
   const spiritBob = Math.sin(BrotherNPC.animTime * 0.07) * 2;
   const sy = BrotherNPC.y - Game.camera.y - spiritBob;
@@ -480,81 +518,82 @@ function drawBrotherNPC(){
 
   // Sombra suave bajo los pies
   ctx.save();
-  ctx.globalAlpha = 0.30;
+  ctx.globalAlpha = 0.34;
   ctx.fillStyle = '#000';
   ctx.beginPath();
   ctx.ellipse(sx + BrotherNPC.w/2, sy + BrotherNPC.h, 16, 4, 0, 0, Math.PI*2);
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  // Aura sutil de espectro (lavanda, muy tenue — no neón)
-  const aura = 0.10 + Math.sin(Game.time*0.06)*0.05;
+  // Aura identificable por alma (Eco de Tomás, Don Aurelio, Lira, El Maquinista)
+  const aura = 0.14 + Math.sin(Game.time*0.06)*0.05;
   ctx.globalAlpha = aura;
-  ctx.fillStyle = '#8E7CAE';
+  ctx.fillStyle = soul.aura;
   ctx.beginPath();
-  ctx.ellipse(sx + BrotherNPC.w/2, sy + BrotherNPC.h/2, 26, 40, 0, 0, Math.PI*2);
+  ctx.ellipse(sx + BrotherNPC.w/2, sy + BrotherNPC.h/2, 24, 34, 0, 0, Math.PI*2);
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  // v11 — Sprite PNG real del hermano (idle breathing)
+  // Sprite PNG real anclado a los pies
   const fi = Math.floor(BrotherNPC.animTime * BROTHER_PNG.fps) % BROTHER_PNG.frames;
   const img = BROTHER_PNG.getImage(dir, fi);
   let drawn = false;
   if(img){
-    // El PNG es 48×48 y el hitbox conceptual es 18×30 → dibujar el sprite
-    // anclado a los pies, centrado en el hitbox, con escala 1.0 (el sprite
-    // ya tiene el tamaño correcto para Nara de 48px de alto).
     const drawW = BROTHER_PNG.frameW;
     const drawH = BROTHER_PNG.frameH;
-    const footY = sy + BrotherNPC.h;              // pies al nivel del suelo
+    const footY = sy + BrotherNPC.h;
     const dx = sx + BrotherNPC.w/2 - drawW/2;
-    const dy = footY - drawH + 2;                  // +2: los pies del sprite
+    const dy = footY - drawH + 2;
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, dx, dy, drawW, drawH);
+    // Detalle distintivo pixel-art por alma no-Tomás (capa/emblema/farol)
+    if(soul.id !== 'tomas'){
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = soul.aura;
+      ctx.fillRect(Math.round(sx + BrotherNPC.w/2 - 5), Math.round(dy + 22), 10, 4);
+      ctx.fillStyle = soul.badge;
+      ctx.fillRect(Math.round(sx + BrotherNPC.w/2 - 2), Math.round(dy + 6), 4, 4);
+      ctx.globalAlpha = 1;
+    }
     drawn = true;
   }
   if(!drawn && typeof drawShadowBrother === 'function'){
-    // Fallback: sprite procedural de la Sombra (05c5_shadow_brother.js)
     drawShadowBrother(ctx, sx, sy, 'idle', BrotherNPC.animTime, BrotherNPC.facing, 1, 1, null);
   }
   ctx.restore();
 
-  // Indicador "E · HABLAR" dentro de rango y sin diálogo activo
+  // Indicador "E · HABLAR" + nombre del alma dentro de rango y sin diálogo activo
   if(BrotherNPC.state !== 'talking' && isPlayerNearBrother() && hasLineOfSight()){
     const cx = sx + BrotherNPC.w/2;
-    const cy = sy - 46;   // indicador de interacción encima del sprite
-    const label = 'E · HABLAR';
+    const cy = sy - 44;
+    const label = 'E · ' + soul.short;
     ctx.save();
-    ctx.font = 'bold 10px Silkscreen';
+    ctx.font = 'bold 9px Silkscreen, monospace';
     const tw = ctx.measureText(label).width;
-    const bw = tw + 16, bh = 20;
+    const bw = tw + 18, bh = 20;
     const bobY = cy + Math.sin(Game.time*0.1)*2;
-    // Sombra + caja
-    ctx.globalAlpha = 0.85;
-    ctx.fillStyle = '#12181f';
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = '#0e131b';
     ctx.fillRect(cx - bw/2 + 1, bobY - bh + 1, bw, bh);
-    ctx.fillStyle = '#1f2a38';
+    ctx.fillStyle = '#182130';
     ctx.fillRect(cx - bw/2, bobY - bh, bw, bh);
-    ctx.strokeStyle = '#e8ddc4';
+    ctx.strokeStyle = soul.badge;
     ctx.lineWidth = 1;
     ctx.strokeRect(cx - bw/2, bobY - bh, bw, bh);
-    // Flecha hacia abajo
-    ctx.fillStyle = '#1f2a38';
+    ctx.fillStyle = '#182130';
     ctx.beginPath();
     ctx.moveTo(cx-4, bobY); ctx.lineTo(cx+4, bobY); ctx.lineTo(cx, bobY+4);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#e8ddc4';
+    ctx.strokeStyle = soul.badge;
     ctx.beginPath();
     ctx.moveTo(cx-4, bobY); ctx.lineTo(cx, bobY+4); ctx.lineTo(cx+4, bobY);
     ctx.stroke();
-    // Tecla E resaltada
     ctx.fillStyle = '#f4c842';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('E', cx - bw/2 + 10, bobY - bh/2);
-    ctx.fillStyle = '#e8ddc4';
     ctx.textAlign = 'left';
-    ctx.fillText('· HABLAR', cx - bw/2 + 18, bobY - bh/2);
+    ctx.textBaseline = 'middle';
+    ctx.fillText('E', cx - bw/2 + 8, bobY - bh/2);
+    ctx.fillStyle = '#e8ddc4';
+    ctx.fillText(' · ' + soul.short, cx - bw/2 + 16, bobY - bh/2);
     ctx.restore();
   }
 }
@@ -567,9 +606,9 @@ function getProgressReactiveDialogue() {
   if (Game.fragmentsTotal > 0) {
     const fragRatio = Game.fragmentsCollected / Game.fragmentsTotal;
     let fragCategory = 'low';
-    if (fragRatio >= 0.67) fragCategory = 'high';
+    if (fragRatio >= 1.0) fragCategory = 'complete';
+    else if (fragRatio >= 0.67) fragCategory = 'high';
     else if (fragRatio >= 0.34) fragCategory = 'mid';
-    else if (fragRatio === 1.0) fragCategory = 'complete';
 
     const fragLines = PROGRESS_REACTIVE_DIALOGUES.fragments[fragCategory];
     if (fragLines && fragLines.length > 0) {

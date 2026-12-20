@@ -44,6 +44,7 @@ function loadLevel(key){
   Game.keepsakes = [];
   Game.checkpoints = [];
   Game.echoes = [];
+  Game.enemyProjectiles = [];
   Game.particles = [];
   Game.floatingTexts = [];
   Game.impactRings = [];
@@ -87,7 +88,13 @@ function loadLevel(key){
           }
         }
         const def = SPECIES[variant] || null;
-        const e = {x:x*CFG.TILE+CFG.TILE/2, y:y*CFG.TILE+CFG.TILE/2, baseX:x*CFG.TILE+CFG.TILE/2, baseY:y*CFG.TILE+CFG.TILE/2, range:40, alive:true, phase:Math.random()*Math.PI*2, variant:variant, dir:-1};
+        const e = {
+          x:x*CFG.TILE+CFG.TILE/2, y:y*CFG.TILE+CFG.TILE/2,
+          baseX:x*CFG.TILE+CFG.TILE/2, baseY:y*CFG.TILE+CFG.TILE/2,
+          range:40, alive:true, phase:Math.random()*Math.PI*2, variant:variant, dir:-1,
+          hp: def?.hp || 1, maxHp: def?.hp || 1, role: def?.role || 'patrol',
+          aiTimer: 70 + Math.floor(Math.random()*40), telegraph: 0, hurtCd: 0
+        };
         if(def){
           e.mode = def.mode;
           e.hitW = def.hitW; e.hitH = def.hitH; e.speedMul = def.speedMul;
@@ -553,7 +560,12 @@ function completeLevel(silent){
     }else if(Game.currentLevel.isSecret&&Game.secretReturnLevel&&LEVELS[Game.secretReturnLevel]){
       destinations=[Game.secretReturnLevel];Game.secretReturnLevel=null;
     }
-    openTravelRoute(Game.levelKey,destinations);
+    const proceed = () => openTravelRoute(Game.levelKey, destinations);
+    if(typeof maybeRunHospitalInterludeAndDecision === 'function'){
+      maybeRunHospitalInterludeAndDecision(Game.levelKey, proceed);
+    } else {
+      proceed();
+    }
   };
 
   // La seguridad debe respetar la duración legítima del recuerdo. Las escenas

@@ -28,12 +28,20 @@ function showCinematic(lines, callback, options=null){
   renderCinematicFrame();
 }
 
+function getCinematicCharsPerFrame(){
+  const spd = (typeof Game !== 'undefined' && Game.settings && Game.settings.textSpeed) || 'normal';
+  if(spd === 'slow') return 0.9;
+  if(spd === 'fast') return 3.2;
+  return 1.6;
+}
+
 function advanceCinematic(){
   if(cinemaIndex >= cinemaQueue.length){ closeCinematic(); return; }
   const line = cinemaQueue[cinemaIndex];
-  const revealed = Math.floor(((Game.time || 0) - cinemaLineStartT) * 1.6);
+  const cpf = getCinematicCharsPerFrame();
+  const revealed = Math.floor(((Game.time || 0) - cinemaLineStartT) * cpf);
   if(revealed < line.text.length){
-    cinemaLineStartT = (Game.time || 0) - Math.ceil(line.text.length / 1.6) - 2;
+    cinemaLineStartT = (Game.time || 0) - Math.ceil(line.text.length / cpf) - 2;
     renderCinematicFrame();
     Audio.sfx('menu');
     return;
@@ -70,7 +78,8 @@ function renderCinematicFrame(){
   const cctx = cv.getContext('2d');
   cctx.imageSmoothingEnabled = false;
   drawCinemaPortrait(cctx, line.speaker, Game.time, line, cinemaIndex);
-  const targetChars = Math.min(line.text.length, Math.max(1, Math.floor(((Game.time || 0) - cinemaLineStartT) * 1.6)));
+  const cpf = getCinematicCharsPerFrame();
+  const targetChars = Math.min(line.text.length, Math.max(1, Math.floor(((Game.time || 0) - cinemaLineStartT) * cpf)));
   if(targetChars !== cinemaShownChars){
     cinemaShownChars = targetChars;
     const dlg = document.querySelector('#cinemaText .dialogue');
@@ -93,8 +102,8 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
   const speakerId=String(speaker||'').toUpperCase();
   const queueText=cinemaQueue.map(l=>`${l.speaker||''} ${l.text||''}`).join(' ').toLowerCase();
   const queueSpeakers=cinemaQueue.map(l=>String(l.speaker||'').toUpperCase()).join(' ');
-  const inHospitalScene=queueSpeakers.includes('TOMÁS (TELÉFONO)') && !cinemaEnding;
-  const memoryBrotherPresent=cinemaQueue.some(l=>['HERMANO','RECUERDO DE TOMÁS'].includes(String(l.speaker||'').toUpperCase()));
+  const inHospitalScene=(queueSpeakers.includes('TOMÁS (HOSPITAL)') || queueSpeakers.includes('TOMÁS (TELÉFONO)')) && !cinemaEnding;
+  const memoryBrotherPresent=cinemaQueue.some(l=>['HERMANO','RECUERDO DE TOMÁS','ECO DE TOMÁS','TOMÁS'].includes(String(l.speaker||'').toUpperCase()));
   const bossType=queueSpeakers.includes('ECO MENOR')?'menor':queueSpeakers.includes('GUARDIÁN')?'guardian':queueSpeakers.includes('ESPEJO')?'espejo':queueSpeakers.includes('VOZ')?'final':null;
   const explicitScene = String(line?.scene || cinemaQueue[0]?.scene || '').toLowerCase();
   let sceneKind=explicitScene || (inHospitalScene?'hospital':bossType?(bossType==='espejo'?'mirror':'station'):
@@ -225,7 +234,7 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
       cctx.fillStyle='#64786a';cctx.fillRect(562,83,47,2);cctx.fillRect(569,87,34,2);
     }
     cctx.restore();
-    const endLabel={A:'FINAL A · REENCUENTRO',B:'FINAL B · EL ANDÉN OLVIDADO',C:'FINAL C · RESONANCIA PERFECTA'}[cinemaEnding];
+    const endLabel={A:'FINAL A · REGRESAR A LA VIDA',B:'FINAL B · PERMANECER EN EL UMBRAL',C:'FINAL C · LA FRECUENCIA VERDADERA'}[cinemaEnding];
     cctx.fillStyle='#172126';cctx.fillRect(W*.32,26,W*.36,22);cctx.strokeStyle='#9a8059';cctx.strokeRect(W*.32,26,W*.36,22);
     cctx.fillStyle='#d1b77a';cctx.textAlign='center';cctx.font='11px Silkscreen';cctx.fillText(endLabel,W/2,41);
   }
@@ -262,7 +271,7 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
     }
   }
   // Gesto pequeño: el teléfono vibra una vez por ciclo, sin cubrir diálogo.
-  if(sceneKind==='archive'||speakerId==='HERMANO'||speakerId==='RECUERDO DE TOMÁS'){
+  if(sceneKind==='archive'||speakerId==='HERMANO'||speakerId==='RECUERDO DE TOMÁS'||speakerId==='ECO DE TOMÁS'){
     const pulse=(Math.sin(t*.18)>0)?1:0;
     cctx.fillStyle='#252d31';cctx.fillRect(388,218,13,24);cctx.fillStyle='#a8b5ad';cctx.fillRect(391,221,7,13);cctx.fillStyle='#bd8067';cctx.fillRect(393,237,3,2);
     cctx.strokeStyle='#b49c69';cctx.lineWidth=1;cctx.beginPath();cctx.arc(394,229,8+pulse*4,-1.2,1.2);cctx.stroke();
@@ -318,83 +327,80 @@ function closeCinematic(){
   cinemaEnding = null;
 }
 
-// v7.0 — CINEMÁTICA FINAL con 3 DESENLACES según cómo jugaste:
-//   A 'REENCUENTRO'        — ruta principal (siempre disponible).
-//   B 'EL ANDÉN OLVIDADO'  — exploraste al menos 1 ruta alternativa o un secreto.
-//   C 'RESONANCIA PERFECTA'— completaste ambas rutas, S1 y las tres reliquias opcionales.
-// Ver los 3 desbloquea el logro 'finales'.
-function showFinalCinematic(){
-  const done = k => Game.completedLevels.includes(k);
-  const rutas = (done('L13')?1:0) + (done('L14')?1:0);
-  const secreto = ['S1','S2','S3','S4','S5','S6'].some(done);
-  const recuerdosClave=['L22','L23','L24'].every(level=>Game.keepsakesFound.some(key=>key.startsWith(level+':')));
-  let ending = 'A';
-  if(rutas >= 2 && done('S1') && recuerdosClave) ending = 'C';
-  else if(rutas >= 1 || secreto) ending = 'B';
+// Finales A, B y C — Canon oficial (Sección 1): Nara decide en el umbral tras La Voz Original
+function showFinalCinematic(forcedEnding){
+  const runEnding = (ending) => {
+    if(!Game.stats.endingsSeen) Game.stats.endingsSeen = {};
+    Game.stats.endingsSeen[ending] = true;
+    if(['A','B','C'].every(e => Game.stats.endingsSeen[e])) unlockAchievement('finales');
 
-  // marca el final como visto (persistente) y premia el logro al ver los 3
-  if(!Game.stats.endingsSeen) Game.stats.endingsSeen = {};
-  Game.stats.endingsSeen[ending] = true;
-  if(['A','B','C'].every(e => Game.stats.endingsSeen[e])) unlockAchievement('finales');
+    let lines;
+    if(ending === 'C'){
+      // FINAL C SECRETO — LA FRECUENCIA VERDADERA
+      lines = [
+        {speaker:'NARRADOR', text:'La Voz Original deja de rugir y se convierte en un acorde limpio. Por primera vez, la melodía de la cinta de Tomás llena todo el Andén Cero sin interferencias.'},
+        {speaker:'EL MAQUINISTA SILENCIOSO', text:'"Escuchaste a las almas perdidas, miraste tu pasado sin negarlo y reconociste tu propia voz. El umbral ya no es una jaula."' },
+        {speaker:'ECO DE TOMÁS', text:'"Yo solo fui el puente que trajo su música hasta aquí. Lo que viene ahora es tuyo, Nara. No tienes que volver perfecta."' },
+        {speaker:'NARA', text:'"Lo que viví dolió, y no puedo cambiar el pasado. Pero sí puedo elegir qué hacer con lo que sigue."' },
+        {speaker:'NARRADOR', text:'El andén se disuelve en luz tibia de mañana. En la habitación del hospital, la cinta llega al final de la cara B y hace clic.'},
+        {speaker:'NARRADOR', text:'Nara abre los ojos despacio. Los auriculares siguen sobre sus oídos; junto a la cama, Tomás levanta la mirada con una mezcla de alivio y incredulidad.'},
+        {speaker:'TOMÁS', text:'"Nara… estás aquí. No te apures, voy a avisar a la doctora. Te puse nuestra cinta todos los días."' },
+        {speaker:'NARA', text:'"La escuché, Tomás. Gracias por no soltar la señal."' },
+        {speaker:'NARRADOR', text:'La recuperación tomará tiempo, límites claros y ayuda real. Pero esta vez Nara no despierta sola ni en silencio.'},
+      ];
+    } else if(ending === 'B'){
+      // FINAL B — PERMANECER EN EL UMBRAL
+      lines = [
+        {speaker:'NARRADOR', text:'La Voz Original se aparta y deja un andén silencioso bajo una lluvia suave. La melodía de Tomás sigue llegando a lo lejos, firme pero sin apresurarla.'},
+        {speaker:'NARA', text:'"Todavía hay partes de mi historia que no entiendo y preguntas que me dan miedo. No estoy lista para cruzar todavía."' },
+        {speaker:'ECO DE TOMÁS', text:'"Entonces quédate un momento más aquí. El amor no puede decidir por ti; solo puede mantener la luz encendida mientras encuentras tus respuestas."' },
+        {speaker:'NARRADOR', text:'En la habitación del hospital, el monitor sigue latiendo con serenidad. Tomás acomoda los auriculares y vuelve a poner la cinta desde el principio.'},
+        {speaker:'TOMÁS', text:'"Cuando quieras volver, aquí sigo esperando, hermanita."' },
+        {speaker:'NARRADOR', text:'Nara permanece en el umbral, mirando las vías aún por explorar. No es un final cerrado: es una pausa honesta antes de elegir de nuevo.'},
+      ];
+    } else {
+      // FINAL A — REGRESAR A LA VIDA
+      lines = [
+        {speaker:'NARRADOR', text:'La Voz Original se disuelve en ceniza luminosa. Los faroles del Andén Cero se encienden en fila, señalando el regreso hacia el sonido de la cinta.'},
+        {speaker:'NARA', text:'"No todo en mi casa tiene arreglo fácil, y todavía me da miedo volver. Pero quiero estar viva y decidir mi propio camino."' },
+        {speaker:'ECO DE TOMÁS', text:'"Nunca estuviste sola del todo. Sigue la melodía; él está justo al otro lado."' },
+        {speaker:'NARRADOR', text:'El andén se aclara hasta transformarse en el techo blanco del hospital. El latido del monitor se mezcla con el final de la canción.'},
+        {speaker:'TOMÁS', text:'"¿Nara? ¡Nara, me escuchas! No intentes hablar rápido, estoy aquí contigo."' },
+        {speaker:'NARA', text:'"Tomás… todavía suena nuestra cinta."' },
+        {speaker:'NARRADOR', text:'No existe una cura mágica para todo lo vivido, pero al apretar la mano de su hermano, Nara da el primer paso para reconstruir su vida.'},
+      ];
+    }
+    lines.forEach(l => { if(typeof recordNarrativeLog === 'function') recordNarrativeLog(l.speaker, l.text, 'FINAL ' + ending); });
+    showCinematic(lines, () => {
+      Game.state = 'victory';
+      unlockAchievement('game_complete');
+      const totalMins = Math.floor((Date.now() - Game.stats.startTime) / 60000);
+      const titles = {
+        A: 'FINAL A · REGRESAR A LA VIDA',
+        B: 'FINAL B · PERMANECER EN EL UMBRAL',
+        C: 'FINAL C · LA FRECUENCIA VERDADERA (SECRETO)',
+      };
+      const msgs = {
+        A: 'Nara sigue el vínculo de la cinta, despierta junto a Tomás y elige reconstruir su vida paso a paso.',
+        B: 'Nara acepta que aún tiene asuntos por comprender y permanece en el umbral mientras la música sigue acompañándola.',
+        C: 'Tras escuchar a las almas perdidas y reconciliar sus recuerdos, Nara regresa a la vida con una voz propia.',
+      };
+      document.getElementById('victoryMsg').textContent = titles[ending] + ' — ' + msgs[ending];
+      document.getElementById('victoryStats').innerHTML =
+        '<div class="v-stat"><div class="v-num">'+Game.stats.fragments+'</div><div class="v-label">FRAGMENTOS</div></div>'+
+        '<div class="v-stat"><div class="v-num">'+Object.keys(Game.soulsMet||{}).length+'</div><div class="v-label">ALMAS</div></div>'+
+        '<div class="v-stat"><div class="v-num">'+totalMins+'m</div><div class="v-label">TIEMPO</div></div>';
+      document.getElementById('victoryScreen').classList.add('show');
+      saveGame();
+    }, {ending});
+  };
 
-  let lines;
-  if(ending === 'C'){
-    // RESONANCIA: ruta completa con caminos alternativos y Habitación 0
-    lines = [
-      {speaker:'NARRADOR', text:'La Voz Original se aquieta hasta volverse silencio respirable. Los faroles del Andén Cero permanecen encendidos, sin prisa.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'"Yo puedo quedarme en lo que vivimos. Lo que pase después les pertenece a él y a ti, si los dos quieren hablar."'},
-      {speaker:'NARA', text:'"No puedo cuidarlo por él. Pero sí puedo escuchar y aceptar que otras personas nos ayuden."'},
-      {speaker:'NARRADOR', text:'El andén vuelve a ser la sala de espera. Más tarde, en casa, Nara y su madre guardan una cinta nueva para dejar una conversación abierta.'},
-      {speaker:'NARA', text:'"Escuché las cintas. Había olvidado cuánto nos reíamos, incluso en esos días."'},
-      {speaker:'TOMÁS (TELÉFONO)', text:'"No sé qué decir todavía. Pero quería oírte."'},
-      {speaker:'MAMÁ', text:'"Podemos seguir mañana. Por hoy, ya hicimos bastante."'},
-      {speaker:'TOMÁS (TELÉFONO)', text:'"¿Todavía guardas mandarinas en el bolso?"'},
-      {speaker:'NARRADOR', text:'No todo quedó resuelto ni la recuperación ocurre en un día. Esta vez, al menos, dejaron de fingir que no se extrañaban.'},
-    ];
-  } else if(ending === 'B'){
-    // EL ANDÉN OLVIDADO: exploraste rutas alternativas o recuerdos opcionales
-    lines = [
-      {speaker:'NARRADOR', text:'La Voz Original cede y deja espacio al silencio. Aún quedan rincones del andén sin recorrer y preguntas que no necesitan respuesta hoy.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'"No tenemos que abrir todas las cajas en una sola tarde. Lo importante era dejar de inventar respuestas por el otro."'},
-      {speaker:'NARRADOR', text:'De vuelta en el hospital, Nara le pide a tía Clara que la acompañe. En su casa encuentran otra cinta con recuerdos de la sala de espera.'},
-      {speaker:'TOMÁS (TELÉFONO)', text:'"Me alegra que llamaras. Hoy no puedo hablar mucho."'},
-      {speaker:'NARA', text:'"Está bien. No tenemos que recuperar todos estos años hoy."'},
-      {speaker:'TOMÁS (TELÉFONO)', text:'"¿Me llamas otro día?"'},
-      {speaker:'NARA', text:'"Sí. Cuando tú puedas."'},
-      {speaker:'NARRADOR', text:'La distancia no desapareció de golpe. Pero ahora pueden nombrarla y decidir juntos qué hacer con ella.'},
-    ];
+  if(forcedEnding){ runEnding(forcedEnding); return; }
+  if(typeof openFinalThresholdDecision === 'function'){
+    openFinalThresholdDecision(runEnding);
   } else {
-    // REENCUENTRO: final principal de campaña
-    lines = [
-      {speaker:'NARRADOR', text:'La Voz Original se apaga poco a poco. Por primera vez, el Andén Cero no tiembla; la última cinta se detiene con un clic suave.'},
-      {speaker:'RECUERDO DE TOMÁS', text:'"Yo solo nací de lo que compartimos. El lugar que sigue ya no es mío: es de los dos hermanos reales."'},
-      {speaker:'NARA', text:'"Gracias por caminar conmigo hasta aquí."'},
-      {speaker:'NARRADOR', text:'El pasillo vuelve a oler a café de hospital. Nara guarda las mandarinas y llama a tía Clara para que la acompañe a marcar.'},
-      {speaker:'NARA', text:'"Tía Clara, ¿te quedas conmigo mientras lo llamo? No sé cómo empezar."'},
-      {speaker:'NARA', text:'"Hola, Tomás. Estoy nerviosa. Quería oír tu voz."'},
-      {speaker:'TOMÁS (TELÉFONO)', text:'"Hola. Hoy puedo hablar un rato. Gracias por llamar; yo también te extrañé."'},
-      {speaker:'NARA', text:'"No tienes que contarme nada que no quieras. ¿Hablamos otro día, sin apuro?"'},
-      {speaker:'NARRADOR', text:'La llamada no borra lo difícil ni sustituye el cuidado profesional. Les abre algo nuevo: la posibilidad de seguir hablando.'},
-    ];
+    runEnding('A');
   }
-  showCinematic(lines, () => {
-    Game.state = 'victory';
-    unlockAchievement('game_complete');
-    const totalMins = Math.floor((Date.now() - Game.stats.startTime) / 60000);
-    const titles = { A:'FINAL A · REENCUENTRO', B:'FINAL B · EL ANDÉN OLVIDADO', C:'FINAL C · RESONANCIA' };
-    const msgs = {
-      A:'Nara vuelve a la sala de espera y da el primer paso para volver a hablar con Tomás, sin apuro y con compañía.',
-      B:'Aún quedan conversaciones pendientes, pero ahora Nara y Tomás pueden nombrar la distancia a su propio ritmo.',
-      C:'Con apoyo de su madre y tía Clara, Nara guarda una nueva cinta: no todo está resuelto, pero ya no caminan solos.',
-    };
-    document.getElementById('victoryMsg').textContent = titles[ending] + ' — ' + msgs[ending];
-    document.getElementById('victoryStats').innerHTML =
-      '<div class="v-stat"><div class="v-num">'+Game.stats.fragments+'</div><div class="v-label">FRAGMENTOS</div></div>'+
-      '<div class="v-stat"><div class="v-num">'+Game.stats.deaths+'</div><div class="v-label">MUERTES</div></div>'+
-      '<div class="v-stat"><div class="v-num">'+totalMins+'m</div><div class="v-label">TIEMPO</div></div>';
-    document.getElementById('victoryScreen').classList.add('show');
-    saveGame();
-  }, {ending});
 }
 
 
@@ -402,21 +408,21 @@ function showFinalCinematic(){
 // MÓDULO 17: HISTORIA INTRO
 // ============================================================
 const STORY_INTRO = [
-  {chapter:'PRÓLOGO · LA SALA DE ESPERA', speaker:'NARRADOR', text:'El hospital huele a café recalentado. Tomás está vivo y recibe atención profesional tras una crisis que puso su vida en peligro.'},
-  {chapter:'PRÓLOGO · MANDARINAS', speaker:'NARRADOR', text:'Nara espera afuera con una bolsa de mandarinas que llevó su madre. No sabe qué pasará mañana; tampoco tiene que resolverlo esta noche.'},
-  {chapter:'PRÓLOGO · LA CINTA', speaker:'NARRADOR', text:'En el bolsillo de su chaqueta encuentra una cinta vieja con la letra de su hermano. Al darle vuelta, el clic se mezcla con el reloj.'},
-  {chapter:'PRÓLOGO · ANDÉN CERO', speaker:'NARRADOR', text:'El pasillo se alarga como rieles bajo la lluvia. Las luces se ordenan en faroles: Nara entra en el Andén Cero, hecho de sus propios recuerdos.'},
-  {chapter:'PRÓLOGO · EL RECUERDO', speaker:'RECUERDO DE TOMÁS', text:'"No soy Tomás tal como es ahora. Soy lo que guardas de cuando caminábamos juntos. Puedo acompañarte; lo que él siente tendrás que preguntárselo."'},
-  {chapter:'PRÓLOGO · LAS EMOCIONES', speaker:'RECUERDO DE TOMÁS', text:'"Aquí cada emoción es una forma de mirar el camino: la Ira abre paso, la Calma sostiene en el agua, el Miedo revela lo oculto y la Alegría impulsa."'},
-  {chapter:'PRÓLOGO · SIN PRISA', speaker:'NARA', text:'"¿Y si no sé cómo acercarme cuando salga de aquí?"'},
-  {chapter:'PRÓLOGO · EMPEZAR', speaker:'RECUERDO DE TOMÁS', text:'"Yo tampoco sabía qué decir muchas veces. No tienes que curarlo ni tener un discurso perfecto. Empecemos por mirar lo que quedó pendiente."'},
-  {chapter:'MEMORIA · EL BUS DE BARRIO', speaker:'NARRADOR', text:'De niños corrían para alcanzar el bus después de las citas de mamá. Tomás partía una mandarina y le daba un gajo extra fingiendo un error de cálculo.'},
-  {chapter:'MEMORIA · LA PUERTA CERRADA', speaker:'NARRADOR', text:'En casa también aprendieron a escuchar pasos detrás de una puerta. Mamá los sentaba en la cocina para protegerlos, antes de encontrar una vida más segura.'},
-  {chapter:'MEMORIA · EL CALENDARIO', speaker:'NARRADOR', text:'Años después, mamá enfermó. Citas, cuentas y turnos ocuparon la mesa. Tomás trabajó horas extra para intentar que a Nara no le faltara nada.'},
-  {chapter:'MEMORIA · EL SILENCIO', speaker:'NARA', text:'"Yo veía la silla vacía y los mensajes sin responder. No veía el turno del que acababa de salir ni el cansancio que cargaba."'},
-  {chapter:'MEMORIA · LOS ECOS', speaker:'NARRADOR', text:'En el Andén Cero, las dudas se vuelven ecos que repiten interpretaciones incompletas. No son villanos ni diagnósticos: son preguntas sin conversar.'},
-  {chapter:'MEMORIA · LA VOZ ORIGINAL', speaker:'RECUERDO DE TOMÁS', text:'"Cada estación guarda un pedazo de lo bueno y lo difícil. Nada aquí reemplaza a tu hermano real, pero caminar te ayudará a ordenar tus palabras."'},
-  {chapter:'COMIENZO', speaker:'NARA', text:'"Está bien. Vamos estación por estación. No para arreglarlo todo, sino para poder decir hola cuando llegue el momento."'},
+  {chapter:'PRÓLOGO · LA LLUVIA', speaker:'NARRADOR', text:'Nara creció aprendiendo a guardar silencio cuando la casa se volvía difícil. Una tarde de lluvia, al cruzar la avenida, un accidente la dejó en coma.'},
+  {chapter:'PRÓLOGO · EL HOSPITAL', speaker:'NARRADOR', text:'En la habitación del hospital solo se oye el pulso lento del monitor. Su hermano mayor, Tomás, llega sin saber cómo alcanzarla al otro lado del silencio.'},
+  {chapter:'PRÓLOGO · LA CINTA', speaker:'TOMÁS', text:'"Traje nuestra cinta vieja, Nara. La que escuchábamos cuando queríamos olvidar el ruido de casa. Te voy a poner los auriculares."' },
+  {chapter:'PRÓLOGO · EL VÍNCULO', speaker:'NARRADOR', text:'Al presionar play, la melodía atraviesa el silencio del monitor y se convierte en un hilo tibio entre la habitación del hospital y la conciencia de Nara.'},
+  {chapter:'PRÓLOGO · EL ANDÉN CERO', speaker:'NARRADOR', text:'Nara abre los ojos, pero no en el hospital. Está en El Andén Cero: un mundo liminal entre la mente, la vida y la muerte donde las almas perdidas afrontan lo que las retiene.'},
+  {chapter:'PRÓLOGO · ECO DE TOMÁS', speaker:'ECO DE TOMÁS', text:'"No soy tu hermano tal como está allá afuera; soy el eco que viaja con la música de la cinta. No sé todo lo que guarda este lugar, pero caminaré contigo."' },
+  {chapter:'PRÓLOGO · LA PREGUNTA', speaker:'NARA', text:'"¿Esto significa que estoy muerta… o todavía puedo volver?"' },
+  {chapter:'PRÓLOGO · EL CAMINO', speaker:'ECO DE TOMÁS', text:'"El andén no decide por ti. Aquí tus recuerdos y tus emociones toman forma: solo mirando lo que dolió y lo que también amaste podrás elegir tu propio destino."' },
+  {chapter:'LAS EMOCIONES · IRA', speaker:'ECO DE TOMÁS', text:'"La Ira no es un defecto: es fuerza para romper barreras y decir que algo no fue justo."' },
+  {chapter:'LAS EMOCIONES · CALMA', speaker:'ECO DE TOMÁS', text:'"La Calma te sostiene sobre el agua, frena las caídas y enfría lo que amenaza con desbordarse."' },
+  {chapter:'LAS EMOCIONES · MIEDO', speaker:'ECO DE TOMÁS', text:'"El Miedo revela plataformas ocultas y peligros disfrazados: señala dónde mirar antes de dar el paso."' },
+  {chapter:'LAS EMOCIONES · ALEGRÍA', speaker:'ECO DE TOMÁS', text:'"Y la Alegría devuelve el impulso ligero, el doble salto y las corrientes de los momentos buenos que siguen siendo tuyos."' },
+  {chapter:'EL ANDÉN · ALMAS PERDIDAS', speaker:'NARRADOR', text:'A lo largo de las regiones habitan otras almas detenidas en sus propias preguntas. Escucharlas y explorar rutas ocultas cambiará cómo comprendes este mundo.'},
+  {chapter:'EL ANDÉN · LA SEÑAL', speaker:'TOMÁS (A LO LEJOS)', text:'"Si puedes oír esta canción… tómate el tiempo que necesites. Aquí te espero."' },
+  {chapter:'COMIENZO', speaker:'NARA', text:'"Está bien. Voy a recorrer el Andén Cero, recordar quién soy y decidir por mí misma si regreso."' },
 ];
 
 let storyIndex = 0;
@@ -424,22 +430,22 @@ let _storySceneStartedAt = 0;
 let _storyShownChars = -1;
 let _storyQteState = null;
 
-// Etiquetas narrativas emparejadas exactamente con los 15 beats de STORY_INTRO (0..14)
+// Etiquetas narrativas emparejadas 1:1 con los 15 beats de STORY_INTRO (0..14)
 const STORY_ANIMS = {
-  'NARRADOR:El hospital': { anim:'idle', emotion:'neutral', label:'sala de espera' },
-  'NARRADOR:Nara espera': { anim:'idle', emotion:'calma', label:'bolsa de mandarinas' },
-  'NARRADOR:En el bolsillo': { anim:'interact', emotion:'alegria', label:'una cinta vieja' },
-  'NARRADOR:El pasillo': { anim:'lookup', emotion:'miedo', label:'el Andén Cero' },
-  'RECUERDO DE TOMÁS:"No soy': { anim:'interact', emotion:'neutral', label:'un recuerdo compartido' },
-  'RECUERDO DE TOMÁS:"Aquí cada': { anim:'lookup', emotion:'ira', label:'las cuatro emociones' },
-  'NARA:"¿Y si': { anim:'idle', emotion:'miedo', label:'la pregunta pendiente' },
-  'RECUERDO DE TOMÁS:"Yo tampoco': { anim:'run', emotion:'calma', label:'empezar sin prisa' },
-  'NARRADOR:De niños': { anim:'run', emotion:'alegria', label:'el bus de barrio' },
-  'NARRADOR:En casa': { anim:'idle', emotion:'miedo', label:'la puerta cerrada' },
-  'NARRADOR:Años después,': { anim:'run', emotion:'calma', label:'turnos y citas' },
-  'NARA:"Yo veía': { anim:'lookup', emotion:'ira', label:'la silla vacía' },
-  'NARRADOR:En el Andén': { anim:'lookup', emotion:'miedo', label:'ecos del silencio' },
-  'RECUERDO DE TOMÁS:"Cada estación': { anim:'idle', emotion:'calma', label:'ordenar las palabras' },
+  'NARRADOR:Nara creció': { anim:'idle', emotion:'miedo', label:'la tarde de lluvia' },
+  'NARRADOR:En la habitación': { anim:'idle', emotion:'calma', label:'habitación del hospital' },
+  'TOMÁS:"Traje nuestra': { anim:'interact', emotion:'alegria', label:'auriculares y cinta' },
+  'NARRADOR:Al presionar': { anim:'lookup', emotion:'alegria', label:'el hilo musical' },
+  'NARRADOR:Nara abre': { anim:'lookup', emotion:'neutral', label:'el Andén Cero' },
+  'ECO DE TOMÁS:"No soy': { anim:'interact', emotion:'calma', label:'eco de la cinta' },
+  'NARA:"¿Esto significa': { anim:'idle', emotion:'miedo', label:'entre vida y muerte' },
+  'ECO DE TOMÁS:"El andén': { anim:'run', emotion:'neutral', label:'elegir el camino' },
+  'ECO DE TOMÁS:"La Ira': { anim:'run', emotion:'ira', label:'fuerza de Ira' },
+  'ECO DE TOMÁS:"La Calma': { anim:'run', emotion:'calma', label:'equilibrio de Calma' },
+  'ECO DE TOMÁS:"El Miedo': { anim:'run', emotion:'miedo', label:'visión de Miedo' },
+  'ECO DE TOMÁS:"Y la Alegría': { anim:'run', emotion:'alegria', label:'impulso de Alegría' },
+  'NARRADOR:A lo largo': { anim:'lookup', emotion:'miedo', label:'almas del umbral' },
+  'TOMÁS (A LO LEJOS):"Si puedes': { anim:'idle', emotion:'calma', label:'la señal de Tomás' },
   'NARA:"Está bien.': { anim:'victory', emotion:'alegria', label:'primer paso en el andén' },
 };
 

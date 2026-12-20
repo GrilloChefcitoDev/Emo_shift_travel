@@ -39,7 +39,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#0E1018',
     emotion: 'neutral',
-    text: 'La cinta conserva tu letra: "Para Nara, cuando estés lista". Mientras espero noticias en el hospital, darle al play abre un andén hecho con lo que recuerdo.',
+    text: 'Los auriculares laten en la oscuridad. La cinta que Tomás puso junto a mi cama abre El Andén Cero: un umbral hecho con todo lo que recuerdo y lo que aún no me atrevo a mirar.',
     duration: 700,
   },
   L2: {
@@ -127,7 +127,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'voz',
     bg: '#1F0F0A',
     emotion: 'ira',
-    text: 'La Voz Original es la certeza falsa de que ya es tarde para hablar. Escucharla sin obedecerla abre espacio para una conversación real fuera del andén.',
+    text: 'La Voz Original es el miedo a regresar a una vida imperfecta. Escucharla sin obedecerla devuelve a Nara el derecho de decidir por sí misma su propio camino.',
     duration: 850,
   },
   L13: {
@@ -135,7 +135,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#14101E',
     emotion: 'miedo',
-    text: 'Cada espejo devuelve una versión parcial: la Nara que calló, la que se enfadó, la que esperó. Ninguna es la historia entera por sí sola.',
+    text: 'Cada espejo devuelve una versión parcial: la Nara que calló, la que se enfadó, la que corrió bajo la lluvia. Ninguna es la historia entera por sí sola.',
     duration: 700,
   },
   L14: {
@@ -143,7 +143,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#181C12',
     emotion: 'alegria',
-    text: 'Te extraño, hermano. El tiempo que se perdió en silencios no vuelve, pero mientras recibes cuidado allá afuera, el tiempo que viene sí podemos cuidarlo.',
+    text: 'A lo lejos, entre las nubes, la melodía de la cinta vuelve a sonar nítida. Mientras Tomás espera junto a mi cama en el hospital, todavía puedo elegir volver a escucharlo.',
     duration: 700,
   },
   L15: {
@@ -183,7 +183,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#211517',
     emotion: 'calma',
-    text: 'Un paso a la vez. No soy responsable de haber evitado la crisis de Tomás ni de resolverla sola; puedo acompañar sin cargarlo todo.',
+    text: 'Un paso a la vez. No tuve la culpa del accidente ni de los silencios de casa; afrontar el pasado no significa cargar sola con todo lo que dolió.',
     duration: 750,
   },
   L20: {
@@ -191,7 +191,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#172127',
     emotion: 'calma',
-    text: 'El zumbido de la máquina de café y diez minutos de silencio compartido. A veces cuidar empieza por aceptar la compañía de mamá y tía Clara.',
+    text: 'El pulso regular de un monitor se mezcla con el zumbido de una máquina de café. Afuera, Tomás sostiene mis auriculares y espera sin rendirse.',
     duration: 750,
   },
   L21: {
@@ -199,7 +199,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#1b1a20',
     emotion: 'miedo',
-    text: 'No necesito un discurso perfecto antes de marcar su número. Aceptar lo que no sé de su presente es el primer paso para escucharlo de verdad.',
+    text: 'La música de la cinta no puede decidir por mí, pero me recuerda que al otro lado del umbral hay alguien que me quiere viva y libre.',
     duration: 800,
   },
   L22: {
@@ -255,7 +255,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#1e1210',
     emotion: 'ira',
-    text: 'La última cinta que grabaste antes de todo: "Si algún día quieres hablar, podemos empezar por hola". Hoy entiendo que esa puerta nunca se cerró del todo.',
+    text: 'La cara B de la cinta guarda la voz de Tomás de niño: "Cuando tengas miedo, dale play; así sabes que estoy cerca". La música fue siempre nuestro hilo de vuelta.',
     duration: 750,
   },
   S5: {

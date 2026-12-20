@@ -1,153 +1,175 @@
 /* ============================================================
-   EMO-SHIFT TRAVEL v9.0 — MÓDULO 23: PERSONALIZACIÓN
+   EMO-SHIFT TRAVEL — MÓDULO 23: PERSONALIZACIÓN FUNCIONAL
    ------------------------------------------------------------
-   Pantalla "PERSONALIZAR": vista previa en vivo del sprite real
-   de Nara + las 3 categorías del guardarropa (05_sprites.js):
-     outfit / scarf / hat
-
-   CÓMO AÑADIR ROPA NUEVA:
-   1. Añade la paleta en 05_nara_data.js (outfits/scarves).
-   2. Añade la entrada en WARDROBE.<categoría> (05_sprites.js).
-   Nada más: esta pantalla la lista automáticamente.
-   Las prendas con cost > 0 se compran con puntos de memoria (◆).
+   Guardarropa real con vista previa animada en vivo del sprite
+   pixel-art de Nara (Idle, Correr, Saltar, Dash) y 4 emociones.
+   Atuendos, bufandas y accesorios anclados directamente en
+   NARA_PNG (05c3_nara_png.js) y persistidos en guardado.
    ============================================================ */
 "use strict";
 
-// Categorías que se muestran y su título legible
 const CUSTOM_CATEGORIES = [
   ['outfit', 'ATUENDO'],
   ['scarf',  'BUFANDA'],
-  ['hat',    'GORRO'],
+  ['hat',    'ACCESORIO'],
 ];
 
-// Abre la pantalla de personalización
-// v11.1 — La personalización visual está marcada como PRÓXIMAMENTE
-// porque el anclaje de accesorios (gorros, coronas) sobre el sprite
-// dibujado a mano de Nara es inestable: la corona flotaba muy por
-// encima de la cabeza (ver captura 234732.png del prompt v11).
-// En vez de mostrar una pantalla rota, mostramos un panel informativo
-// y conservamos los datos, recursos y guardados para retomarlo.
+let _customPreviewState = 'idle';
+let _customPreviewEmotion = 'ira';
+let _customPreviewRaf = null;
+let _customPreviewFrame = 0;
+
+function stopCustomPreviewLoop(){
+  if(_customPreviewRaf){ cancelAnimationFrame(_customPreviewRaf); _customPreviewRaf = null; }
+}
+
 function showCustomize(){
   hideAllOverlays();
   const screen = document.getElementById('customizeScreen');
-  // Oculta la grilla de opciones vieja (si existe) y muestra el mensaje
+  if(!screen) return;
+  const legacy = document.getElementById('customComingSoon');
+  if(legacy) legacy.style.display = 'none';
   const grid = screen.querySelector('.custom-grid');
-  if(grid) grid.style.display = 'none';
-  let msg = document.getElementById('customComingSoon');
-  if(!msg){
-    msg = document.createElement('div');
-    msg.id = 'customComingSoon';
-    msg.className = 'coming-soon-panel';
-    msg.innerHTML = `
-      <div class="cs-icon">◆</div>
-      <h3 style="margin-top:18px; color:#f4c842;">PRÓXIMAMENTE</h3>
-      <p style="max-width:520px; margin:14px auto 0; line-height:1.55;">
-        La personalización visual (atuendos, bufandas, gorros) vuelve en
-        una próxima actualización. Estamos puliendo el anclaje de los
-        accesorios sobre el sprite de Nara para que cada pieza se vea
-        bien en reposo, salto, caída y dash, sin que floten sobre la
-        cabeza ni se desvíen al cambiar de emoción.
-      </p>
-      <p style="margin-top:14px; color:#9a8ac4; font-size:0.9em;">
-        Tus prendas desbloqueadas, puntos de memoria y guardados se
-        conservan. No se pierde progreso.
-      </p>
-      <p style="margin-top:10px; color:#5a5070; font-size:0.85em;">
-        El inventario (tecla I / TAB) y los consumibles de la tienda
-        siguen funcionando con normalidad.
-      </p>
-    `;
-    screen.appendChild(msg);
-  }
-  msg.style.display = 'block';
-  document.getElementById('customizeScreen').classList.add('show');
+  if(grid) grid.style.display = 'grid';
+
+  ensureCustomPreviewControls(screen);
+  renderCustomizeOptions();
+  screen.classList.add('show');
+
+  stopCustomPreviewLoop();
+  const tick = () => {
+    if(!screen.classList.contains('show')){ _customPreviewRaf = null; return; }
+    _customPreviewFrame++;
+    updateCustomPreview();
+    _customPreviewRaf = requestAnimationFrame(tick);
+  };
+  _customPreviewRaf = requestAnimationFrame(tick);
 }
 
-// Dibuja todos los grupos de prendas en el panel de opciones
+function ensureCustomPreviewControls(screen){
+  const previewPanel = screen.querySelector('.preview-panel');
+  if(!previewPanel || previewPanel.querySelector('.custom-preview-bar')) return;
+  const bar = document.createElement('div');
+  bar.className = 'custom-preview-bar';
+  const animRow = document.createElement('div');
+  animRow.className = 'custom-mini-row';
+  [['idle','REPOSO'],['run','CORRER'],['jump','SALTAR'],['dash','DASH']].forEach(([st, lbl]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'custom-mini-btn' + (_customPreviewState === st ? ' active' : '');
+    b.textContent = lbl;
+    b.dataset.prevState = st;
+    b.addEventListener('click', () => {
+      _customPreviewState = st;
+      animRow.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+      Audio.sfx('menu');
+    });
+    animRow.appendChild(b);
+  });
+  const emRow = document.createElement('div');
+  emRow.className = 'custom-mini-row';
+  [['ira','IRA'],['calma','CALMA'],['miedo','MIEDO'],['alegria','ALEGRÍA']].forEach(([em, lbl]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'custom-mini-btn em-' + em + (_customPreviewEmotion === em ? ' active' : '');
+    b.textContent = lbl;
+    b.addEventListener('click', () => {
+      _customPreviewEmotion = em;
+      emRow.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+      Audio.sfx('switch');
+    });
+    emRow.appendChild(b);
+  });
+  bar.append(animRow, emRow);
+  previewPanel.appendChild(bar);
+}
+
 function renderCustomizeOptions(){
   const panel = document.getElementById('customOptions');
+  if(!panel) return;
   panel.innerHTML = '';
+
+  const wallet = document.createElement('div');
+  wallet.className = 'custom-wallet';
+  wallet.innerHTML = '<span>ESTRELLAS CORAZÓN</span><strong>★ ' + Math.floor(Game.memoryPoints || 0) + '</strong>';
+  panel.appendChild(wallet);
+
   for(const [type, label] of CUSTOM_CATEGORIES){
-    const group = document.createElement('div'); group.className = 'opt-group';
-    const h4 = document.createElement('h4'); h4.textContent = label;
+    const group = document.createElement('div');
+    group.className = 'opt-group';
+    const h4 = document.createElement('h4');
+    h4.textContent = label;
     group.appendChild(h4);
-    const items = document.createElement('div'); items.className = 'opt-items';
-    for(const item of WARDROBE[type]){
-      const el = document.createElement('div');
-      el.className = 'opt-item';
-      const unlocked = Game.unlockedAccessories[type] && Game.unlockedAccessories[type].includes(item.id);
-      if(!unlocked) el.classList.add('locked');
-      if(Game.accessory[type] === item.id) el.classList.add('selected');
-      // muestra de color para bufandas (usa la paleta real de NARA_DATA)
-      if(type === 'scarf' && item.id !== 'default' && NARA_DATA.scarves[item.id]){
-        const c = NARA_DATA.scarves[item.id].F;
-        const sw = document.createElement('span');
-        sw.style.cssText = 'display:inline-block;width:8px;height:8px;margin-right:4px;vertical-align:middle;background:rgb('+c[0]+','+c[1]+','+c[2]+');border:1px solid rgba(0,0,0,.4);';
-        el.appendChild(sw);
-      }
-      const name = item.name || OUTFIT_NAMES[item.id] || SCARF_NAMES[item.id] || item.id;
-      el.appendChild(document.createTextNode(name + (unlocked ? '' : ' ('+item.cost+'◆)')));
-      el.addEventListener('click', () => {
-        if(!unlocked){
-          if(Game.memoryPoints >= item.cost){
+    const items = document.createElement('div');
+    items.className = 'opt-items';
+    for(const item of (WARDROBE[type] || [])){
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-item';
+      const unlockedList = (Game.unlockedAccessories && Game.unlockedAccessories[type]) || [];
+      const unlocked = item.cost === 0 || unlockedList.includes(item.id);
+      if(!unlocked) btn.classList.add('locked');
+      if(Game.accessory && Game.accessory[type] === item.id) btn.classList.add('selected');
+
+      const name = item.name || (typeof OUTFIT_NAMES !== 'undefined' && OUTFIT_NAMES[item.id]) || (typeof SCARF_NAMES !== 'undefined' && SCARF_NAMES[item.id]) || item.id;
+      btn.textContent = name + (unlocked ? (Game.accessory?.[type] === item.id ? ' ✓' : '') : ' · ★' + item.cost);
+      btn.addEventListener('click', () => {
+        if(!Game.unlockedAccessories[type]) Game.unlockedAccessories[type] = [];
+        const isOwned = item.cost === 0 || Game.unlockedAccessories[type].includes(item.id);
+        if(!isOwned){
+          if((Game.memoryPoints || 0) >= item.cost){
             Game.memoryPoints -= item.cost;
             Game.unlockedAccessories[type].push(item.id);
             Audio.sfx('upgrade');
-            showToast('PRENDA COMPRADA', name, true);
-            saveGame();
+            showToast('PRENDA DESBLOQUEADA', name, true);
           } else {
-            Audio.sfx('menu');
-            showToast('PUNTOS INSUFICIENTES', 'Necesitas '+item.cost+' puntos de memoria');
+            Audio.sfx('menuBack');
+            showToast('ESTRELLAS INSUFICIENTES', 'Necesitas ★ ' + item.cost + ' Estrellas Corazón.');
             return;
           }
         }
         Game.accessory[type] = item.id;
         Audio.sfx('menuSelect');
+        if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD(true);
         saveGame();
         renderCustomizeOptions();
         updateCustomPreview();
       });
-      items.appendChild(el);
+      items.appendChild(btn);
     }
     group.appendChild(items);
     panel.appendChild(group);
   }
-  const pts = document.createElement('div');
-  pts.style.color = 'var(--gold)';
-  pts.style.fontSize = '12px';
-  pts.style.textAlign = 'center';
-  pts.style.marginTop = '8px';
-  pts.textContent = 'PUNTOS: ' + Game.memoryPoints;
-  panel.appendChild(pts);
 }
 
-// Vista previa grande del personaje con el look actual (animada, 4x).
-// Usa el motor nuevo: el frame es 40x36, así que el canvas es más alto.
 function updateCustomPreview(){
   const cv = document.getElementById('customPreview');
-  const cctx = cv.getContext('2d');
-  cctx.imageSmoothingEnabled = false;   // píxeles nítidos
-  cctx.clearRect(0,0,cv.width,cv.height);
-  // Fondo plano con marcas de estación en un verde mineral apagado.
-  cctx.fillStyle='#202932';cctx.fillRect(0,0,cv.width,cv.height);
-  for(let i=0;i<16;i++){
-    cctx.fillStyle = 'rgba(109,155,140,0.28)';
-    cctx.fillRect((i*31)%cv.width, (i*53)%cv.height, 2, 2);
+  if(!cv) return;
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  c.fillStyle = '#0e161c';
+  c.fillRect(0, 0, cv.width, cv.height);
+  // Fondo sutil de andén nocturno
+  c.fillStyle = '#17232b';
+  c.fillRect(0, cv.height - 44, cv.width, 44);
+  c.fillStyle = '#485a62';
+  c.fillRect(0, cv.height - 44, cv.width, 2);
+  // Luz cálida de farol detrás de Nara
+  const emInfo = (typeof EMOTION_INFO !== 'undefined' && EMOTION_INFO[_customPreviewEmotion]) || { glow: '#dfbf7b' };
+  c.save();
+  c.globalAlpha = 0.14;
+  c.fillStyle = emInfo.glow;
+  c.beginPath();
+  c.arc(cv.width / 2, cv.height - 96, 52, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+
+  if(typeof drawNara === 'function'){
+    const scale = 3.2;
+    const hitW = (typeof NARA_HITBOX_W !== 'undefined' ? NARA_HITBOX_W : 18) * scale;
+    const hitH = (typeof NARA_HITBOX_H !== 'undefined' ? NARA_HITBOX_H : 26) * scale;
+    const x = Math.round(cv.width / 2 - hitW / 2);
+    const y = Math.round(cv.height - 44 - hitH);
+    drawNara(c, x, y, _customPreviewState, _customPreviewFrame * 1.1, _customPreviewEmotion, 1, 1, scale, Game.accessory, null);
   }
-  // Suelo
-  cctx.fillStyle = 'rgba(0,0,0,0.45)';
-  cctx.fillRect(cv.width/2-40, cv.height-18, 80, 3);
-  // Nara: drawNara ancla a los PIES del hitbox (18x26 * escala base 1.35
-  // interna) — aquí pasamos scale=2.2 extra para la vista previa.
-  const scale = 2.2;
-  const footY = cv.height - 18;
-  const hitH = NARA_HITBOX_H * scale;
-  drawNara(cctx, cv.width/2 - (NARA_HITBOX_W*scale)/2, footY - hitH,
-    'idle', Game.time*0.5, 'neutral', 1, 1, scale, Game.accessory, null);
-  // Nombre del atuendo equipado
-  cctx.fillStyle = 'rgba(244,232,208,.75)';
-  cctx.font = '8px "Silkscreen",monospace';
-  cctx.textAlign = 'center';
-  const it = wardrobeItem('outfit', Game.accessory.outfit);
-  cctx.fillText((it && it.name || '').toUpperCase(), cv.width/2, 14);
 }

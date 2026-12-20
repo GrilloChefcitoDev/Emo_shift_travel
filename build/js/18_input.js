@@ -170,9 +170,9 @@ window.addEventListener('keydown', e => {
     return;
   }
 
-  // v13.28 — BESTIARIO: manejar input del bestiario
+  // v13.28 — BESTIARIO: manejar input del bestiario (pasar code físico)
   if(Game.state === 'bestiary'){
-    if(typeof handleBestiaryInput === 'function') handleBestiaryInput(kLegacy, code);
+    if(typeof handleBestiaryInput === 'function') handleBestiaryInput(code || kLegacy);
     return;
   }
 
@@ -220,9 +220,10 @@ window.addEventListener('keydown', e => {
       ['multiplayerScreen', 'btnBackFromMP'],
       ['achievementsScreen', 'btnBackFromAch'],
       ['upgradesScreen', 'btnBackFromUpg'],
-      ['optionsScreen', 'btnBackFromOpts'],
+      ['optionsScreen', 'btnBackFromOptions'],
       ['controlsScreen', 'btnBackFromControls'],
       ['creditsScreen', 'btnBackFromCredits'],
+      ['journalScreen', 'btnBackFromJournal'],
       ['victoryScreen', 'btnVictoryMenu'],
     ];
     for(const [ovId, btnId] of escBackMap){

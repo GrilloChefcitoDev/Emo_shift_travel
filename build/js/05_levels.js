@@ -89,7 +89,7 @@ const LEVELS = {
     "########################################################################################################################",
     "########################################################################################################################",
     ],
-    intro:[{speaker:"NARA",text:"Tía Clara me pasó la cinta antes de entrar. Huele a plástico viejo y todavía tiene tu letra."},{speaker:"NARA",text:"No sé qué está pensando Tomás. No voy a inventármelo. Pero sí me acuerdo de nosotros."},{speaker:"NARRADOR",text:"El reloj sigue andando. El tren también. Y la sala de espera, por un instante, parece otro lugar."}],
+    intro:[{speaker:"NARA",text:"Esta melodía viene de nuestra cinta vieja… todavía suena un poco gastada, como en casa."},{speaker:"ECO DE TOMÁS",text:"Tomás la puso en tus auriculares en el hospital. Aquí soy solo el eco que viaja con la música."},{speaker:"NARRADOR",text:"Los faroles de El Andén Cero se encienden uno a uno. Cada tramo guarda algo que dolió y algo que vale la pena recordar."}],
     tip:"Usa Ira (1) y Dash (SHIFT) para romper las barreras frágiles (BB).",
     keepsakeName:'Cinta de casete',
     keepsakeText:'Una cinta de casete con etiqueta escrita a mano: "Para Nara — lado A: nuestras canciones, lado B: lo que no dije". El lado B está en blanco. O tal vez solo parece vacío.'
@@ -169,7 +169,7 @@ const LEVELS = {
     "##########################WWWWWWWWWWWWWWWWWWWWWWW###################WWWWWWWWWWWWWW###################............#....",
     "##########################WWWWWWWWWWWWWWWWWWWWWWW###################WWWWWWWWWWWWWW###################............#....",
     ],
-    intro:[{speaker:"NARA",text:"Huele igual que el patio después de la lluvia."},{speaker:"RECUERDO DE TOMÁS",text:"Yo decía que el agua guardaba el ruido del día. Nunca supe si me creías."}],
+    intro:[{speaker:"NARA",text:"Huele igual que el patio después de la lluvia."},{speaker:"ECO DE TOMÁS",text:"Yo decía que el agua guardaba el ruido del día. Nunca supe si me creías."}],
     tip:"Activa la válvula (V) con Ira + Dash; cambia a Calma (2) para subir por el vapor.",
     keepsakeName:'Paraguas azul',
     keepsakeText:'Un paraguas con una varilla rota. Tomás y Nara compartieron este paraguas en la tormenta de 2017, caminando pegados para no mojarse los zapatos.'
@@ -195,7 +195,7 @@ const LEVELS = {
     "###############################################WWWWWWWWWWWWWWWWW##############################################............",
     "###############################################WWWWWWWWWWWWWWWWW##############################################............",
     ],
-    intro:[{speaker:"NARA",text:"Cuando llegaba de trabajar, él dejaba la comida lista. Yo decía: «mañana me toca a mí»."},{speaker:"RECUERDO DE TOMÁS",text:"Y yo te decía que sí. Después se me olvidaba cobrarte."}],
+    intro:[{speaker:"NARA",text:"Cuando llegaba de trabajar, él dejaba la comida lista. Yo decía: «mañana me toca a mí»."},{speaker:"ECO DE TOMÁS",text:"Y yo te decía que sí. Después se me olvidaba cobrarte."}],
     tip:"Ira + Dash activa las válvulas (V). Calma te eleva con el vapor; Alegría aprovecha el viento (^).",
     keepsakeName:'Cuarzo del lecho del río',
     keepsakeText:'Una piedra lisa y fría, blanca con vetas grises. Tomás la encontró en el lecho seco del río y se la dio a Nara: "Para que recuerdes que el agua siempre vuelve".'
@@ -274,7 +274,7 @@ const LEVELS = {
     "###########################...########################...#########################...###################################",
     "###########################XXX########################XXX#########################XXX###################################",
     ],
-    intro:[{speaker:"NARA",text:"Vi que mis audios seguían sin abrir. Me dije que ya no le importaban."},{speaker:"RECUERDO DE TOMÁS",text:"A veces ponía el teléfono boca abajo para terminar el turno. Luego se me hacía tarde para contestar."},{speaker:"NARA",text:"Yo también dejé mensajes para después. Nunca pensé que él los estuviera esperando."}],
+    intro:[{speaker:"NARA",text:"Vi que mis audios seguían sin abrir. Me dije que ya no le importaban."},{speaker:"ECO DE TOMÁS",text:"A veces ponía el teléfono boca abajo para terminar el turno. Luego se me hacía tarde para contestar."},{speaker:"NARA",text:"Yo también dejé mensajes para después. Nunca pensé que él los estuviera esperando."}],
     tip:"Activa Miedo (3) para revelar las plataformas H. Mira dónde pisas: hay pinchos en el camino.",
     keepsakeName:'Audífono roto',
     keepsakeText:'Un auricular con el cable pelado en un extremo. Nara lo usó para escuchar los mensajes de Tomás en bucle. "Así oigo su voz sin que se corte", decía.'
@@ -301,7 +301,7 @@ const LEVELS = {
     "#####################WWWWWWWWWWWWWWWWWWWWWW#####################WWWWWWWWWWWWWWWWWWWWWW##################################",
     "#####################WWWWWWWWWWWWWWWWWWWWWW#####################WWWWWWWWWWWWWWWWWWWWWW##################################",
     ],
-    intro:[{speaker:"NARA",text:"No tengo que escoger una sola forma de sentir."},{speaker:"RECUERDO DE TOMÁS",text:"No. Puedes cambiar de idea, tomar aire y volver a intentarlo."}],
+    intro:[{speaker:"NARA",text:"No tengo que escoger una sola forma de sentir."},{speaker:"ECO DE TOMÁS",text:"No. Puedes cambiar de idea, tomar aire y volver a intentarlo."}],
     tip:"Combina las emociones: Alegría con el viento (^), Ira y Calma con el vapor, Miedo para ver plataformas ocultas.",
     keepsakeName:'Mapa del metro anotado',
     keepsakeText:'Un mapa de metro con rutas marcadas a boli rojo y azul. Tomás marcaba las paradas donde quería bajar con Nara. Algunas tienen una X: "Aquí nos perdimos y fue lo mejor".'
@@ -354,7 +354,7 @@ const LEVELS = {
     "########################################################################################################################",
     "########################################################################################################################",
     ],
-    intro:[{speaker:"NARA",text:"A veces solo nos cruzábamos en la cocina: un vaso de agua, una nota y cada uno salía corriendo."},{speaker:"RECUERDO DE TOMÁS",text:"No tienes que resolver el día entero. Empieza por sentarte un minuto."},{speaker:"NARA",text:"Eso sí puedo hacerlo."}],
+    intro:[{speaker:"NARA",text:"A veces solo nos cruzábamos en la cocina: un vaso de agua, una nota y cada uno salía corriendo."},{speaker:"ECO DE TOMÁS",text:"No tienes que resolver el día entero. Empieza por sentarte un minuto."},{speaker:"NARA",text:"Eso sí puedo hacerlo."}],
     tip:"Alegría (4) permite un segundo salto. Usa las corrientes (^) y los interruptores (Z) para cambiar de emoción.",
     keepsakeName:'Tarjeta de embarque',
     keepsakeText:'Una tarjeta de embarque plegada tantas veces que el papel se rompió en los dobleces. Destino: "Casa". Hora: "Cuando llegues". Tomás la compró pero nunca la usó.'
@@ -380,7 +380,7 @@ const LEVELS = {
     "########################################################################################################################",
     "########################################################################################################################",
     ],
-    intro:[{speaker:"NARA",text:"Pensé que todo se habría secado cuando dejamos de venir."},{speaker:"RECUERDO DE TOMÁS",text:"Tú plantaste esa flor. Yo solo intenté que no me regañaras por pisarla."},{speaker:"NARA",text:"Mira: todavía está aquí."}],
+    intro:[{speaker:"NARA",text:"Pensé que todo se habría secado cuando dejamos de venir."},{speaker:"ECO DE TOMÁS",text:"Tú plantaste esa flor. Yo solo intenté que no me regañaras por pisarla."},{speaker:"NARA",text:"Mira: todavía está aquí."}],
     tip:"Alegría (4) te eleva con el viento (^). Miedo (3) revela las plataformas H.",
     keepsakeName:'Semilla de girasol',
     keepsakeText:'Una semilla de girasol guardada en un sobre de papel. Nara la plantó con Tomás en el jardín de la abuela. "Crecerá hacia el sol aunque no lo veas", le dijo él.'
@@ -406,7 +406,7 @@ const LEVELS = {
     "###################.....###################.....##############......WWWWWWW......##############...####...........#######",
     "###################XXXX####################.....##############......WWWWWWW......##############...####...........#######",
     ],
-    intro:[{speaker:"NARA",text:"No sé si estoy lista para lo que viene."},{speaker:"RECUERDO DE TOMÁS",text:"Yo tampoco sabía qué decir muchas veces. Igual podemos empezar con eso."}],
+    intro:[{speaker:"NARA",text:"No sé si estoy lista para lo que viene."},{speaker:"ECO DE TOMÁS",text:"Yo tampoco sabía qué decir muchas veces. Igual podemos empezar con eso."}],
     tip:"Alterna entre tus emociones según lo que encuentres. Los faroles marcan los descansos.",
     keepsakeName:'Bufanda a rayas',
     keepsakeText:'Una bufanda de lana, una manga más larga que la otra. Nara la tejió torcida; Tomás la usó todos los inviernos diciendo que "así abriga más de un lado".'
@@ -512,7 +512,7 @@ const LEVELS = {
     "###################.....##############.....##############.....##############.....##############.....##############....##",
     "###################.....##############.....##############.....##############.....##############.....##############....##",
     ],
-    intro:[{speaker:"NARA",text:"No recuerdo haber visto esta puerta antes."},{speaker:"RECUERDO DE TOMÁS",text:"A veces escondíamos las cosas tan bien que luego jurábamos que habían desaparecido."},{speaker:"NARA",text:"Esta vez sí quería encontrarla."}],
+    intro:[{speaker:"NARA",text:"No recuerdo haber visto esta puerta antes."},{speaker:"ECO DE TOMÁS",text:"A veces escondíamos las cosas tan bien que luego jurábamos que habían desaparecido."},{speaker:"NARA",text:"Esta vez sí quería encontrarla."}],
     tip:"Las plataformas H aparecen con Miedo (3). Mira el siguiente apoyo antes de saltar.",
     keepsakeName:'Llavero sin llaves',
     keepsakeText:'Un llavero de cuero con tres anillas vacías. Tomás quitó las llaves "para que no pesaran". Nara lo encontró en el bolsillo de su chaqueta años después.'
@@ -538,7 +538,7 @@ const LEVELS = {
     "#######....###############....###############....###############....###############....###############....##############",
     "#######....###############....###############....###############....###############....###############....##############",
     ],
-    intro:[{speaker:"NARA",text:"No vine a buscar una señal. Solo quería sentarme un rato."},{speaker:"RECUERDO DE TOMÁS",text:"Está bien. No tienes que hacer nada con este silencio."}],
+    intro:[{speaker:"NARA",text:"No vine a buscar una señal. Solo quería sentarme un rato."},{speaker:"ECO DE TOMÁS",text:"Está bien. No tienes que hacer nada con este silencio."}],
     tip:"Usa el viento y el segundo salto con calma. Si prefieres salir, puedes volver al mapa.",
     keepsakeName:'Piedra del río',
     keepsakeText:'Una piedra lisa, perfecta para saltar en el agua. Tomás la encontró y la guardó: "Esta no se hunde, rebota". Nara nunca logró que rebotara más de tres veces.'
@@ -564,7 +564,7 @@ const LEVELS = {
     "######################..###############..###############..####################################################...#######",
     "######################..###############..###############..####################################################...#######",
     ],
-    intro:[{speaker:"NARA",text:"Hay otro andén debajo de este. ¿Cuánto más dejamos sin mirar?"},{speaker:"RECUERDO DE TOMÁS",text:"No tienes que bajar si no quieres."},{speaker:"NARA",text:"Lo sé. Esta vez quiero ver qué hay."}],
+    intro:[{speaker:"NARA",text:"Hay otro andén debajo de este. ¿Cuánto más dejamos sin mirar?"},{speaker:"ECO DE TOMÁS",text:"No tienes que bajar si no quieres."},{speaker:"NARA",text:"Lo sé. Esta vez quiero ver qué hay."}],
     tip:"Miedo (3) revela las plataformas H. El botón (O) abre la compuerta final (G)."
   },
   S4: {  name:"LA ÚLTIMA CINTA", subtitle:"Una cinta sin final escrito", emotion:'ira', music:'ira', world:1, isSecret:true,
@@ -588,7 +588,7 @@ const LEVELS = {
     "##########################....##############....#####################....###############################################",
     "##########################....##############....#####################....###############################################",
     ],
-    intro:[{speaker:"NARA",text:"Tu última cinta. Hasta aquí siempre la había apagado antes del final."},{speaker:"RECUERDO DE TOMÁS",text:"Si llegaste hasta acá, seguro ya encontraste tu propia forma de hacerlo."},{speaker:"NARA",text:"La voy a escuchar completa."}],
+    intro:[{speaker:"NARA",text:"Tu última cinta. Hasta aquí siempre la había apagado antes del final."},{speaker:"ECO DE TOMÁS",text:"Si llegaste hasta acá, seguro ya encontraste tu propia forma de hacerlo."},{speaker:"NARA",text:"La voy a escuchar completa."}],
     tip:"Ira + Dash rompe las barreras (B). Avanza entre los pinchos y usa los faroles para descansar."
   },
 
@@ -619,7 +619,7 @@ const LEVELS = {
     ],
     intro:[
       {speaker:"NARA", text:"El calendario de mamá estaba pegado en la nevera. Si se movía una cita, tocaba reorganizarlo todo."},
-      {speaker:"RECUERDO DE TOMÁS",  text:"Yo revisaba cada hora dos veces. Me daba miedo que algo se nos pasara."},
+      {speaker:"ECO DE TOMÁS",  text:"Yo revisaba cada hora dos veces. Me daba miedo que algo se nos pasara."},
       {speaker:"NARA", text:"A mí me daba rabia que me lo recordaras. No veía cuánto estabas cargando."}
     ],
     tip:"Activa las válvulas con Ira + Dash y cambia a Calma para elevarte con el vapor."
@@ -651,7 +651,7 @@ const LEVELS = {
     ],
     intro:[
       {speaker:"NARA", text:"Caminábamos juntos y aun así no sabíamos qué decirnos."},
-      {speaker:"RECUERDO DE TOMÁS", text:"Yo esperaba a tener las palabras correctas. Tú también, ¿cierto?"},
+      {speaker:"ECO DE TOMÁS", text:"Yo esperaba a tener las palabras correctas. Tú también, ¿cierto?"},
       {speaker:"NARA", text:"Sí. Y mientras tanto, pasaron los días."}
     ],
     tip:"Las plataformas H solo te sostienen con Miedo activo. Algunas llevan a fragmentos opcionales."
@@ -665,7 +665,7 @@ const LEVELS = {
     data:makeL19FairMap(),
     intro:[
       {speaker:"NARA", text:"Pensé que si no podía con todo era porque estaba fallando."},
-      {speaker:"RECUERDO DE TOMÁS",  text:"Yo también me lo decía. No era verdad, aunque en ese momento sonara así."},
+      {speaker:"ECO DE TOMÁS",  text:"Yo también me lo decía. No era verdad, aunque en ese momento sonara así."},
       {speaker:"NARA", text:"Voy a cruzar este tramo. Después veo. No tengo que resolverlo todo de una vez."}
     ],
     tip:"La ruta baja es la principal y tiene descansos en los faroles. Ira rompe la barrera central; las plataformas altas son opcionales."
@@ -680,7 +680,7 @@ const LEVELS = {
     }),
     intro:[
       {speaker:'NARA',text:'El café ya estaba frío. Mamá igual nos repartió las mandarinas que traía en el bolso.'},
-      {speaker:'RECUERDO DE TOMÁS',text:'Yo contaba las monedas del bus y tú les inventabas una vida entera a los que salían del consultorio.'},
+      {speaker:'ECO DE TOMÁS',text:'Yo contaba las monedas del bus y tú les inventabas una vida entera a los que salían del consultorio.'},
       {speaker:'NARA',text:'No arreglábamos nada. Pero esos diez minutos juntos sí eran nuestros.'}
     ],
     tip:'Los fragmentos guardan detalles que no quedaron grabados en la cinta.'
@@ -693,7 +693,7 @@ const LEVELS = {
     }),
     intro:[
       {speaker:'NARA',text:'Tengo tu número abierto desde hace diez minutos. No sé qué decir, así que voy a empezar por eso.'},
-      {speaker:'RECUERDO DE TOMÁS',text:'No sabía cómo empezar. No sabía que tú estabas esperando.'},
+      {speaker:'ECO DE TOMÁS',text:'No sabía cómo empezar. No sabía que tú estabas esperando.'},
       {speaker:'NARA',text:'Te extrañé. No tengo que esconderlo para que la llamada sea más fácil.'}
     ],
     tip:'La cinta no decide por ti qué significa volver a casa. Escúchala a tu ritmo.'
@@ -708,7 +708,7 @@ const LEVELS = {
     }),
     intro:[
       {speaker:'NARA',text:'No todo quedó en la cinta. Hay cosas que nunca supimos decirnos a tiempo.'},
-      {speaker:'RECUERDO DE TOMÁS',text:'A veces una conversación empieza mucho después de la primera palabra.'},
+      {speaker:'ECO DE TOMÁS',text:'A veces una conversación empieza mucho después de la primera palabra.'},
       {speaker:'NARA',text:'Puedo escuchar lo que recuerdo y también aceptar lo que no sé.'}
     ],
     keepsakeName:'Tiquete de ida y vuelta',
@@ -723,7 +723,7 @@ const LEVELS = {
     }),
     intro:[
       {speaker:'NARA',text:'De niña pensaba que todas las estaciones tenían un patio escondido.'},
-      {speaker:'RECUERDO DE TOMÁS',text:'Tú encontrabas un sitio para jugar hasta en la fila del bus.'},
+      {speaker:'ECO DE TOMÁS',text:'Tú encontrabas un sitio para jugar hasta en la fila del bus.'},
       {speaker:'NARA',text:'No tengo que correr para llegar. También puedo parar un momento.'}
     ],
     keepsakeName:'Cometa de papel',
@@ -738,7 +738,7 @@ const LEVELS = {
     }),
     intro:[
       {speaker:'NARA',text:'No sé cómo será despertar. Sí sé que no quiero tener que entenderlo todo de golpe.'},
-      {speaker:'RECUERDO DE TOMÁS',text:'Cuando abras los ojos, puedo quedarme cerca. Lo demás lo hablamos despacio.'},
+      {speaker:'ECO DE TOMÁS',text:'Cuando abras los ojos, puedo quedarme cerca. Lo demás lo hablamos despacio.'},
       {speaker:'NARA',text:'Está bien. Voy a dar el siguiente paso y ver qué encuentro.'}
     ],
     keepsakeName:'Pulsera de hilo',
@@ -770,7 +770,7 @@ const LEVELS = {
     ],
     intro:[
       {speaker:"NARA", text:"La tubería seguía goteando. Pensé que ya la habrían arreglado."},
-      {speaker:"RECUERDO DE TOMÁS", text:"Te molestaba el ruido, pero te quedabas mirando las gotas como si supieras adónde iban."},
+      {speaker:"ECO DE TOMÁS", text:"Te molestaba el ruido, pero te quedabas mirando las gotas como si supieras adónde iban."},
       {speaker:"NARA", text:"No sabía. Me gustaba imaginarlo."}
     ],
     tip:"Miedo revela las plataformas H. Las válvulas y el vapor pueden ayudarte a llegar más arriba."
@@ -800,7 +800,7 @@ const LEVELS = {
     ],
     intro:[
       {speaker:"NARA", text:"La llamada terminó y el andén sigue aquí. Podría entrar… pero no tengo que hacerlo."},
-      {speaker:"RECUERDO DE TOMÁS", text:"Me quedo cerca. Si sales, te guardo un asiento."},
+      {speaker:"ECO DE TOMÁS", text:"Me quedo cerca. Si sales, te guardo un asiento."},
       {speaker:"NARA", text:"Voy a probar un poco. Si me canso, vuelvo."}
     ],
     tip:"Este reto es opcional. Usa los faroles, avanza a tu ritmo y vuelve al mapa cuando quieras."
@@ -1260,6 +1260,29 @@ LEVEL_REBUILD_ORDER.forEach((key,index)=>{if(LEVELS[key])LEVELS[key].data=rebuil
       }
     }
     if(best){ rows[best.ty][best.tx] = 'Q'; lvl.data = rows.map(r => r.join('')); }
+  }
+  // Reconstrucción v2: despejar pilares/arcos cerrados directamente encima o a los lados de cualquier NPC 'Q'
+  // para que ningún personaje quede visualmente atrapado entre columnas de ladrillo (fix captura L1).
+  for(const lvl of Object.values(LEVELS)){
+    const rows = lvl.data.map(r => r.split(''));
+    let changed = false;
+    for(let y=2; y<rows.length-1; y++){
+      for(let x=2; x<rows[y].length-2; x++){
+        if(rows[y][x] === 'Q'){
+          for(let dx=-2; dx<=2; dx++){
+            for(let dy=-3; dy<=0; dy++){
+              if(dx===0 && dy===0) continue;
+              const ny = y + dy, nx = x + dx;
+              if(ny >= 1 && rows[ny][nx] === '#'){
+                rows[ny][nx] = '.';
+                changed = true;
+              }
+            }
+          }
+        }
+      }
+    }
+    if(changed) lvl.data = rows.map(r => r.join(''));
   }
 })();
 // Rótulos de aprendizaje vuelven a apuntar a los elementos ya reubicados.

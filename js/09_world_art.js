@@ -508,13 +508,16 @@ function drawGuides(){
     const sx = g.x - Game.camera.x - 16;          // mapa 16 ancho, escala 2
     const sy = g.y - 44*1 + bob - Game.camera.y;  // apoyado en el suelo
     g.sx = sx; g.sy = sy;                          // guardado para el panel
-    // aura pulsante cálida
+    // aura pulsante cálida en capas pixel-art suaves (sin cuadrado gigante)
     if(!Game.settings.reduceFx){
-      const pulse = 0.16 + Math.sin(Game.time*0.08 + g.tx)*0.07;
-      ctx.globalAlpha=pulse*0.68;
-      ctx.fillStyle = '#d5aa69';
-      ctx.fillRect(sx-40, sy-26, 96, 96);
-      ctx.globalAlpha=1;
+      const pulse = 0.12 + Math.sin(Game.time*0.08 + g.tx)*0.04;
+      const cx = sx + 16, cy = sy + 14;
+      ctx.fillStyle = '#dfbf7b';
+      ctx.globalAlpha = pulse * 0.45;
+      ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = pulse * 0.75;
+      ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
     }
     // mapa de píxeles a escala 2
     const S = 2;
@@ -540,54 +543,47 @@ function drawGuides(){
   }
 }
 
-// Panel GRANDE de la guía más cercana (se dibuja en espacio de pantalla)
+// Panel compacto y legible de la guía cercana (sin tapar la escena)
 function drawGuidePanels(){
   if(Game.state !== 'playing' || !Game.guides.length) return;
   const px = Player.x + Player.w/2, py = Player.y + Player.h/2;
   let best = null, bestD = 1e9;
   for(const g of Game.guides){
     const d = Math.hypot(g.x - px, g.y - py);
-    if(d < 110 && d < bestD){ bestD = d; best = g; }
+    if(d < 76 && d < bestD){ bestD = d; best = g; }
   }
   if(!best) return;
   const def = best.def;
-  ctx.font = 'bold 12px Silkscreen';
-  let tw = Math.max(ctx.measureText(def.title).width, 200);
+  ctx.font = 'bold 9px Silkscreen';
+  let tw = Math.max(ctx.measureText(def.title).width, 150);
   for(const ln of def.lines) tw = Math.max(tw, ctx.measureText(ln).width);
-  const w = Math.min(430, tw + 36);
-  const lineH = 17;
-  const h = 34 + def.lines.length*lineH + 10;
-  // posición: centrada sobre el farol, sin salir de la pantalla
+  const w = Math.min(296, tw + 24);
+  const lineH = 13;
+  const h = 26 + def.lines.length*lineH + 8;
   let bx = best.sx + 16 - w/2;
   bx = Math.max(8, Math.min(CFG.VIEW_W - w - 8, bx));
-  let by = best.sy - h - 16;
-  if(by < 8) by = Math.min(best.sy + 70, CFG.VIEW_H - h - 8);
-  // panel oscuro con borde cálido (más grande y legible que el toast)
-  ctx.fillStyle = 'rgba(16,14,22,0.94)';
+  let by = best.sy - h - 14;
+  if(by < 44) by = Math.min(best.sy + 54, CFG.VIEW_H - h - 8);
+  ctx.fillStyle = 'rgba(13,20,25,0.92)';
   ctx.fillRect(bx, by, w, h);
-  ctx.strokeStyle = '#e89a5a';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#dfbf7b';
+  ctx.lineWidth = 1.5;
   ctx.strokeRect(bx, by, w, h);
-  ctx.strokeStyle = 'rgba(232,154,90,0.35)';
-  ctx.strokeRect(bx+4, by+4, w-8, h-8);
-  // pico señalando al farol
-  ctx.fillStyle = 'rgba(16,14,22,0.94)';
+  ctx.fillStyle = 'rgba(13,20,25,0.92)';
   ctx.beginPath();
-  const cxp = Math.max(bx+14, Math.min(bx+w-14, best.sx+16));
-  ctx.moveTo(cxp-7, by+h); ctx.lineTo(cxp+7, by+h); ctx.lineTo(cxp, by+h+9);
+  const cxp = Math.max(bx+12, Math.min(bx+w-12, best.sx+16));
+  ctx.moveTo(cxp-5, by+h); ctx.lineTo(cxp+5, by+h); ctx.lineTo(cxp, by+h+6);
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#e89a5a';
-  ctx.beginPath(); ctx.moveTo(cxp-7, by+h); ctx.lineTo(cxp, by+h+9); ctx.lineTo(cxp+7, by+h); ctx.stroke();
-  // título
-  ctx.fillStyle = '#f4c842';
+  ctx.strokeStyle = '#dfbf7b';
+  ctx.beginPath(); ctx.moveTo(cxp-5, by+h); ctx.lineTo(cxp, by+h+6); ctx.lineTo(cxp+5, by+h); ctx.stroke();
+  ctx.fillStyle = '#dfbf7b';
   ctx.textAlign = 'left';
-  ctx.font = 'bold 13px Silkscreen';
-  ctx.fillText(def.title, bx+16, by+22);
-  // líneas de ayuda
-  ctx.font = '12px Silkscreen';
-  ctx.fillStyle = '#f4e8d0';
+  ctx.font = 'bold 9px Silkscreen';
+  ctx.fillText(def.title, bx+12, by+16);
+  ctx.font = '8.5px Silkscreen';
+  ctx.fillStyle = '#efe6d2';
   def.lines.forEach((ln, i) => {
-    ctx.fillText(ln, bx+16, by+40 + i*lineH);
+    ctx.fillText(ln, bx+12, by+30 + i*lineH);
   });
 }
 

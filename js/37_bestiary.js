@@ -364,17 +364,20 @@ let bestiaryScroll = 0;
 function toggleBestiary() {
   bestiaryOpen = !bestiaryOpen;
   if (bestiaryOpen) {
-    bestiarySelectedSpecies = null;
+    const discoveredKeys = Object.keys(ENEMY_LORE).filter(k => Bestiary.entries[k]?.seen);
+    bestiarySelectedSpecies = discoveredKeys[0] || null;
     bestiaryScroll = 0;
-    // Pausar el juego si está jugando
-    if (Game.state === 'playing') {
-      Game._prevStateForBestiary = 'playing';
-      Game.state = 'bestiary';
-    }
+    Game._prevStateForBestiary = Game.state;
+    Game.state = 'bestiary';
   } else {
-    if (Game.state === 'bestiary' && Game._prevStateForBestiary) {
-      Game.state = Game._prevStateForBestiary;
-      Game._prevStateForBestiary = null;
+    const prev = Game._prevStateForBestiary || 'menu';
+    Game._prevStateForBestiary = null;
+    Game.state = prev;
+    if (prev === 'menu' && typeof showMainMenu === 'function') {
+      showMainMenu();
+    } else if (prev === 'paused') {
+      const ps = document.getElementById('pauseScreen');
+      if (ps) ps.classList.add('show');
     }
   }
 }
@@ -658,17 +661,19 @@ function handleBestiaryInput(key) {
 
   const speciesKeys = Object.keys(ENEMY_LORE);
   const discoveredKeys = speciesKeys.filter(k => Bestiary.entries[k]?.seen);
+  const k = String(key || '');
 
-  switch (key) {
+  switch (k) {
     case 'ArrowUp':
+    case 'arrowup':
     case 'KeyW':
+    case 'w':
       if (bestiarySelectedSpecies) {
         const idx = speciesKeys.indexOf(bestiarySelectedSpecies);
         let newIdx = idx - 1;
         while (newIdx >= 0 && !Bestiary.entries[speciesKeys[newIdx]]?.seen) newIdx--;
         if (newIdx >= 0) {
           bestiarySelectedSpecies = speciesKeys[newIdx];
-          // Ajustar scroll
           if (newIdx < bestiaryScroll) bestiaryScroll = newIdx;
         }
       } else if (discoveredKeys.length > 0) {
@@ -677,14 +682,15 @@ function handleBestiaryInput(key) {
       return true;
 
     case 'ArrowDown':
+    case 'arrowdown':
     case 'KeyS':
+    case 's':
       if (bestiarySelectedSpecies) {
         const idx = speciesKeys.indexOf(bestiarySelectedSpecies);
         let newIdx = idx + 1;
         while (newIdx < speciesKeys.length && !Bestiary.entries[speciesKeys[newIdx]]?.seen) newIdx++;
         if (newIdx < speciesKeys.length) {
           bestiarySelectedSpecies = speciesKeys[newIdx];
-          // Ajustar scroll
           const visibleEntries = Math.floor(370 / 36);
           if (newIdx >= bestiaryScroll + visibleEntries) bestiaryScroll = newIdx - visibleEntries + 1;
         }
@@ -694,11 +700,13 @@ function handleBestiaryInput(key) {
       return true;
 
     case 'Enter':
+    case 'enter':
     case 'Space':
-      // Ya seleccionado, no hace nada especial
+    case ' ':
       return true;
 
     case 'Escape':
+    case 'escape':
       toggleBestiary();
       return true;
   }

@@ -826,22 +826,97 @@ function updateWorldValves(){
   }
 }
 
-// P04 — Actualización única por tick de enemigos (corrige 2x en co-op y pasa fromX real al knockback)
+// P04 + Reconstrucción v2 — IA modular por arquetipo de enemigo (1× en co-op)
 function updateEnemies(){
   if(!Game.currentLevel || !Game.echoes) return;
   const players = getActivePlayers().filter(pl => pl && pl.active && !pl.dead && pl.hazardTimer <= 0);
   const diffSpeed = DIFFICULTY[Game.difficulty]?.enemySpeed || 1.0;
+  const leadP = players[0] || null;
+
   for(const e of Game.echoes){
     if(!e.alive) continue;
     const def = SPECIES[e.variant];
+    if(e.hurtCd > 0) e.hurtCd--;
     if(def && typeof applyEmotionalReactivity === 'function'){
       applyEmotionalReactivity(e, def);
     }
     const emotionalSpeedMul = (typeof getEmotionalSpeedMul === 'function') ? getEmotionalSpeedMul(e) : 1.0;
-    const nextPhase = e.phase + 0.025 * (e.speedMul || 1) * emotionalSpeedMul * diffSpeed;
+    const role = e.role || def?.role || 'patrol';
+    let chaseMul = 1.0;
+
+    // Arquetipo: Perseguidor (brasita) — detecta a Nara en su misma altura y acelera tras breve destello
+    if(role === 'chaser' && leadP){
+      const pdx = (leadP.x + leadP.w/2) - e.x;
+      const pdy = Math.abs((leadP.y + leadP.h/2) - e.y);
+      if(Math.abs(pdx) < 155 && pdy < 46 && leadP.emotion !== 'calma'){
+        chaseMul = 1.38;
+        e.telegraph = Math.min(18, (e.telegraph || 0) + 1);
+      } else {
+        e.telegraph = Math.max(0, (e.telegraph || 0) - 1);
+      }
+    }
+
+    // Arquetipo: Atacante a distancia (centella) — carga 32f y lanza chispa lenta rompible con Ira
+    if(role === 'ranged' && leadP){
+      const pdx = (leadP.x + leadP.w/2) - e.x;
+      const pdy = (leadP.y + leadP.h/2) - e.y;
+      const dist = Math.hypot(pdx, pdy);
+      if(dist < 260 && dist > 48){
+        e.dir = pdx >= 0 ? 1 : -1;
+        if(e.telegraph > 0){
+          e.telegraph--;
+          if(e.telegraph === 0){
+            const sp = 2.9 * diffSpeed;
+            const len = Math.max(1, dist);
+            if(!Game.enemyProjectiles) Game.enemyProjectiles = [];
+            Game.enemyProjectiles.push({
+              x: e.x, y: e.y, vx: (pdx / len) * sp, vy: (pdy / len) * sp,
+              r: 5, life: 130, color: '#f0c46b', fromX: e.x
+            });
+            Audio.sfx('echo');
+            e.aiTimer = 110;
+          }
+        } else {
+          e.aiTimer = (e.aiTimer || 90) - 1;
+          if(e.aiTimer <= 0) e.telegraph = 32;
+        }
+      } else {
+        e.telegraph = 0;
+      }
+    }
+
+    // Arquetipo: Élite / Minijefe (centinela) — onda corta con aviso previo de 30f
+    if(role === 'elite' && leadP){
+      const pdx = (leadP.x + leadP.w/2) - e.x;
+      const pdy = Math.abs((leadP.y + leadP.h/2) - e.y);
+      if(Math.abs(pdx) < 180 && pdy < 64){
+        if(e.telegraph > 0){
+          e.telegraph--;
+          chaseMul = 0.2; // se planta antes de descargar la onda
+          if(e.telegraph === 0){
+            if(!Game.enemyProjectiles) Game.enemyProjectiles = [];
+            for(const sdir of [-1, 1]){
+              Game.enemyProjectiles.push({
+                x: e.x + sdir * 14, y: e.y + 6, vx: sdir * 3.4, vy: 0,
+                r: 6, life: 42, color: '#d67e67', fromX: e.x, groundWave: true
+              });
+            }
+            Audio.sfx('bossHit');
+            triggerDamageShake(2.5);
+            e.aiTimer = leadP.emotion === 'calma' ? 180 : 125;
+          }
+        } else {
+          e.aiTimer = (e.aiTimer || 110) - 1;
+          if(e.aiTimer <= 0) e.telegraph = 30;
+        }
+      } else {
+        e.telegraph = 0;
+      }
+    }
+
+    const nextPhase = e.phase + 0.025 * (e.speedMul || 1) * emotionalSpeedMul * chaseMul * diffSpeed;
     const nextX = e.baseX + Math.sin(nextPhase) * e.range;
     if(e.mode === 'ground'){
-      // Comprobar soporte de suelo bajo el siguiente paso para no flotar sobre huecos
       const footTy = Math.floor((e.baseY + (e.hitH || 24)/2 + 4) / CFG.TILE);
       const nextTx = Math.floor(nextX / CFG.TILE);
       const tileBelow = tileAt(nextTx, footTy);
@@ -856,39 +931,111 @@ function updateEnemies(){
     } else {
       e.phase = nextPhase;
       e.x = nextX;
-      e.y = e.baseY + Math.cos(e.phase * 0.7) * 16;
+      const swoop = (role === 'ambusher' && leadP && leadP.emotion !== 'miedo' && Math.abs((leadP.x+leadP.w/2)-e.x) < 72) ? 10 : 0;
+      e.y = e.baseY + Math.cos(e.phase * 0.7) * 16 + swoop;
       e.dir = Math.cos(e.phase) >= 0 ? 1 : -1;
     }
+
     const hw = (e.hitW || 44) / 2, hh = (e.hitH || 44) / 2;
     for(const p of players){
       const dx = Math.abs(p.x + p.w/2 - e.x);
       const dy = Math.abs(p.y + p.h/2 - e.y);
       const isIraDash = (p.dashTimer > 0 || p._dashingThisTick) && p.emotion === 'ira';
+
+      // Apoyo (farolín): bajo Alegría, pisar su farol da impulso de rebote seguro y recarga dash aéreo
+      if(role === 'support' && p.emotion === 'alegria' && p.vy > 0 && dx < hw + p.w/2 + 2 && dy < hh + p.h/2 + 4 && (p.y + p.h) <= e.y + 8){
+        p.vy = -10.4;
+        p.airDashUsed = false;
+        p.usedDoubleJump = false;
+        Audio.sfx('djump');
+        spawnParticle(e.x, e.y - 8, '#f0dba0', {spread:2.2, life:20, size:2, gravity:-0.05});
+        continue;
+      }
+
       if(isIraDash && dx < (hw + p.w/2 + 4) && dy < (hh + p.h/2 + 2)){
-        if(typeof Bestiary !== 'undefined'){
-          Bestiary.registerEncounter(e.variant);
-          Bestiary.registerDefeat(e.variant);
+        if(e.hurtCd > 0) continue;
+        // Defensivo (ferrus): escudo frontal bloquea dash horizontal de frente salvo ataque por espalda/arriba o si fue enfriado
+        const hitFromFront = role === 'defensive' && p.dashVertical === 0 && Math.sign(p.x + p.w/2 - e.x) === e.dir && e._emotionalBehavior !== 'cooled';
+        if(hitFromFront){
+          p.dashTimer = 0;
+          p.vx = e.dir * 4.5;
+          p.dashHitGrace = 10;
+          Audio.sfx('valve');
+          if(typeof triggerImpactRing === 'function') triggerImpactRing(e.x + e.dir * 12, e.y, '#dfbf7b', {r0:4, r1:20, life:10});
+          continue;
         }
-        e.alive = false;
+
+        if(typeof Bestiary !== 'undefined') Bestiary.registerEncounter(e.variant);
+        e.hp = (e.hp || 1) - 1;
+        e.hurtCd = 22;
         p.dashHitGrace = CFG.DASH_HIT_GRACE || 4;
+
+        if(e.hp > 0){
+          // Élite sigue vivo: rebote limpio + feedback de golpe
+          p.dashTimer = 0;
+          p.vx = -Math.sign(e.x - (p.x + p.w/2) || 1) * 4.2;
+          Audio.sfx('bossHit');
+          if(typeof triggerHitStop === 'function') triggerHitStop(2);
+          if(typeof triggerImpactRing === 'function') triggerImpactRing(e.x, e.y, '#dfbf7b', {r0:6, r1:26, life:12});
+          continue;
+        }
+
+        if(typeof Bestiary !== 'undefined') Bestiary.registerDefeat(e.variant);
+        e.alive = false;
         Game.stats.dashKills = (Game.stats.dashKills || 0) + 1;
         if(Game.stats.dashKills === 30) unlockAchievement('cazador');
+        if(role === 'elite'){
+          Game.memoryPoints = (Game.memoryPoints || 0) + 20;
+          if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD(true);
+          showToast('CENTINELA DERROTADO', '+20 ★ Estrellas Corazón', true);
+        }
         Audio.sfx('enemyDeath');
         if(typeof triggerHitStop === 'function') triggerHitStop(2);
         const info = EMOTION_INFO[p.emotion] || EMOTION_INFO.ira;
         if(typeof triggerImpactRing === 'function') triggerImpactRing(e.x, e.y, info.glow, {r0:6, r1:30, life:14});
         triggerDamageShake(3.5);
-        registerCombatComboHit(p, 4, e.x, e.y);
+        registerCombatComboHit(p, role === 'elite' ? 8 : 4, e.x, e.y);
         for(let i=0;i<24;i++){
           const a = (i/24)*Math.PI*2;
           Game.particles.push({x:e.x, y:e.y, vx:Math.cos(a)*3, vy:Math.sin(a)*3, color:'#6b5b95', life:32, maxLife:32, size:2, gravity:0.05});
         }
         break;
       } else if(!isIraDash && p.dashHitGrace <= 0 && dx < Math.max(8, hw + p.w/2 - 5) && dy < Math.max(8, hh + p.h/2 - 6)){
-        // Gotita evaporada bajo Alegría permite paso seguro sin daño
         if(e.variant === 'gotita' && p.emotion === 'alegria') continue;
         damagePlayer(p, 1, e.x);
       }
+    }
+  }
+
+  // Actualizar proyectiles de enemigos a distancia / ondas de élite
+  if(Game.enemyProjectiles && Game.enemyProjectiles.length){
+    for(let i = Game.enemyProjectiles.length - 1; i >= 0; i--){
+      const pr = Game.enemyProjectiles[i];
+      pr.x += pr.vx; pr.y += pr.vy; pr.life--;
+      const tx = Math.floor(pr.x / CFG.TILE), ty = Math.floor(pr.y / CFG.TILE);
+      if(pr.life <= 0 || tileAt(tx, ty) === '#' || tileAt(tx, ty) === 'B'){
+        Game.enemyProjectiles.splice(i, 1);
+        continue;
+      }
+      let removed = false;
+      for(const p of players){
+        if(Math.abs(p.x + p.w/2 - pr.x) < (p.w/2 + pr.r) && Math.abs(p.y + p.h/2 - pr.y) < (p.h/2 + pr.r)){
+          if((p.dashTimer > 0 || p._dashingThisTick) && p.emotion === 'ira'){
+            // El dash de Ira corta el proyectil sin recibir daño
+            Audio.sfx('switch');
+            spawnParticle(pr.x, pr.y, '#f0dba0', {spread:2, life:14, size:2, gravity:0});
+            Game.enemyProjectiles.splice(i, 1);
+            removed = true;
+            break;
+          } else if(p.dashHitGrace <= 0){
+            damagePlayer(p, 1, pr.x);
+            Game.enemyProjectiles.splice(i, 1);
+            removed = true;
+            break;
+          }
+        }
+      }
+      if(removed) continue;
     }
   }
 }

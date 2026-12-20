@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const SAVE_VERSION = 6;   // v11: bump para añadir brotherTalked + bossIntroSeen (sobre v5)
+const SAVE_VERSION = 10;   // Reconstrucción v2: añade decisions, dialogueLog, soulsMet, hospitalInterludesSeen (compatible v1..v10)
 const SAVE_KEY = 'emoShift_v9_save';
 
 const Game = {
@@ -34,7 +34,7 @@ const Game = {
   fragmentsCollected: 0, fragmentsTotal: 0,
   keepsakes: [], keepsakesFound: [],
   camera: { x:0, y:0, shake:0 },
-  particles: [], echoes: [], fragments: [], checkpoints: [],
+  particles: [], echoes: [], enemyProjectiles: [], fragments: [], checkpoints: [],
   steamColumns: {}, valveState: {},
   tileState: [],
   rebuildEffect: 0,
@@ -42,7 +42,7 @@ const Game = {
   _completingLevel: false,
   memoryPoints: 0,
   totalFragments: 0,
-  settings: { musicVol:0.5, sfxVol:0.8, shakeAmount:0.8, assistJump:0, showFps:false, reduceFx:false, debugMode:false },
+  settings: { musicVol:0.5, sfxVol:0.8, shakeAmount:0.8, assistJump:0, showFps:false, reduceFx:false, debugMode:false, textSpeed:1 },
   accessory: { outfit:'standard', scarf:'default', hat:'none' },
   unlockedAccessories: { outfit:['standard'], scarf:['default'], hat:['none','cap'] },
   upgrades: { dashRange:0, doubleJump:0, slowFall:0, revealRadius:0, maxHp:0, cooldown:0 },
@@ -61,6 +61,11 @@ const Game = {
   // P04 (CRT-01) — Persistencia de Bestiario y Fragmentos de Lore
   bestiaryData: {},
   loreFragmentsData: {},
+  // Reconstrucción v2 — Decisiones narrativas, registro de conversaciones, almas perdidas e interludios
+  decisions: {},
+  dialogueLog: [],
+  soulsMet: {},
+  hospitalInterludesSeen: {},
   // v11 — Diálogo activo (cola de líneas + índice).
   dialogueQueue: null,
   dialogueIndex: 0,
@@ -206,6 +211,7 @@ function loadGameSave(){
       if(typeof s.showFps === 'boolean') Game.settings.showFps = s.showFps;
       if(typeof s.reduceFx === 'boolean') Game.settings.reduceFx = s.reduceFx;
       if(typeof s.debugMode === 'boolean') Game.settings.debugMode = s.debugMode;
+      if(['slow','normal','fast'].includes(s.textSpeed)) Game.settings.textSpeed = s.textSpeed;
     }
 
     if(_isArr(blob.unlockedLevels)){
@@ -318,6 +324,30 @@ function loadGameSave(){
           Game.loreFragmentsData[fid] = blob.loreFragmentsData[fid];
         }
       }
+    }
+    if(_isObj(blob.decisions)){
+      Game.decisions = {};
+      for(const dk in blob.decisions){
+        if(_isStr(dk) && _isStr(blob.decisions[dk])) Game.decisions[dk] = blob.decisions[dk];
+      }
+    }
+    if(_isArr(blob.dialogueLog)){
+      Game.dialogueLog = blob.dialogueLog.filter(e => _isObj(e) && _isStr(e.speaker) && _isStr(e.text)).slice(-60);
+    }
+    if(_isObj(blob.soulsMet)){
+      Game.soulsMet = {};
+      for(const sk in blob.soulsMet){
+        if(_isStr(sk) && blob.soulsMet[sk] === true) Game.soulsMet[sk] = true;
+      }
+    }
+    if(_isObj(blob.hospitalInterludesSeen)){
+      Game.hospitalInterludesSeen = {};
+      for(const hk in blob.hospitalInterludesSeen){
+        if(_isStr(hk) && blob.hospitalInterludesSeen[hk] === true) Game.hospitalInterludesSeen[hk] = true;
+      }
+    }
+    if(_isObj(blob.settings) && _isNum(blob.settings.textSpeed, 0.5, 2.5)){
+      Game.settings.textSpeed = blob.settings.textSpeed;
     }
 
     if(_isNum(blob.memoryPoints, 0, 999999)) Game.memoryPoints = Math.floor(blob.memoryPoints);
@@ -443,6 +473,10 @@ function saveGame(){
       bossIntroSeen: Game.bossIntroSeen,
       bestiaryData: Game.bestiaryData || {},
       loreFragmentsData: Game.loreFragmentsData || {},
+      decisions: Game.decisions || {},
+      dialogueLog: (Game.dialogueLog || []).slice(-60),
+      soulsMet: Game.soulsMet || {},
+      hospitalInterludesSeen: Game.hospitalInterludesSeen || {},
       memoryPoints: Game.memoryPoints,
       totalFragments: Game.totalFragments,
       keepsakesFound: Game.keepsakesFound,
@@ -502,6 +536,10 @@ function resetAllProgress(){
   Game.bossIntroSeen = {};
   Game.bestiaryData = {};
   Game.loreFragmentsData = {};
+  Game.decisions = {};
+  Game.dialogueLog = [];
+  Game.soulsMet = {};
+  Game.hospitalInterludesSeen = {};
   if(typeof Bestiary !== 'undefined') Bestiary.entries = Game.bestiaryData;
   if(typeof LoreFragments !== 'undefined') LoreFragments.discoveredFragments = Game.loreFragmentsData;
   Game.achievements = {};
@@ -510,5 +548,14 @@ function resetAllProgress(){
   Game.stats = { deaths:0, fragments:0, startTime:0, levelsCompleted:0, bossesDefeated:0 };
   Game.accessory = { outfit:'standard', scarf:'default', hat:'none' };
   Game.unlockedAccessories = { outfit:['standard'], scarf:['default'], hat:['none','cap'] };
-  Game.settings = { musicVol:0.5, sfxVol:0.8, shakeAmount:0.8, assistJump:0, showFps:false, reduceFx:false, debugMode:false };
+  Game.settings = { musicVol:0.5, sfxVol:0.8, shakeAmount:0.8, assistJump:0, showFps:false, reduceFx:false, debugMode:false, textSpeed:1 };
+}
+
+function recordNarrativeLog(speaker, text, tag){
+  if(!speaker || !text) return;
+  if(!Array.isArray(Game.dialogueLog)) Game.dialogueLog = [];
+  const last = Game.dialogueLog[Game.dialogueLog.length - 1];
+  if(last && last.speaker === speaker && last.text === text) return;
+  Game.dialogueLog.push({ speaker, text, tag: tag || Game.levelKey || 'HISTORIA', ts: Date.now() });
+  if(Game.dialogueLog.length > 60) Game.dialogueLog.shift();
 }

@@ -28,6 +28,8 @@ function showOptions(){
   document.getElementById('shakeAmountVal').textContent = formatShakeLabel(shakePct);
   document.getElementById('assistJump').value = Game.settings.assistJump * 100;
   document.getElementById('assistJumpVal').textContent = Math.round(Game.settings.assistJump * 100);
+  const tsEl = document.getElementById('textSpeed');
+  if(tsEl) tsEl.value = Game.settings.textSpeed || 'normal';
   document.getElementById('showFps').value = Game.settings.showFps ? 'yes' : 'no';
   document.getElementById('reduceFx').value = Game.settings.reduceFx ? 'yes' : 'no';
   const dbgEl = document.getElementById('debugMode');
@@ -68,6 +70,8 @@ function bindOptions(){
     Game.settings.assistJump = e.target.value / 100;
     document.getElementById('assistJumpVal').textContent = e.target.value; saveGame();
   });
+  const tsSel = document.getElementById('textSpeed');
+  if(tsSel) tsSel.addEventListener('change', e => { Game.settings.textSpeed = e.target.value || 'normal'; saveGame(); });
   document.getElementById('showFps').addEventListener('change', e => { Game.settings.showFps = e.target.value === 'yes'; saveGame(); });
   document.getElementById('reduceFx').addEventListener('change', e => { Game.settings.reduceFx = e.target.value === 'yes'; saveGame(); });
   const dbgSel = document.getElementById('debugMode');

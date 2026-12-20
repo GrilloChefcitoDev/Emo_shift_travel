@@ -49,6 +49,15 @@ function initUI(){
   window.addEventListener('keydown', initAudioOnce);
 
   // Main menu
+  const btnContinue = document.getElementById('btnContinue');
+  if(btnContinue){
+    btnContinue.addEventListener('click', () => {
+      setSessionMode('single');
+      document.getElementById('p2Hud').classList.remove('show');
+      Audio.playUi('confirm');
+      showLevelSelect();
+    });
+  }
   document.getElementById('btnPlay').addEventListener('click', () => {
     setSessionMode('single');
     document.getElementById('p2Hud').classList.remove('show');
@@ -57,9 +66,15 @@ function initUI(){
       localStorage.setItem('emoShift_v3_storySeen', '1');
       showStoryIntro();
     } else {
-      showDifficultySelect();
+      showStoryIntro();
     }
   });
+  const btnCampaignMap = document.getElementById('btnCampaignMap');
+  if(btnCampaignMap) btnCampaignMap.addEventListener('click', () => { Audio.playUi('confirm'); showLevelSelect(); });
+  const btnJournal = document.getElementById('btnJournal');
+  if(btnJournal) btnJournal.addEventListener('click', () => { Audio.playUi('confirm'); if(typeof showJournalScreen === 'function') showJournalScreen(); });
+  const btnBestiaryMenu = document.getElementById('btnBestiaryMenu');
+  if(btnBestiaryMenu) btnBestiaryMenu.addEventListener('click', () => { Audio.playUi('confirm'); hideAllOverlays(); if(typeof toggleBestiary === 'function') toggleBestiary(); });
   document.getElementById('btnMultiplayer').addEventListener('click', () => { Audio.playUi('confirm'); showMultiplayer(); });
   document.getElementById('btnCustomize').addEventListener('click', () => { Audio.playUi('confirm'); showCustomize(); });
   document.getElementById('btnUpgrades').addEventListener('click', () => { Audio.playUi('confirm'); showUpgrades(); });
