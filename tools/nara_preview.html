@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EMO-SHIFT TRAVEL — Previsualizador Técnico de Nara v2 (Dev Only)</title>
+<style>
+  body { margin:0; background:#0d141b; color:#e9e1cf; font-family:Consolas,monospace; display:flex; height:100vh; }
+  .stage { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:18px; }
+  canvas { background:#15202b; border:2px solid #3c4f5e; image-rendering:pixelated; }
+  .panel { width:340px; background:#121b24; border-left:1px solid #2c3d4b; padding:16px; overflow:auto; font-size:12px; }
+  h2 { margin:0 0 8px; font-size:14px; color:#e5c16c; letter-spacing:1px; }
+  .group { margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #22303c; }
+  label { display:block; color:#9bb0bf; margin-bottom:4px; font-size:11px; }
+  select, input[type=range] { width:100%; background:#0e161d; color:#f2e8d4; border:1px solid #354756; padding:5px; font-family:inherit; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  button { background:#1d2b38; color:#e9e1cf; border:1px solid #3f5568; padding:5px 9px; cursor:pointer; font-family:inherit; font-size:11px; }
+  button.active, button:hover { background:#354f63; border-color:#e5c16c; }
+  .legend { display:grid; grid-template-columns:1fr 1fr; gap:4px; font-size:10px; color:#b8c7d4; }
+  .dot { display:inline-block; width:8px; height:8px; margin-right:5px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="cv" width="440" height="360"></canvas>
+  <div id="info" style="font-size:12px;color:#b8c7d4;">Cargando atlas...</div>
+</div>
+<div class="panel">
+  <h2>NARA v2 · DEV INSPECTOR</h2>
+  <div class="group">
+    <label>Animación (19 estados)</label>
+    <select id="selAnim"></select>
+    <div class="row">
+      <button id="btnPlay" class="active">▶ PLAY</button>
+      <button id="btnStep">STEP +1</button>
+      <button id="btnFlip">MIRAR: ESTE ⇄</button>
+      <button id="btnDebug" class="active">ANCLAJES ON</button>
+    </div>
+  </div>
+  <div class="group">
+    <label>Emoción (cabello + bufanda reactiva)</label>
+    <select id="selEmotion">
+      <option value="ira">Ira (castaño/cobre)</option>
+      <option value="calma">Calma (aguamarina)</option>
+      <option value="miedo">Miedo (lavanda)</option>
+      <option value="alegria">Alegría (oliva dorado)</option>
+    </select>
+  </div>
+  <div class="group">
+    <label>Atuendo (8 siluetas)</label>
+    <select id="selOutfit">
+      <option value="standard">Reactiva (Abrigo de tránsito)</option>
+      <option value="longcoat">Abrigo largo</option>
+      <option value="shortjacket">Chaqueta corta</option>
+      <option value="vest">Chaleco vintage</option>
+      <option value="hoodie">Buzo del andén (con capucha)</option>
+      <option value="berry">Vestido baya</option>
+      <option value="station">Uniforme de estación</option>
+      <option value="starnight">Noche estrellada</option>
+    </select>
+  </div>
+  <div class="group">
+    <label>Bufanda (7 colores)</label>
+    <select id="selScarf">
+      <option value="default">Reactiva (emoción)</option>
+      <option value="red">Roja</option>
+      <option value="blue">Azul</option>
+      <option value="green">Verde</option>
+      <option value="gold">Dorada</option>
+      <option value="purple">Púrpura</option>
+      <option value="winter">Nieve</option>
+    </select>
+  </div>
+  <div class="group">
+    <label>Accesorio de cabeza (anclaje head)</label>
+    <select id="selHat">
+      <option value="none">Ninguno</option>
+      <option value="cap" selected>Gorra del andén</option>
+      <option value="beanie">Gorro de lana</option>
+      <option value="flower">Flor</option>
+      <option value="crown">Corona</option>
+      <option value="halo">Aureola</option>
+    </select>
+  </div>
+  <div class="group">
+    <label>Espalda (capa behind_body · anclaje back)</label>
+    <select id="selBack">
+      <option value="none">Sin mochila</option>
+      <option value="backpack" selected>Mochila de viaje</option>
+    </select>
+  </div>
+  <div class="group">
+    <label>Objeto en mano (capa in_hand · anclaje handFront)</label>
+    <select id="selHand">
+      <option value="none">Ninguno</option>
+      <option value="cassette">Walkman / Casete</option>
+      <option value="potion">Poción curativa</option>
+      <option value="shield">Escudo Aegis</option>
+      <option value="lantern">Farol de estación</option>
+      <option value="note">Nota de memoria</option>
+    </select>
+  </div>
+  <div class="group">
+    <label>Zoom de inspección: <span id="zoomVal">4.0×</span></label>
+    <input id="rngZoom" type="range" min="1" max="6" step="0.5" value="4">
+  </div>
+  <div class="group">
+    <label>Leyenda de anclajes</label>
+    <div class="legend">
+      <span><i class="dot" style="background:#ff5c5c"></i>root / pies</span>
+      <span><i class="dot" style="background:#f5d26b"></i>head</span>
+      <span><i class="dot" style="background:#ff9e64"></i>neck</span>
+      <span><i class="dot" style="background:#62d4e8"></i>back</span>
+      <span><i class="dot" style="background:#7ae87a"></i>handFront</span>
+      <span><i class="dot" style="background:#b8a6d6"></i>torso</span>
+    </div>
+  </div>
+</div>
+<script>
+  // Stub mínimo para ejecutar 43_nara_rework.js aislado en herramienta de desarrollo
+  window.CFG = { CROUCH_H: 16 };
+  window.NARA_HITBOX_W = 18;
+  window.NARA_HITBOX_H = 26;
+</script>
+<script src="../js/43a_nara_atlas.js"></script>
+<script src="../js/43_nara_rework.js"></script>
+<script>
+  NARA_V2_ASSETS.loaded = false;
+  NARA_V2_ASSETS.preload('../');
+
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const selAnim = document.getElementById('selAnim');
+  const atlas = window.NARA_V2_ATLAS;
+  Object.keys(atlas.animations).forEach(k => {
+    const o = document.createElement('option');
+    o.value = k; o.textContent = k;
+    selAnim.appendChild(o);
+  });
+
+  let playing = true, facing = 1, debugOn = true, frameT = 0;
+  document.getElementById('btnPlay').onclick = e => {
+    playing = !playing;
+    e.target.textContent = playing ? '▶ PLAY' : '❚❚ PAUSA';
+    e.target.classList.toggle('active', playing);
+  };
+  document.getElementById('btnStep').onclick = () => { playing = false; frameT += 10; };
+  document.getElementById('btnFlip').onclick = e => {
+    facing *= -1;
+    e.target.textContent = facing > 0 ? 'MIRAR: ESTE ⇄' : 'MIRAR: OESTE ⇄';
+  };
+  document.getElementById('btnDebug').onclick = e => {
+    debugOn = !debugOn;
+    e.target.textContent = debugOn ? 'ANCLAJES ON' : 'ANCLAJES OFF';
+    e.target.classList.toggle('active', debugOn);
+  };
+
+  function loop() {
+    if (playing) frameT += 1;
+    const zoom = parseFloat(document.getElementById('rngZoom').value);
+    document.getElementById('zoomVal').textContent = zoom.toFixed(1) + '×';
+    const anim = selAnim.value;
+    const acc = {
+      outfit: document.getElementById('selOutfit').value,
+      scarf:  document.getElementById('selScarf').value,
+      hat:    document.getElementById('selHat').value,
+      back:   document.getElementById('selBack').value,
+      hand:   document.getElementById('selHand').value,
+    };
+    const em = document.getElementById('selEmotion').value;
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#141e29';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    const groundY = 300;
+    ctx.fillStyle = '#1e2c3a';
+    ctx.fillRect(0, groundY, cv.width, cv.height - groundY);
+    ctx.fillStyle = '#536d80';
+    ctx.fillRect(0, groundY, cv.width, 2);
+
+    const hitH = anim === 'crouch' ? 16 : 26;
+    const x = Math.round(cv.width / 2 - (18 * zoom) / 2);
+    const y = Math.round(groundY - hitH * zoom);
+    NaraRework.draw(ctx, x, y, anim, frameT, em, facing, 1, zoom, acc, { debugAnchors: debugOn });
+
+    const res = NaraRework.resolveFrame(anim, frameT);
+    if (res) {
+      const a = res.meta.anchors;
+      document.getElementById('info').textContent =
+        `frame=${res.name}  root=(${a.root.x},${a.root.y})  head=(${a.head.x},${a.head.y})  back=(${a.back.x},${a.back.y})  hand=(${a.handFront.x},${a.handFront.y})`;
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

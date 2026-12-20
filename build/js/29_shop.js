@@ -289,15 +289,34 @@ function setShopCategory(category){
   _shopCategory=category;renderShop();Audio.playUi('tab');
 }
 
-// Iconos pixel-art 16x16->32x32 unificados desde PixelArtPack (estética analógico-liminal).
+// Iconos pixel-art 32x32 unificados: usa los PNG reales de Nara v2 cuando coinciden
+// con objetos/cosméticos de Nara (100% misma identidad visual en tienda, inventario y mundo).
 function drawShopPixelIcon(canvas,item){
   const ctx=canvas.getContext('2d');
   ctx.imageSmoothingEnabled=false;
   ctx.fillStyle='#101822';ctx.fillRect(0,0,32,32);
   ctx.fillStyle='#182430';ctx.fillRect(2,2,28,28);
   ctx.fillStyle='#c9a45c';ctx.fillRect(2,2,28,2);
-  if(typeof PixelArtPack === 'undefined') return;
   const id = String(item.id || '');
+  // 1) Icono PNG real del pipeline Nara v2 para objetos y cosméticos coincidentes
+  if(typeof NARA_V2_ASSETS !== 'undefined'){
+    let iconId = null;
+    if(id.includes('potion')) iconId = 'potion';
+    else if(id.includes('shield')) iconId = 'shield';
+    else if(id.includes('cap')) iconId = 'cap';
+    else if(id.includes('beanie')) iconId = 'beanie';
+    else if(id.includes('flower')) iconId = 'flower';
+    else if(id.includes('crown')) iconId = 'crown';
+    else if(id.includes('halo')) iconId = 'halo';
+    else if(id.includes('backpack')) iconId = 'backpack';
+    else if(item.kind === 'upgrade') iconId = 'cassette';
+    const pngIcon = iconId ? NARA_V2_ASSETS.getIcon(iconId) : null;
+    if(pngIcon){
+      ctx.drawImage(pngIcon, 2, 3, 28, 28);
+      return;
+    }
+  }
+  if(typeof PixelArtPack === 'undefined') return;
   let kind = 'cassette', accent = '#dfbf7b';
   if(id.includes('potion')){ kind = 'potion'; accent = '#5fa89f'; }
   else if(id.includes('shield')){ kind = 'shield'; accent = '#8f7ec4'; }
@@ -413,9 +432,11 @@ function useConsumable(consumableKey){
       Audio.playUi('error');
       return;
     }
-    // Cura a P1 (y a P2 en co-op) al máximo
+    // Cura a P1 (y a P2 en co-op) al máximo y muestra el frasco de poción en mano de Nara
     Player.hp = Player.maxHp;
     if(Game.coopMode) Player2.hp = Player2.maxHp;
+    Game._naraHeldObj = 'potion';
+    Game._naraHeldTimer = 55;
     updateHpBar();
     Game.inventory.potion--;
     saveGame();

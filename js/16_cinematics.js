@@ -278,11 +278,12 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
     }
   }
   // Familia en un mismo plano; las poses cambian con quién sostiene la voz.
-  const naraEmotion=speakerId==='NARA'?'miedo':'neutral';
-  const naraAnim=speakerId==='NARA'?'interact':'idle';
+  const naraEmotion=speakerId==='NARA'?'miedo':'ira';
   if(typeof drawNara==='function'){
     const isNaraSpeaking = speakerId === 'NARA';
-    drawNara(cctx, isNaraSpeaking ? 250 : 222, floor-76, isNaraSpeaking ? 'talk' : 'idle', t, naraEmotion, 1, 1, 2.5, Game.accessory, null);
+    const naraCinemaScale = 2.15;
+    const naraY = Math.round(floor - 26 * naraCinemaScale);
+    drawNara(cctx, isNaraSpeaking ? 250 : 226, naraY, isNaraSpeaking ? 'talk' : 'idle', t, naraEmotion, 1, 1, naraCinemaScale, Game.accessory, null);
     if(memoryBrotherPresent && !inHospitalScene && !bossType){
       if(typeof NPCRework !== 'undefined'){
         NPCRework.drawNPC(cctx, 'tomas', 452, floor, -1, t, naraEmotion, 2.85);

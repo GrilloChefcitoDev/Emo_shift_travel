@@ -44,7 +44,7 @@ const WARDROBE = {
     { id:'purple',  name:'Púrpura',            cost:60 },
     { id:'winter',  name:'Nieve',              cost:80 },
   ],
-  // --- Gorros (overlays de píxeles; ver HATS en 05c2_sprite_engine.js) ---
+  // --- Gorros y accesorios de cabeza (anclados a head en 43_nara_rework.js) ---
   hat: [
     { id:'none',   name:'Sin gorro',        cost:0   },
     { id:'cap',    name:'Gorra del andén',  cost:0   },
@@ -52,6 +52,11 @@ const WARDROBE = {
     { id:'flower', name:'Flor',             cost:80  },
     { id:'crown',  name:'Corona',           cost:300 },
     { id:'halo',   name:'Aureola',          cost:400 },
+  ],
+  // --- Espalda (capa behind_body anclada a back en 43_nara_rework.js) ---
+  back: [
+    { id:'none',     name:'Sin mochila',      cost:0 },
+    { id:'backpack', name:'Mochila de viaje', cost:0 },
   ],
 };
 
@@ -64,10 +69,10 @@ const OUTFIT_NAMES = NARA_DATA.outfitNames || {};
 const SCARF_NAMES  = NARA_DATA.scarfNames  || {};
 
 // Look fijo del Jugador 2 (co-op) — buzo + bufanda azul para distinguirlo
-const P2_LOOK = { outfit:'hoodie', scarf:'blue', hat:'none' };
+const P2_LOOK = { outfit:'hoodie', scarf:'blue', hat:'none', back:'none' };
 
 // Look por defecto del Jugador 1
-const DEFAULT_LOOK = { outfit:'standard', scarf:'default', hat:'none' };
+const DEFAULT_LOOK = { outfit:'standard', scarf:'default', hat:'none', back:'backpack' };
 
 // ------------------------------------------------------------
 // UTILIDADES DE COLOR (las usaba el chibi; siguen disponibles)

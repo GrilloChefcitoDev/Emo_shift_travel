@@ -1750,102 +1750,28 @@ function drawParticles(){
 // Se ancla a la cabeza del sprite con la MISMA métrica que drawNara
 // (NARA_DRAW_SCALE, baseline 34 RLE / 38 PNG) y aplica el mismo
 // deformador squash/stretch/tilt que el cuerpo, dibujándose encima.
+// Pulso visual limpio al cambiar de emoción (anclado a la cabeza real de Nara v2;
+// sustituye los viejos triángulos/rectángulos planos que tapaban el rostro).
 function drawNaraHairOverlay(ctx, p, sx, sy, alpha, scale, fx){
   const P = PALETTES[p.emotion] || PALETTES.ira;
-  if(!P) return;
-  const drawScale = scale == null ? 1 : scale;
-  const s = NARA_DRAW_SCALE * drawScale;
-  const pngActive = (typeof NARA_PNG !== 'undefined') && NARA_PNG.loaded;
-  const baseline  = pngActive ? 38 : 34;
-  const hitH = (p.state === 'crouch') ? (CFG.CROUCH_H || 16) : 26;
-  const footY = sy + hitH * drawScale;
-  const cx = sx + 9 * drawScale;                 // NARA_HITBOX_W/2 = 9
-  const spriteTopY = footY - baseline * s;
-  const headTopY = spriteTopY + 5 * s;           // la cabeza arranca ~5px del borde sup.
-  const headCx = cx;
-  const t = Game.time;
-  const face = p.facing >= 0 ? 1 : -1;           // dirección de mira (asimetrías)
-  const hair = P.hair, hairSh = P.hairSh;
-
+  if(!P || alpha <= 0.02) return;
+  const pt = (typeof NaraRework !== 'undefined' && NaraRework.getWorldAnchor)
+    ? NaraRework.getWorldAnchor(p, 'head')
+    : { x: p.x + p.w/2, y: p.y };
+  const hx = Math.round(pt.x - Game.camera.x);
+  const hy = Math.round(pt.y - Game.camera.y);
+  const k = Math.max(0, Math.min(1, alpha));
   ctx.save();
-  ctx.globalAlpha *= (alpha == null ? 1 : alpha);
   ctx.imageSmoothingEnabled = false;
-  // Mismo deformador que drawNara (anclaje a los pies) para que el pelo
-  // acompañe squash/stretch/tilt del cuerpo.
-  if(fx && (fx.squash || fx.stretch || fx.tilt)){
-    const sq = fx.squash || 0, st = fx.stretch || 0;
-    const sx2 = 1 + 0.34*sq - 0.12*st;
-    const sy2 = 1 - 0.36*sq + 0.16*st;
-    ctx.translate(cx, footY);
-    if(fx.tilt) ctx.rotate(Math.max(-0.16, Math.min(0.16, fx.tilt)));
-    ctx.scale(sx2, sy2);
-    ctx.translate(-cx, -footY);
+  ctx.globalAlpha = k * 0.72;
+  ctx.fillStyle = P.glow || P.hair;
+  for(let i = 0; i < 6; i++){
+    const a = (i / 6) * Math.PI * 2 + (1 - k) * 1.4;
+    const r = 8 + (1 - k) * 11;
+    const px = Math.round(hx + Math.cos(a) * r);
+    const py = Math.round(hy + Math.sin(a) * r * 0.72);
+    ctx.fillRect(px, py, 2, 2);
   }
-
-  if(p.emotion === 'ira'){
-    // ERIZADO: banda superior + mechones laterales + 5 puntas hacia arriba.
-    ctx.fillStyle = hair;
-    ctx.fillRect(Math.round(headCx - 7*s), Math.round(headTopY), Math.round(14*s), Math.round(3*s));
-    ctx.fillRect(Math.round(headCx - 8*s), Math.round(headTopY + 1*s), Math.round(2*s), Math.round(5*s));
-    ctx.fillRect(Math.round(headCx + 6*s), Math.round(headTopY + 1*s), Math.round(2*s), Math.round(5*s));
-    ctx.fillStyle = hairSh;
-    const spikes = [7, 5, 8, 5, 6];              // altitudes relativas (px pre-escala)
-    for(let i=0;i<5;i++){
-      const bx = headCx + (-6 + i*3) * s;
-      const h = spikes[i] * s;
-      ctx.beginPath();
-      ctx.moveTo(bx, Math.round(headTopY));
-      ctx.lineTo(bx + Math.round(2*s), Math.round(headTopY));
-      ctx.lineTo(bx + Math.round(1*s), Math.round(headTopY - h));
-      ctx.closePath();
-      ctx.fill();
-    }
-  } else if(p.emotion === 'calma'){
-    // LACIO Y LARGO: banda + mechones largos cayendo por los hombros
-    // (más largo que el resto). Mechón trasero (opuesto a la cara) más largo.
-    ctx.fillStyle = hair;
-    ctx.fillRect(Math.round(headCx - 8*s), Math.round(headTopY), Math.round(16*s), Math.round(4*s));
-    ctx.fillRect(Math.round(headCx - 8*s), Math.round(headTopY), Math.round(3*s), Math.round(16*s));
-    ctx.fillRect(Math.round(headCx + 5*s), Math.round(headTopY), Math.round(3*s), Math.round(16*s));
-    const backX = headCx - face * 7 * s;
-    ctx.fillStyle = hairSh;
-    ctx.fillRect(Math.round(backX), Math.round(headTopY + 2*s), Math.round(3*s), Math.round(20*s));
-  } else if(p.emotion === 'miedo'){
-    // RECOGIDO Y TEMBLOROSO: silueta compacta (replegada) + jitter leve.
-    // Sin mechones largos: pelo tirado atrás con un moño pequeño encima.
-    const jx = Math.sin(t * 1.7) * 0.6 * s;       // temblor horizontal sutil
-    const jy = Math.sin(t * 2.1 + 1.0) * 0.4 * s; // temblor vertical
-    ctx.fillStyle = hair;
-    ctx.fillRect(Math.round(headCx - 6*s + jx), Math.round(headTopY + jy), Math.round(12*s), Math.round(3*s));
-    ctx.fillStyle = hairSh;
-    ctx.fillRect(Math.round(headCx - 3*s + jx), Math.round(headTopY - 3*s + jy), Math.round(6*s), Math.round(4*s));
-    ctx.fillRect(Math.round(headCx + 5*s + jx), Math.round(headTopY + jy), Math.round(1*s), Math.round(4*s));
-  } else if(p.emotion === 'alegria'){
-    // SUELTO Y ONDULADO v13.29: banda + mechones de longitud media con borde
-    // ondulado más definido y rebote vertical animado.
-    ctx.fillStyle = hair;
-    ctx.fillRect(Math.round(headCx - 7*s), Math.round(headTopY), Math.round(14*s), Math.round(3*s));
-    // mechones principales con onda animada
-    for(let side=-1; side<=1; side+=2){
-      const baseX = headCx + side * 5 * s;
-      const top = headTopY + 3*s;
-      // 2 mechones por lado
-      for(let i=0; i<2; i++){
-        const h = (10 + Math.sin(t*0.2 + i*2 + (side>0?0:Math.PI)) * 3) * s;
-        ctx.fillRect(Math.round(baseX - side*i*2*s), Math.round(top), Math.round(3*s), Math.round(h));
-      }
-    }
-    // brillos en el cabello (rebote suave)
-    ctx.fillStyle = hairSh;
-    const shineX = headCx + Math.sin(t*0.1) * 3 * s;
-    ctx.fillRect(Math.round(shineX - 2*s), Math.round(headTopY + 0.5*s), Math.round(4*s), Math.round(1*s));
-    ctx.fillRect(Math.round(shineX - 1*s), Math.round(headTopY + 1.5*s), Math.round(2*s), Math.round(1*s));
-  } else {
-    // emoción desconocida (p. ej. 'tristeza' alias de calma): banda neutra.
-    ctx.fillStyle = hair;
-    ctx.fillRect(Math.round(headCx - 6*s), Math.round(headTopY), Math.round(12*s), Math.round(3*s));
-  }
-
   ctx.restore();
 }
 
@@ -1858,62 +1784,21 @@ function drawNaraHairOverlay(ctx, p, sx, sy, alpha, scale, fx){
 //     más tras soltar Miedo (p.fearReleaseTimer >= -1). Sombra junto a
 //     Nara, más suave que el tableau. Se recoge, no se despide.
 // Sin texto, sin pausa, sin glow. Lavanda mineral apagada.
+// Proyección de Tomás junto a Nara usando su sprite PNG real translúcido (sin bloques planos)
 function drawTomasMemory(ctx, p, sx, sy, mode, alpha, scale){
   const drawScale = scale == null ? 1 : scale;
-  const s = NARA_DRAW_SCALE * drawScale;
-  const pngActive = (typeof NARA_PNG !== 'undefined') && NARA_PNG.loaded;
-  const baseline  = pngActive ? 38 : 34;
   const hitH = (p.state === 'crouch') ? (CFG.CROUCH_H || 16) : 26;
   const footY = sy + hitH * drawScale;
   const cx = sx + 9 * drawScale;
-  const spriteTopY = footY - baseline * s;
-  const headTopY = spriteTopY + 5 * s;
-  const shoulderY = headTopY + 9 * s;            // hombro de Nara (cuello/torso alto)
-  const t = Game.time;
-
-  // Tomás se sitúa "junto a Nara", lado OPUESTO a su mirada (detrás de ella).
   const side = -p.facing;
-  const tomasCx = cx + side * 14 * s;
-
-  // Paleta lavanda contenida (mineral, NO neón, NO glow).
-  const bodyCol = '#8e80aa';   // lavanda apagada
-  const bodyHi  = '#a89ac0';   // lavanda un poco más clara (volumen, no brillo)
-  const handCol = '#b8a8c8';   // mano: lavanda cálida suave
-
-  const isTableau = mode === 'tableau';
-  const baseA = isTableau ? 0.55 : 0.34;         // tableau más presente, presencia suave
-  const bob = isTableau ? 0 : Math.sin(t * 0.05) * 0.5 * s;
-
-  ctx.save();
-  ctx.globalAlpha *= baseA * (alpha == null ? 1 : alpha);
-  ctx.imageSmoothingEnabled = false;
-
-  // --- silueta de Tomás (pixel-art, fillRect) ---
-  ctx.fillStyle = bodyCol;
-  ctx.fillRect(Math.round(tomasCx - 4*s), Math.round(headTopY + bob), Math.round(8*s), Math.round(8*s));            // cabeza
-  ctx.fillRect(Math.round(tomasCx - 5*s), Math.round(headTopY + 8*s + bob), Math.round(10*s), Math.round(16*s));    // torso alto y delgado
-  ctx.fillStyle = bodyHi;
-  ctx.fillRect(Math.round(tomasCx - 5*s), Math.round(headTopY + 8*s + bob), Math.round(2*s), Math.round(16*s));     // hilight lateral
-
-  if(isTableau){
-    // BRAZO extendido hacia el hombro de Nara (mano en el hombro).
-    const armStartX = tomasCx - side * 4 * s;    // hombro cercano de Tomás
-    const armEndX   = cx + (-side) * 6 * s;      // hombro de Nara (lado cercano)
-    const armY      = shoulderY + bob;
-    ctx.fillStyle = bodyCol;
-    const ax = Math.min(armStartX, armEndX);
-    const aw = Math.abs(armEndX - armStartX) + 2*s;
-    ctx.fillRect(Math.round(ax), Math.round(armY), Math.round(aw), Math.round(2*s));     // brazo
-    ctx.fillStyle = handCol;
-    ctx.fillRect(Math.round(armEndX - 1*s), Math.round(armY - 1*s), Math.round(3*s), Math.round(3*s)); // mano
-  } else {
-    // presencia: sombra junto a Nara, sin brazo explícito. Ligera banda
-    // de "recogimiento" a la altura del pecho.
-    ctx.fillStyle = bodyHi;
-    ctx.fillRect(Math.round(tomasCx - 4*s), Math.round(shoulderY + 4*s + bob), Math.round(8*s), Math.round(2*s));
+  const tomasCx = Math.round(cx + side * 18 * drawScale);
+  const baseA = (mode === 'tableau' ? 0.55 : 0.36) * (alpha == null ? 1 : alpha);
+  if(typeof NPCRework !== 'undefined'){
+    ctx.save();
+    ctx.globalAlpha *= baseA;
+    NPCRework.drawNPC(ctx, 'tomas', tomasCx, footY, p.facing, Game.time || 0, p.emotion, 0.95 * drawScale);
+    ctx.restore();
   }
-
-  ctx.restore();
 }
 
 // El Recuerdo de Tomás aparece junto a Nara solo en el instante de activar
@@ -1958,18 +1843,21 @@ function drawPlayer(p){
       ctx.fillRect(sx-2, sy-8, p.w+4, 2);
       ctx.globalAlpha = 1;
     }
-    // La bufanda de energía aparece al activar una emoción y se desvanece;
-    // la prenda del sprite base permanece sin cambios.
+    if(Game._naraHeldTimer > 0 && !p.isP2) Game._naraHeldTimer--;
+    // Estela breve de emoción anclada al cuello real de Nara v2 (sin cuadrados flotantes)
     const pulseAlpha=emotionPulseAlpha(p);
-    if(pulseAlpha>0 && p.scarf && p.scarf.length > 2){
+    if(pulseAlpha>0){
       const P = PALETTES[p.emotion] || PALETTES.ira;
+      const nk = (typeof NaraRework !== 'undefined' && NaraRework.getWorldAnchor)
+        ? NaraRework.getWorldAnchor(p, 'neck')
+        : { x: p.x + p.w/2, y: p.y + 8 };
       ctx.save();
-      ctx.globalAlpha = alpha * pulseAlpha * 0.95;
-      for(let i=1;i<p.scarf.length;i++){
-        const s = Math.max(2, 4 - Math.floor(i/2));
-        ctx.fillStyle = i%2===0 ? P.scarf : P.scarfSh;
-        ctx.fillRect(Math.round(p.scarf[i].x - Game.camera.x - s/2),
-                     Math.round(p.scarf[i].y - Game.camera.y - s/2), s, s);
+      ctx.globalAlpha = alpha * pulseAlpha * 0.55;
+      ctx.fillStyle = P.glow || P.scarf;
+      const nkx = Math.round(nk.x - Game.camera.x);
+      const nky = Math.round(nk.y - Game.camera.y);
+      for(let i = 1; i <= 3; i++){
+        ctx.fillRect(nkx - p.facing * (5 + i * 4), nky + (i % 2), Math.max(1, 4 - i), 2);
       }
       ctx.restore();
     }
@@ -2007,18 +1895,10 @@ function drawPlayer(p){
       if(A.phase === 'absorb'){ drawScale = Math.max(0.06, 1 - A.k); drawAlpha = alpha * Math.max(0.1, 1 - A.k); }
       else if(A.phase === 'fade'){ drawAlpha = alpha * Math.max(0, 1 - A.k); }
     }
-    // v5.0: P2 tiene look propio (azul) para distinguirlo de un vistazo
-    // Brillo de impacto (hitFlash) con tinte de silueta + filtro de luminosidad
-    if(isHitFlashing){
-      ctx.save();
-      ctx.filter = 'brightness(2.5) contrast(1.15) saturate(0.25)';
-      drawNara(ctx, sx, sy, p.state, animFrame, p.emotion, p.facing, Math.max(0.88, drawAlpha), drawScale,
-        p.isP2 ? P2_LOOK : Game.accessory, fx);
-      ctx.restore();
-    } else {
-      drawNara(ctx, sx, sy, p.state, animFrame, p.emotion, p.facing, drawAlpha, drawScale,
-        p.isP2 ? P2_LOOK : Game.accessory, fx);
-    }
+    // v5.0: P2 tiene look propio (azul); el hitFlash nítido pixel-art vive dentro de NaraRework.draw
+    drawNara(ctx, sx, sy, p.state, animFrame, p.emotion, p.facing,
+      isHitFlashing ? Math.max(0.88, drawAlpha) : drawAlpha, drawScale,
+      p.isP2 ? P2_LOOK : Game.accessory, fx);
     // El pelo base sigue teñido por la emoción activa. El mechón/silueta
     // gráfica extra solo aparece durante el pulso de activación.
     const pulse=emotionPulseAlpha(p);

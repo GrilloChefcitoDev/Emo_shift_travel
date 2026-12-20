@@ -43,8 +43,8 @@ const Game = {
   memoryPoints: 0,
   totalFragments: 0,
   settings: { musicVol:0.5, sfxVol:0.8, shakeAmount:0.8, assistJump:0, showFps:false, reduceFx:false, debugMode:false, textSpeed:'normal', softenIntenseScenes:false, skipSeenCinematics:false },
-  accessory: { outfit:'standard', scarf:'default', hat:'none' },
-  unlockedAccessories: { outfit:['standard'], scarf:['default'], hat:['none','cap'] },
+  accessory: { outfit:'standard', scarf:'default', hat:'none', back:'backpack' },
+  unlockedAccessories: { outfit:['standard'], scarf:['default'], hat:['none','cap'], back:['none','backpack'] },
   upgrades: { dashRange:0, doubleJump:0, slowFall:0, revealRadius:0, maxHp:0, cooldown:0 },
   // v9.6 — Tiendas: inventario de consumibles comprados (clave → count).
   // Se gastan al usar (P=poción, T=escudo, etc.). Pendiente: tecla de uso.
@@ -242,21 +242,25 @@ function loadGameSave(){
         Game.accessory.scarf = blob.accessory.scarf;
       if(_isStr(blob.accessory.hat) && HATS[blob.accessory.hat])
         Game.accessory.hat = blob.accessory.hat;
+      if(_isStr(blob.accessory.back) && ['none','backpack'].includes(blob.accessory.back))
+        Game.accessory.back = blob.accessory.back;
     }
 
     if(_isObj(blob.unlockedAccessories)){
-      for(const cat of ['outfit','scarf','hat']){
+      for(const cat of ['outfit','scarf','hat','back']){
         if(_isArr(blob.unlockedAccessories[cat])){
           Game.unlockedAccessories[cat] = blob.unlockedAccessories[cat].filter(
             k => _isStr(k) && (
               (cat === 'outfit' && NARA_DATA.outfits[k]) ||
               (cat === 'scarf' && NARA_DATA.scarves[k]) ||
-              (cat === 'hat' && HATS[k])
+              (cat === 'hat' && HATS[k]) ||
+              (cat === 'back' && ['none','backpack'].includes(k))
             )
           );
           // Garantizar que el DEFAULT esté siempre presente
           const def = (cat === 'outfit' ? 'standard' : (cat === 'scarf' ? 'default' : 'none'));
           if(!Game.unlockedAccessories[cat].includes(def)) Game.unlockedAccessories[cat].unshift(def);
+          if(cat === 'back' && !Game.unlockedAccessories.back.includes('backpack')) Game.unlockedAccessories.back.push('backpack');
         }
       }
     }
