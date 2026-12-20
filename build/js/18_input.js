@@ -65,18 +65,27 @@ window.addEventListener('keydown', e => {
 
   Audio.resume();
   if(Game.state === 'cinematic'){
-    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+    if(kLegacy === ' ' || kLegacy === 'enter'){
       e.preventDefault();
-      cinemaIndex++;
-      Audio.sfx('menu');
-      renderCinematicFrame();
+      if(typeof advanceCinematic === 'function') advanceCinematic();
+      else { cinemaIndex++; Audio.sfx('menu'); renderCinematicFrame(); }
+    } else if(kLegacy === 'escape'){
+      e.preventDefault();
+      if(typeof closeCinematic === 'function') closeCinematic();
     }
     return;
   }
   if(Game.state === 'story'){
-    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+    if(kLegacy === 'e'){
       e.preventDefault();
-      storyIndex++;
+      if(typeof triggerStoryQTE === 'function') triggerStoryQTE();
+    } else if(kLegacy === ' ' || kLegacy === 'enter'){
+      e.preventDefault();
+      if(typeof advanceStoryBeat === 'function') advanceStoryBeat();
+      else { storyIndex++; Audio.sfx('menu'); renderStoryFrame(); }
+    } else if(kLegacy === 'escape'){
+      e.preventDefault();
+      storyIndex = STORY_INTRO.length;
       Audio.sfx('menu');
       renderStoryFrame();
     }
@@ -84,27 +93,35 @@ window.addEventListener('keydown', e => {
   }
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code) || [' ','arrowup','arrowdown','arrowleft','arrowright'].includes(kLegacy)) e.preventDefault();
 
-  // v9.6 — TIENDA: cerrar con E o ESC
+  // v9.6 — TIENDA: cerrar con acción interact o ESC
   if(Game.state === 'shop'){
-    if(kLegacy === 'e' || kLegacy === 'escape' || kLegacy === ' ' || kLegacy === 'enter'){
+    if(Controls.wasJustPressed('p1', 'interact', justPressed) || kLegacy === 'e' || kLegacy === 'escape' || kLegacy === ' ' || kLegacy === 'enter'){
       e.preventDefault();
       closeShop();
     }
     return;
   }
 
-  // v9.7 — CINEMÁTICA DE RECUERDO: saltar con ESPACIO/ENTER/ESC
+  // v9.7 — CINEMÁTICA DE RECUERDO: ESPACIO/ENTER avanza, ESC salta
   if(Game.state === 'memoryCinematic'){
-    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+    if(kLegacy === ' ' || kLegacy === 'enter'){
+      e.preventDefault();
+      if(typeof advanceMemoryCinematic === 'function') advanceMemoryCinematic();
+      else skipMemoryCinematic();
+    } else if(kLegacy === 'escape'){
       e.preventDefault();
       skipMemoryCinematic();
     }
     return;
   }
 
-  // v11 — INTRO DE JEFE: saltar con ESPACIO/ENTER/ESC
+  // v11 — INTRO DE JEFE: ESPACIO/ENTER avanza, ESC salta
   if(Game.state === 'bossIntro'){
-    if(kLegacy === ' ' || kLegacy === 'enter' || kLegacy === 'escape'){
+    if(kLegacy === ' ' || kLegacy === 'enter'){
+      e.preventDefault();
+      if(typeof advanceBossIntro === 'function') advanceBossIntro();
+      else if(typeof skipBossIntro === 'function') skipBossIntro();
+    } else if(kLegacy === 'escape'){
       e.preventDefault();
       if(typeof skipBossIntro === 'function') skipBossIntro();
     }
@@ -123,11 +140,17 @@ window.addEventListener('keydown', e => {
     return;
   }
 
-  // v11 — INVENTARIO: TAB/I cierra; flechas navegan; ENTER/SPACE usa
+  // v11 — INVENTARIO: acción inventory (TAB/I) cierra; 1/2/3 cambia pestaña; flechas navegan; ENTER/SPACE usa
   if(Game.state === 'inventory'){
-    if(code === 'Tab' || kLegacy === 'escape' || code === 'KeyI'){
+    if(Controls.wasJustPressed('p1', 'inventory', justPressed) || code === 'Tab' || kLegacy === 'escape' || code === 'KeyI'){
       e.preventDefault();
       if(typeof closeInventory === 'function') closeInventory();
+    } else if(kLegacy === '1' && typeof setInventoryTab === 'function'){
+      e.preventDefault(); setInventoryTab('items');
+    } else if(kLegacy === '2' && typeof setInventoryTab === 'function'){
+      e.preventDefault(); setInventoryTab('powers');
+    } else if(kLegacy === '3' && typeof setInventoryTab === 'function'){
+      e.preventDefault(); setInventoryTab('relics');
     } else if(code === 'ArrowLeft'){
       e.preventDefault();
       if(typeof moveInvSel === 'function') moveInvSel(-1, 0);
@@ -154,25 +177,23 @@ window.addEventListener('keydown', e => {
   }
 
   if(Game.state === 'playing'){
-    // v13.3 — ABRIR INVENTARIO con TAB o I
-    if(code === 'Tab' || code === 'KeyI'){
+    // v13.3 / P04 — ABRIR INVENTARIO vía Controls (TAB / I por defecto, reasignable)
+    if(Controls.wasJustPressed('p1', 'inventory', justPressed)){
       e.preventDefault();
       if(typeof openInventory === 'function') openInventory();
       return;
     }
-    // v9.6 — USAR POCIÓN: tecla P gasta una poción del inventario
-    if(code === 'KeyP' || kLegacy === 'p'){
+    // v9.6 / P04 — USAR POCIÓN vía Controls (P por defecto, reasignable)
+    if(Controls.wasJustPressed('p1', 'potion', justPressed)){
       useConsumable('potion');
       if(typeof isInventoryOpen === 'function' && isInventoryOpen() &&
          typeof renderInventory === 'function') renderInventory();
     }
-    // v11 — HABLAR CON EL HERMANO con E (sólo cerca del NPC)
-    if(kLegacy === 'e' && typeof talkToBrother === 'function'){
-      talkToBrother();
-    }
-    // v13.28 — LORE FRAGMENTS: interactuar con E cerca de fragmentos
-    if(kLegacy === 'e' && typeof handleLoreFragmentInput === 'function'){
-      if(handleLoreFragmentInput(code)) return; // consumió el input
+    // Interacción vía Controls (E por defecto, reasignable): QTE jefe, hermano, lore
+    if(Controls.wasJustPressed('p1', 'interact', justPressed)){
+      if(typeof triggerBossQTE === 'function' && triggerBossQTE()) return;
+      if(typeof handleLoreFragmentInput === 'function' && handleLoreFragmentInput('KeyE')) return;
+      if(typeof talkToBrother === 'function') talkToBrother();
     }
     // P1 emotions
     if(Controls.wasJustPressed('p1', 'emotion1', justPressed)) switchEmotion(Player, 'ira');
@@ -191,6 +212,29 @@ window.addEventListener('keydown', e => {
     if(Controls.wasJustPressed('p1', 'pause', justPressed)) pauseGame();
   } else if(Game.state === 'paused'){
     if(Controls.wasJustPressed('p1', 'pause', justPressed)) resumeGame();
+  } else if(kLegacy === 'escape' && Game.state === 'menu'){
+    // P11 — ESC universal consistente en todos los overlays de menú (sin duplicar en #levelSelect/#routeChoice)
+    const escBackMap = [
+      ['difficultySelect', 'btnBackFromDiff'],
+      ['customizeScreen', 'btnBackFromCustom'],
+      ['multiplayerScreen', 'btnBackFromMP'],
+      ['achievementsScreen', 'btnBackFromAch'],
+      ['upgradesScreen', 'btnBackFromUpg'],
+      ['optionsScreen', 'btnBackFromOpts'],
+      ['controlsScreen', 'btnBackFromControls'],
+      ['creditsScreen', 'btnBackFromCredits'],
+      ['victoryScreen', 'btnVictoryMenu'],
+    ];
+    for(const [ovId, btnId] of escBackMap){
+      const ov = document.getElementById(ovId);
+      if(ov && ov.classList.contains('show')){
+        e.preventDefault();
+        const btn = document.getElementById(btnId);
+        if(btn) btn.click();
+        else showMainMenu();
+        return;
+      }
+    }
   }
 });
 
@@ -201,7 +245,12 @@ window.addEventListener('keyup', e => {
   justPressed[code] = false;
   justPressed[e.key.toLowerCase()] = false;
 });
-canvas.addEventListener('click', () => { Audio.init(); Audio.resume(); });
+canvas.addEventListener('click', () => {
+  Audio.init(); Audio.resume();
+  if(Game.state === 'playing' && typeof triggerBossQTE === 'function' && triggerBossQTE()) return;
+  if(Game.state === 'bossIntro' && typeof advanceBossIntro === 'function') advanceBossIntro();
+  else if(Game.state === 'memoryCinematic' && typeof advanceMemoryCinematic === 'function') advanceMemoryCinematic();
+});
 
 // v9.2 — Helper para uso desde otros módulos: chequea si un código
 // físico está pulsado (sin pasar por Controls).

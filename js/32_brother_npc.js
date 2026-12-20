@@ -134,6 +134,16 @@ const BROTHER_DIALOGUES = {
       {speaker:'RECUERDO DE TOMÁS', text:'El vapor de las válvulas empuja con Calma. Recuerda: primero Ira calienta, luego flota.'},
     ],
   },
+  L11: {
+    first: [
+      {speaker:'RECUERDO DE TOMÁS', text:'Desde esta cumbre se ven varios caminos hacia adelante. No hace falta elegir el más corto ni el más duro para que cuente.'},
+      {speaker:'NARA', text:'¿Y si todavía no estoy lista para llegar a La Voz Original?'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Entonces puedes tomar el desvío por lo pendiente y caminar a tu ritmo. Yo solo guardo lo que vivimos; el paso lo decides tú.'},
+    ],
+    repeat: [
+      {speaker:'RECUERDO DE TOMÁS', text:'En la cumbre las cuatro emociones trabajan juntas: recuerda que los resortes y corrientes recargan tu dash aéreo.'},
+    ],
+  },
   L16: {
     first: [
       {speaker:'RECUERDO DE TOMÁS', text:'Debajo de estos jardines hay cosas que evitábamos mirar. No tienes que bajar hasta que estés lista.'},
@@ -142,6 +152,36 @@ const BROTHER_DIALOGUES = {
     ],
     repeat: [
       {speaker:'RECUERDO DE TOMÁS', text:'Los resortes no muerden. Bueno, la primera vez uno me mordió el orgullo.'},
+    ],
+  },
+  L20: {
+    first: [
+      {speaker:'RECUERDO DE TOMÁS', text:'El zumbido de la máquina de café… qué curioso cómo el recuerdo conserva hasta eso.'},
+      {speaker:'NARA', text:'Afuera el hospital está igual de silencioso. A veces siento que tendría que estar haciendo algo más.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'No eres la doctora ni tienes que arreglarlo sola. Esperar acompañada y pedir ayuda a tía Clara también es cuidar.'},
+    ],
+    repeat: [
+      {speaker:'RECUERDO DE TOMÁS', text:'Aquí el camino respira más despacio. Usa Calma si necesitas tomar aire entre saltos.'},
+    ],
+  },
+  L24: {
+    first: [
+      {speaker:'RECUERDO DE TOMÁS', text:'Ya casi llegas al final de este andén. Después de la puerta, lo que sigue ya no es un recuerdo mío.'},
+      {speaker:'NARA', text:'Me da un poco de miedo volver a la llamada real y no saber qué decir.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'No puedo saber qué siente él hoy en el hospital. Pero sí recuerdo que con un "hola" siempre encontrábamos por dónde empezar.'},
+    ],
+    repeat: [
+      {speaker:'RECUERDO DE TOMÁS', text:'Cuando cruces hacia La Voz Original, recuerda que ninguna emoción sobra y ninguna manda sola.'},
+    ],
+  },
+  S5: {
+    first: [
+      {speaker:'RECUERDO DE TOMÁS', text:'¿Ves las gotas bajando por la tubería? De niña decías que parecían el mapa de un tren secreto.'},
+      {speaker:'NARA', text:'Y tú me seguías la corriente hasta que salía el bus.'},
+      {speaker:'RECUERDO DE TOMÁS', text:'Algunas pistas no necesitan explicación grande: basta con seguir el rastro con calma.'},
+    ],
+    repeat: [
+      {speaker:'RECUERDO DE TOMÁS', text:'En estas raíces el agua y el vapor hacen el camino. Ira calienta la válvula; Calma te eleva.'},
     ],
   },
 };

@@ -16,7 +16,7 @@ function showControls(){
 function renderControlsScreen(){
   const grid = document.getElementById('remapGrid');
   grid.innerHTML = '';
-  const actions = ['left','right','up','down','jump','dash','interact','emotion1','emotion2','emotion3','emotion4','pause','respawn'];
+  const actions = ['left','right','up','down','crouch','jump','dash','interact','inventory','potion','emotion1','emotion2','emotion3','emotion4','pause','respawn'];
   actions.forEach(action => {
     const label1 = document.createElement('label'); label1.textContent = Controls.labels[action] || action;
     grid.appendChild(label1);

@@ -37,7 +37,7 @@ const INVENTORY_META = {
 
 const INVENTORY_POWERS = [
   { id:'ira',     name:'IRA',      sub:'BRASA · DASH Y GOLPE',      key:'1', color:'#b45f4e', desc:'Dash ígneo que rompe cristales frágiles y derrota ecos en línea recta.' },
-  { id:'calma',   name:'TRISTEZA', sub:'MAREA · PLATAFORMAS Y AGUA', key:'2', color:'#638f83', desc:'Flujo sereno que solidifica agua y amortigua la caída libre.' },
+  { id:'calma',   name:'CALMA',    sub:'MAREA · AGUA Y CAÍDA LENTA', key:'2', color:'#638f83', desc:'Flujo sereno que solidifica el agua, amortigua la caída y levanta vapor en válvulas calientes.' },
   { id:'miedo',   name:'MIEDO',    sub:'VOLTAJE · VISIÓN OCULTA',   key:'3', color:'#857a99', desc:'Pulso que revela plataformas fantasma y desactiva trampas cercanas.' },
   { id:'alegria', name:'ALEGRÍA',  sub:'BRISA · DOBLE SALTO',       key:'4', color:'#b89e61', desc:'Impulso ascendente adicional en el aire para alcanzar rutas altas.' },
 ];

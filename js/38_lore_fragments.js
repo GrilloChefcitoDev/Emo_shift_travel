@@ -81,7 +81,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L1_note_01': {
     id: 'L1_note_01',
     level: 'L1',
-    x: 480, y: 320, // posicion en tiles * 32
+    x: 490, y: 378, // posicion calibrada a CFG.TILE = 28 (suelo alcanzable)
     trigger: 'proximity', // 'proximity' | 'interact' | 'auto'
     radius: 48,
     category: 'memory',
@@ -93,13 +93,13 @@ const LORE_FRAGMENT_CATALOG = {
       '',
       'No hay firma. La letra tiembla al final.'
     ],
-    emotionHint: 'tristeza',
+    emotionHint: 'calma',
   },
 
   'L1_audio_01': {
     id: 'L1_audio_01',
     level: 'L1',
-    x: 720, y: 280,
+    x: 742, y: 378,
     trigger: 'proximity',
     radius: 60,
     category: 'audio',
@@ -118,7 +118,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L1_wall_01': {
     id: 'L1_wall_01',
     level: 'L1',
-    x: 960, y: 400,
+    x: 966, y: 378,
     trigger: 'interact',
     radius: 40,
     category: 'graffiti',
@@ -137,7 +137,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L4_photo_01': {
     id: 'L4_photo_01',
     level: 'L4',
-    x: 300, y: 200,
+    x: 322, y: 378,
     trigger: 'proximity',
     radius: 50,
     category: 'photo',
@@ -156,7 +156,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L4_note_01': {
     id: 'L4_note_01',
     level: 'L4',
-    x: 850, y: 300,
+    x: 826, y: 378,
     trigger: 'interact',
     radius: 35,
     category: 'note',
@@ -176,7 +176,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L7_mirror_01': {
     id: 'L7_mirror_01',
     level: 'L7',
-    x: 400, y: 180,
+    x: 406, y: 350,
     trigger: 'proximity',
     radius: 55,
     category: 'mirror',
@@ -195,7 +195,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L7_recording_01': {
     id: 'L7_recording_01',
     level: 'L7',
-    x: 1100, y: 250,
+    x: 1106, y: 350,
     trigger: 'interact',
     radius: 45,
     category: 'audio',
@@ -208,14 +208,14 @@ const LORE_FRAGMENT_CATALOG = {
       '"Aunque no lo parezca. Aunque no lo digas."',
       '"Te quiero. *Bip* — Mensaje borrado."'
     ],
-    emotionHint: 'tristeza',
+    emotionHint: 'calma',
   },
 
   // L10 - Viento / doble salto
   'L10_ribbon_01': {
     id: 'L10_ribbon_01',
     level: 'L10',
-    x: 600, y: 150,
+    x: 602, y: 350,
     trigger: 'proximity',
     radius: 50,
     category: 'object',
@@ -235,7 +235,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L10_ticket_01': {
     id: 'L10_ticket_01',
     level: 'L10',
-    x: 1200, y: 280,
+    x: 1218, y: 350,
     trigger: 'interact',
     radius: 40,
     category: 'ticket',
@@ -255,7 +255,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L13_valve_01': {
     id: 'L13_valve_01',
     level: 'L13',
-    x: 500, y: 350,
+    x: 518, y: 322,
     trigger: 'interact',
     radius: 35,
     category: 'mechanism',
@@ -275,7 +275,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L13_log_01': {
     id: 'L13_log_01',
     level: 'L13',
-    x: 900, y: 200,
+    x: 882, y: 322,
     trigger: 'proximity',
     radius: 60,
     category: 'log',
@@ -297,7 +297,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L15_flower_01': {
     id: 'L15_flower_01',
     level: 'L15',
-    x: 400, y: 300,
+    x: 406, y: 350,
     trigger: 'proximity',
     radius: 45,
     category: 'nature',
@@ -317,7 +317,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L15_spring_01': {
     id: 'L15_spring_01',
     level: 'L15',
-    x: 1050, y: 180,
+    x: 1078, y: 322,
     trigger: 'interact',
     radius: 40,
     category: 'mechanism',
@@ -338,7 +338,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L16_root_01': {
     id: 'L16_root_01',
     level: 'L16',
-    x: 300, y: 400,
+    x: 322, y: 378,
     trigger: 'proximity',
     radius: 55,
     category: 'nature',
@@ -351,13 +351,13 @@ const LORE_FRAGMENT_CATALOG = {
       '',
       'La savia que mana huele a tierra y a lluvia.'
     ],
-    emotionHint: 'tristeza',
+    emotionHint: 'calma',
   },
 
   'L16_diary_01': {
     id: 'L16_diary_01',
     level: 'L16',
-    x: 1150, y: 250,
+    x: 1162, y: 322,
     trigger: 'interact',
     radius: 45,
     category: 'diary',
@@ -379,7 +379,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L21_secret_01': {
     id: 'L21_secret_01',
     level: 'L21',
-    x: 500, y: 200,
+    x: 518, y: 350,
     trigger: 'proximity',
     radius: 60,
     category: 'secret',
@@ -395,13 +395,13 @@ const LORE_FRAGMENT_CATALOG = {
       '',
       'Firmado: Nara'
     ],
-    emotionHint: 'tristeza',
+    emotionHint: 'calma',
   },
 
   'L22_water_01': {
     id: 'L22_water_01',
     level: 'L22',
-    x: 400, y: 150,
+    x: 406, y: 350,
     trigger: 'interact',
     radius: 40,
     category: 'water',
@@ -422,7 +422,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L23_spring_01': {
     id: 'L23_spring_01',
     level: 'L23',
-    x: 600, y: 300,
+    x: 602, y: 322,
     trigger: 'proximity',
     radius: 50,
     category: 'mechanism',
@@ -442,7 +442,7 @@ const LORE_FRAGMENT_CATALOG = {
   'L24_mirror_01': {
     id: 'L24_mirror_01',
     level: 'L24',
-    x: 800, y: 200,
+    x: 826, y: 350,
     trigger: 'interact',
     radius: 45,
     category: 'mirror',

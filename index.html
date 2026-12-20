@@ -54,7 +54,7 @@
       <h2 class="menu-subtitle-v19">VIAJE DE RECUERDOS · GRILLO STUDIO</h2>
       <div class="emotions-row-v19">
         <div class="em-card-v19 ira"><div class="em-swatch-v19"></div><span class="em-name-v19">IRA</span><span class="em-sub-v19">BRASA</span></div>
-        <div class="em-card-v19 calma"><div class="em-swatch-v19"></div><span class="em-name-v19">TRISTEZA</span><span class="em-sub-v19">MAREA</span></div>
+        <div class="em-card-v19 calma"><div class="em-swatch-v19"></div><span class="em-name-v19">CALMA</span><span class="em-sub-v19">MAREA</span></div>
         <div class="em-card-v19 miedo"><div class="em-swatch-v19"></div><span class="em-name-v19">MIEDO</span><span class="em-sub-v19">VOLTAJE</span></div>
         <div class="em-card-v19 alegria"><div class="em-swatch-v19"></div><span class="em-name-v19">ALEGRÍA</span><span class="em-sub-v19">BRISA</span></div>
       </div>
@@ -123,12 +123,19 @@
     <button class="btn secondary" id="btnBackFromCustom">VOLVER</button>
   </div>
 
-  <!-- LEVEL SELECT -->
-  <div class="overlay" id="levelSelect">
-    <h1>SELECCIÓN</h1>
-    <h2 id="levelSelectSubtitle">ELIGE TU DESTINO</h2>
-    <div class="level-grid" id="levelGrid"></div>
-    <button class="btn secondary" id="btnBackFromLevels">VOLVER</button>
+  <!-- LEVEL SELECT / CAMPAIGN MAP -->
+  <div class="overlay" id="levelSelect" role="dialog" aria-modal="true" aria-labelledby="levelSelectTitle">
+    <div class="cmap-shell">
+      <header class="cmap-topbar">
+        <div class="cmap-title-group">
+          <h1 id="levelSelectTitle">MAPA DE CAMPAÑA</h1>
+          <h2 id="levelSelectSubtitle">RECORRIDO POR EL ANDÉN CERO</h2>
+        </div>
+        <div class="cmap-summary" id="campaignSummary" aria-label="Resumen de progreso"></div>
+        <button class="btn secondary cmap-back-btn" id="btnBackFromLevels" type="button">VOLVER [ESC]</button>
+      </header>
+      <div class="level-grid" id="levelGrid"></div>
+    </div>
   </div>
 
   <!-- MULTIPLAYER -->

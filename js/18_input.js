@@ -93,9 +93,9 @@ window.addEventListener('keydown', e => {
   }
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code) || [' ','arrowup','arrowdown','arrowleft','arrowright'].includes(kLegacy)) e.preventDefault();
 
-  // v9.6 — TIENDA: cerrar con E o ESC
+  // v9.6 — TIENDA: cerrar con acción interact o ESC
   if(Game.state === 'shop'){
-    if(kLegacy === 'e' || kLegacy === 'escape' || kLegacy === ' ' || kLegacy === 'enter'){
+    if(Controls.wasJustPressed('p1', 'interact', justPressed) || kLegacy === 'e' || kLegacy === 'escape' || kLegacy === ' ' || kLegacy === 'enter'){
       e.preventDefault();
       closeShop();
     }
@@ -140,9 +140,9 @@ window.addEventListener('keydown', e => {
     return;
   }
 
-  // v11 — INVENTARIO: TAB/I cierra; 1/2/3 cambia pestaña; flechas navegan; ENTER/SPACE usa
+  // v11 — INVENTARIO: acción inventory (TAB/I) cierra; 1/2/3 cambia pestaña; flechas navegan; ENTER/SPACE usa
   if(Game.state === 'inventory'){
-    if(code === 'Tab' || kLegacy === 'escape' || code === 'KeyI'){
+    if(Controls.wasJustPressed('p1', 'inventory', justPressed) || code === 'Tab' || kLegacy === 'escape' || code === 'KeyI'){
       e.preventDefault();
       if(typeof closeInventory === 'function') closeInventory();
     } else if(kLegacy === '1' && typeof setInventoryTab === 'function'){
@@ -177,26 +177,23 @@ window.addEventListener('keydown', e => {
   }
 
   if(Game.state === 'playing'){
-    // v13.3 — ABRIR INVENTARIO con TAB o I
-    if(code === 'Tab' || code === 'KeyI'){
+    // v13.3 / P04 — ABRIR INVENTARIO vía Controls (TAB / I por defecto, reasignable)
+    if(Controls.wasJustPressed('p1', 'inventory', justPressed)){
       e.preventDefault();
       if(typeof openInventory === 'function') openInventory();
       return;
     }
-    // v9.6 — USAR POCIÓN: tecla P gasta una poción del inventario
-    if(code === 'KeyP' || kLegacy === 'p'){
+    // v9.6 / P04 — USAR POCIÓN vía Controls (P por defecto, reasignable)
+    if(Controls.wasJustPressed('p1', 'potion', justPressed)){
       useConsumable('potion');
       if(typeof isInventoryOpen === 'function' && isInventoryOpen() &&
          typeof renderInventory === 'function') renderInventory();
     }
-    // QTE de resonancia de jefe o diálogo con el hermano con [E]
-    if(kLegacy === 'e'){
+    // Interacción vía Controls (E por defecto, reasignable): QTE jefe, hermano, lore
+    if(Controls.wasJustPressed('p1', 'interact', justPressed)){
       if(typeof triggerBossQTE === 'function' && triggerBossQTE()) return;
+      if(typeof handleLoreFragmentInput === 'function' && handleLoreFragmentInput('KeyE')) return;
       if(typeof talkToBrother === 'function') talkToBrother();
-    }
-    // v13.28 — LORE FRAGMENTS: interactuar con E cerca de fragmentos
-    if(kLegacy === 'e' && typeof handleLoreFragmentInput === 'function'){
-      if(handleLoreFragmentInput(code)) return; // consumió el input
     }
     // P1 emotions
     if(Controls.wasJustPressed('p1', 'emotion1', justPressed)) switchEmotion(Player, 'ira');
@@ -215,6 +212,29 @@ window.addEventListener('keydown', e => {
     if(Controls.wasJustPressed('p1', 'pause', justPressed)) pauseGame();
   } else if(Game.state === 'paused'){
     if(Controls.wasJustPressed('p1', 'pause', justPressed)) resumeGame();
+  } else if(kLegacy === 'escape' && Game.state === 'menu'){
+    // P11 — ESC universal consistente en todos los overlays de menú (sin duplicar en #levelSelect/#routeChoice)
+    const escBackMap = [
+      ['difficultySelect', 'btnBackFromDiff'],
+      ['customizeScreen', 'btnBackFromCustom'],
+      ['multiplayerScreen', 'btnBackFromMP'],
+      ['achievementsScreen', 'btnBackFromAch'],
+      ['upgradesScreen', 'btnBackFromUpg'],
+      ['optionsScreen', 'btnBackFromOpts'],
+      ['controlsScreen', 'btnBackFromControls'],
+      ['creditsScreen', 'btnBackFromCredits'],
+      ['victoryScreen', 'btnVictoryMenu'],
+    ];
+    for(const [ovId, btnId] of escBackMap){
+      const ov = document.getElementById(ovId);
+      if(ov && ov.classList.contains('show')){
+        e.preventDefault();
+        const btn = document.getElementById(btnId);
+        if(btn) btn.click();
+        else showMainMenu();
+        return;
+      }
+    }
   }
 });
 

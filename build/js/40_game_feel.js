@@ -30,6 +30,7 @@
   if(typeof Game.damageFlash !== 'number')  Game.damageFlash = 0;
   if(typeof Game.lowHpPulse !== 'number')   Game.lowHpPulse = 0;
   if(!Array.isArray(Game.floatingTexts))    Game.floatingTexts = [];
+  if(!Array.isArray(Game.impactRings))      Game.impactRings = [];
   // Look-ahead suave de cámara. Lo guardamos como PRIMITIVA en Game
   // (no dentro de Game.camera) porque 15_level_manager.js reemplaza
   // Game.camera por un objeto nuevo al cargar cada nivel, lo que
@@ -43,7 +44,8 @@
 // overlays siguen). Tope de 8 frames para no romper la jugabilidad.
 function triggerHitStop(frames){
   if(typeof Game === 'undefined') return;
-  const f = Math.max(0, Math.min(8, frames|0));
+  // CAL-MOV-05: tope máximo 4 ticks (~67 ms, estrictamente < 80 ms)
+  const f = Math.max(0, Math.min(4, frames|0));
   if(f > Game.hitStop) Game.hitStop = f;
 }
 
@@ -83,12 +85,13 @@ function applyDamageKnockback(p, fromX){
   if(!p || p.dead) return;
   let dir;
   if(fromX != null){
-    dir = (p.x + p.w/2) < fromX ? -1 : 1; // alejarse del origen
+    dir = (p.x + p.w/2) < fromX ? -1 : 1; // alejarse del origen real
   } else {
-    dir = p.facing === 'left' ? 1 : -1;   // retroceder respecto a mira
+    // P04 FIX (OBS-08): p.facing es numérico (-1 / 1), nunca string 'left'
+    dir = (p.facing < 0 || p.facing === 'left') ? 1 : -1;
   }
-  p.vx = dir * 3.2;
-  p.vy = -2.4; // pequeño "hop" de impacto
+  p.vx = dir * 3.4;
+  p.vy = -2.6; // pequeño "hop" de impacto
 }
 
 // ---------- Update (decae contadores y avanza textos) ----------
@@ -98,6 +101,15 @@ function updateGameFeel(){
   if(Game.damageFlash > 0) Game.damageFlash--;
   // Pulso de vida baja avanza siempre para mantener el "latido".
   Game.lowHpPulse = (Game.lowHpPulse + 1) % 120;
+  // Avanza y poda anillos de impacto.
+  if(Array.isArray(Game.impactRings) && Game.impactRings.length){
+    const nextRings = [];
+    for(const r of Game.impactRings){
+      r.life--;
+      if(r.life > 0) nextRings.push(r);
+    }
+    Game.impactRings = nextRings;
+  }
   // Avanza y poda textos flotantes.
   if(Game.floatingTexts.length){
     const next = [];
@@ -109,6 +121,44 @@ function updateGameFeel(){
     }
     Game.floatingTexts = next;
   }
+}
+
+function triggerImpactRing(x, y, color, opts){
+  if(typeof Game === 'undefined') return;
+  if(Game.settings && Game.settings.reduceFx && !(opts && opts.essential)) return;
+  if(!Array.isArray(Game.impactRings)) Game.impactRings = [];
+  const o = opts || {};
+  const maxLife = o.life || 16;
+  Game.impactRings.push({
+    x, y,
+    color: color || '#fff2d8',
+    r0: o.r0 || 6,
+    r1: o.r1 || 28,
+    life: maxLife,
+    maxLife,
+    lineWidth: o.lineWidth || 2
+  });
+  if(Game.impactRings.length > 18) Game.impactRings.shift();
+}
+
+function drawImpactRings(ctx){
+  if(typeof Game === 'undefined' || !Array.isArray(Game.impactRings) || !Game.impactRings.length) return;
+  if(!Game.camera) return;
+  ctx.save();
+  for(const r of Game.impactRings){
+    const k = 1 - r.life / Math.max(1, r.maxLife);
+    const rad = r.r0 + (r.r1 - r.r0) * k;
+    const sx = Math.round(r.x - Game.camera.x);
+    const sy = Math.round(r.y - Game.camera.y);
+    ctx.globalAlpha = Math.max(0, (1 - k) * 0.85);
+    ctx.strokeStyle = r.color;
+    ctx.lineWidth = Math.max(1, r.lineWidth * (1 - k * 0.5));
+    ctx.beginPath();
+    ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 // ---------- Render (overlays sobre el mundo) ----------

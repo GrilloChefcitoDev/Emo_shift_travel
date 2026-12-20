@@ -33,22 +33,22 @@ const Boss = {
   hpTrail:12,          // estela suave de daño en barra HUD
   shotTell:0,          // duración de telegrafía previa al disparo
   pendingShotPhase:1,  // fase pendiente del disparo
-  qte:null,            // QTE de resonancia al quebrar hacia la última fase
+  qte:null,            // QTE de resonancia (reservado al jefe final L12)
+  lightningTells:[],   // P04: avisos verticales previos al rayo fase 3
+  tpTargetX:null, tpTargetY:null, // P04: destino anticipado revelable con Miedo
 };
 
 // Prepara la pelea de jefe al entrar al nivel: vida, fase, posición, estado inicial y contadores del logro "impecable".
-// v9.0: tamaño por tipo (coherente con los sprites grandes) e indicador de sismo.
+// v9.0 / P04: barra continua de HP por fases (sin rellenar 100% en cada fase).
 function initBoss(){
   const data = Game.currentLevel.data;
   const worldW = data[0].length * CFG.TILE;
   Boss.type = Game.currentLevel.bossType || 'menor';
-  // v11 — dimensiones ajustadas al sprite escalado 2.1x. Hitbox más
-  // generosa para el dash pero aún justa. Las MECÁNICAS no cambian.
   const dims = {
-    menor:    { w:78, h:96,  hp:8  },
-    guardian: { w:104, h:108, hp:14 },
-    espejo:   { w:74, h:100, hp:6 },
-    final:    { w:96, h:118, hp:20 },
+    menor:    { w:78, h:96,  hp:12 },
+    guardian: { w:104, h:108, hp:16 },
+    espejo:   { w:74, h:100, hp:12 },
+    final:    { w:96, h:118, hp:24 },
   };
   const d = dims[Boss.type] || dims.menor;
   Boss.w = d.w; Boss.h = d.h;
@@ -69,6 +69,9 @@ function initBoss(){
   Boss.shockwaves = [];
   Boss.clones = [];
   Boss.pylons = [];
+  Boss.lightningTells = [];
+  Boss.tpTargetX = null;
+  Boss.tpTargetY = null;
   Boss.tpAlpha = 1;
   Boss.defeatTimer = 0;
   Boss.shotTell = 0;
@@ -76,8 +79,8 @@ function initBoss(){
   Boss.qte = null;
   Boss.espejoSide = -1;
   Boss.espejoAttackIndex = 0;
-  Boss.slamTargetY = 0;   // v9: Y del suelo donde caerá el sismo (indicador)
-  Game.stats.bossHits = 0;          // v7.0: para el logro 'impecable'
+  Boss.slamTargetY = 0;
+  Game.stats.bossHits = 0;
 }
 
 // Ancho del nivel en píxeles (atajos usados por la IA del jefe).
@@ -153,9 +156,9 @@ function bossShotPattern(p){
     }
     Audio.sfx('valve');
   } else {
-    // lluvia celeste: rayos sobre el jugador + 2 dirigidos
-    const tx = target.x;
-    Boss.projectiles.push({x: tx + target.w/2, y: -20, vx: 0, vy: 12, gravity: 0, r: 8, life: 90, color: info.glow, type: 'lightning'});
+    // lluvia celeste: aviso vertical de 30 ticks antes del rayo + 2 proyectiles dirigidos
+    const tx = target.x + target.w/2;
+    Boss.lightningTells.push({ x: tx, timer: 30, maxTimer: 30, color: info.glow });
     for(let i=0;i<2;i++){
       const dx = (target.x - Boss.x) * 0.012 + (i===0?-2:2);
       Boss.projectiles.push({x: Boss.x+Boss.w/2, y: Boss.y+Boss.h, vx: dx, vy: -5.5, gravity: 0.22, r: 6, life: 120, color: info.glow, type: 'fire'});
@@ -259,6 +262,19 @@ function spawnClones(n){
 // Comienza el teletransporte: se desvanece, reaparece en otra X y queda 1s vulnerable.
 function startTeleport(){
   Boss.state = 'tp'; Boss.stateT = 0;
+  const players = getActivePlayers().filter(pl => !pl.dead);
+  const target = players[0];
+  if(Boss.type === 'espejo' && target){
+    const nextSide = Boss.espejoSide * -1;
+    const tx = target.x + target.w/2 + nextSide*112 - Boss.w/2;
+    Boss.tpTargetX = Math.max(24, Math.min(worldW()-Boss.w-24, tx));
+    Boss.tpTargetY = Math.max(36, target.y + target.h/2 - Boss.h + 8);
+  } else {
+    let rx = 40 + Math.random() * (worldW() - 160);
+    if(target && Math.abs(rx - target.x) < 90) rx = Math.min(worldW() - Boss.w - 30, rx + 120);
+    Boss.tpTargetX = rx;
+    Boss.tpTargetY = Boss.y;
+  }
   Audio.sfx('wind');
 }
 
@@ -280,7 +296,7 @@ function updateBoss(){
       Boss.projectiles[i].life--;
       if(Boss.projectiles[i].life <= 0) Boss.projectiles.splice(i,1);
     }
-    Boss.shockwaves = []; Boss.clones = []; Boss.pylons = [];
+    Boss.shockwaves = []; Boss.clones = []; Boss.pylons = []; Boss.lightningTells = [];
     return;
   }
   Boss.stateTimer++;
@@ -288,6 +304,17 @@ function updateBoss(){
   if(Boss.hitFlash>0) Boss.hitFlash--;
   if(Boss.hpTrail > Boss.hp) Boss.hpTrail = Math.max(Boss.hp, Boss.hpTrail - 0.08);
   else if(Boss.hpTrail < Boss.hp) Boss.hpTrail = Boss.hp;
+
+  // P04: Actualizar avisos de rayo vertical (30 ticks de telegrafía antes de lanzar el rayo)
+  for(let i=Boss.lightningTells.length-1; i>=0; i--){
+    const lt = Boss.lightningTells[i];
+    lt.timer--;
+    if(lt.timer <= 0){
+      Boss.projectiles.push({x: lt.x, y: -20, vx: 0, vy: 12, gravity: 0, r: 8, life: 90, color: lt.color || '#f59a75', type: 'lightning'});
+      Audio.sfx('dash');
+      Boss.lightningTells.splice(i, 1);
+    }
+  }
 
   // QTE de resonancia en quiebre a última fase (breve ventana activa sin bloquear combate largo)
   if(Boss.qte && Boss.qte.active){
@@ -378,7 +405,9 @@ function updateBoss(){
     Boss.x += Boss.chargeDir * 6.5;
     if(Game.time%2===0) spawnParticle(Boss.x + (Boss.chargeDir>0?0:Boss.w), Boss.y+Boss.h-8, '#c9b8a0', {spread:1.5, life:14, size:2, gravity:0.2});
     for(const pl of players){
-      if(rectOverlap(pl.x, pl.y, pl.w, pl.h, Boss.x, Boss.y, Boss.w, Boss.h)) damagePlayer(pl, 1);
+      if(pl.dashHitGrace <= 0 && rectOverlap(pl.x, pl.y, pl.w, pl.h, Boss.x, Boss.y, Boss.w, Boss.h)){
+        damagePlayer(pl, 1, Boss.x + Boss.w/2);
+      }
     }
     if(Boss.stateT > 55 || Boss.x < 30 || Boss.x + Boss.w > worldW()-30){
       Boss.state = 'recover'; Boss.stateT = 0;
@@ -393,13 +422,12 @@ function updateBoss(){
       if(Boss.stateT < 9){
         Boss.tpAlpha = Math.max(0.12, 1 - Boss.stateT/10);
       } else if(Boss.stateT === 9){
-        const target = players[0];
         Boss.espejoSide *= -1;
-        if(target){
-          const tx = target.x + target.w/2 + Boss.espejoSide*112 - Boss.w/2;
-          Boss.x = Math.max(24, Math.min(worldW()-Boss.w-24, tx));
-          Boss.y = Math.max(36, target.y + target.h/2 - Boss.h + 8);
+        if(Boss.tpTargetX != null){
+          Boss.x = Boss.tpTargetX;
+          Boss.y = Boss.tpTargetY != null ? Boss.tpTargetY : Boss.y;
         }
+        Boss.tpTargetX = null; Boss.tpTargetY = null;
         spawnParticle(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, {spread:4, life:30, size:2, gravity:0});
       } else if(Boss.stateT < 18){
         Boss.tpAlpha = Math.min(1, (Boss.stateT-9)/9);
@@ -407,12 +435,11 @@ function updateBoss(){
         Boss.tpAlpha = 1; Boss.state = 'recover'; Boss.stateT = 0;
       }
     } else {
-      // Los otros jefes mantienen su teletransporte largo original.
       if(Boss.stateT < 22){
         Boss.tpAlpha = Math.max(0, 1 - Boss.stateT/22);
       } else if(Boss.stateT === 22){
-        Boss.x = 40 + Math.random() * (worldW() - 160);
-        if(players[0] && Math.abs(Boss.x - players[0].x) < 90) Boss.x += 120;
+        if(Boss.tpTargetX != null) Boss.x = Boss.tpTargetX;
+        Boss.tpTargetX = null; Boss.tpTargetY = null;
         spawnParticle(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, {spread:4, life:30, size:2, gravity:0});
       } else if(Boss.stateT < 44){
         Boss.tpAlpha = Math.min(1, (Boss.stateT-22)/22);
@@ -436,7 +463,7 @@ function updateBoss(){
     for(const pl of players){
       // hitbox BAJA: se salta con un salto normal
       if(rectOverlap(pl.x, pl.y, pl.w, pl.h, w.x-10, w.y-16, 20, 16)){
-        damagePlayer(pl, 1);
+        damagePlayer(pl, 1, w.x);
       }
     }
   }
@@ -498,6 +525,7 @@ function updateBoss(){
         if(pl.dashTimer > 0 && pl.emotion === 'ira'){
           // el dash de IRA destruye al clon
           Boss.clones.splice(i,1);
+          pl.dashHitGrace = CFG.DASH_HIT_GRACE || 4;
           Game.stats.dashKills = (Game.stats.dashKills||0) + 1;
           if(Game.stats.dashKills === 30) unlockAchievement('cazador');
           Audio.sfx('enemyDeath');
@@ -508,8 +536,8 @@ function updateBoss(){
           if(typeof registerCombatComboHit === 'function') registerCombatComboHit(pl, 3, c.x+9, c.y+13);
           for(let j=0;j<18;j++) spawnParticle(c.x+9, c.y+13, EMOTION_INFO[c.emotion].glow, {spread:3, life:24, size:2, gravity:0.05});
           break;
-        } else {
-          damagePlayer(pl, 1);
+        } else if(pl.dashHitGrace <= 0){
+          damagePlayer(pl, 1, c.x + c.w/2);
         }
       }
     }
@@ -533,15 +561,20 @@ function updateBoss(){
         for(const pl of players){
           const dx = (pl.x+pl.w/2) - py.x, dy = (pl.y+pl.h/2) - (py.y-20);
           const dist = Math.sqrt(dx*dx + dy*dy);
-          if(Math.abs(dist - rr) < 10) damagePlayer(pl, 1);
+          if(Math.abs(dist - rr) < 10) damagePlayer(pl, 1, py.x);
         }
       }
     }
-    // destructible con dash
+    // destructible con dash (contrajuego: rompe el pilar y abre ventana extendida de recuperación del Guardián)
     for(const pl of players){
       if(pl.dashTimer > 0 && pl.emotion === 'ira' &&
          rectOverlap(pl.x, pl.y, pl.w, pl.h, py.x-14, py.y-52, 28, 52)){
         Boss.pylons.splice(i,1);
+        pl.dashHitGrace = CFG.DASH_HIT_GRACE || 4;
+        if(Boss.type === 'guardian' && Boss.state !== 'charge'){
+          Boss.state = 'recover';
+          Boss.stateT = -24;
+        }
         Game.stats.dashKills = (Game.stats.dashKills||0) + 1;
         Audio.sfx('enemyDeath');
         if(typeof registerCombatComboHit === 'function') registerCombatComboHit(pl, 3, py.x, py.y-30);
@@ -555,14 +588,15 @@ function updateBoss(){
   // Durante el teletransporte el jefe es intocable (está "en otra capa").
   const canBeHit = Boss.type === 'espejo'
     ? (Boss.state === 'recover' || Boss.state === 'idle') && Boss.tpAlpha > 0.9
-    : Boss.state !== 'tp' && Boss.tpAlpha > 0.5;
+    : Boss.state !== 'tp' && Boss.state !== 'charge' && Boss.tpAlpha > 0.5;
   if(canBeHit){
     for(const p of players){
       const hitPad = Boss.type === 'espejo' ? 8 : 0;
-      if(p.dashTimer > 0 && rectOverlap(p.x, p.y, p.w, p.h, Boss.x-hitPad, Boss.y-hitPad, Boss.w+hitPad*2, Boss.h+hitPad*2)){
+      if(p.dashTimer > 0 && p.emotion === 'ira' && rectOverlap(p.x, p.y, p.w, p.h, Boss.x-hitPad, Boss.y-hitPad, Boss.w+hitPad*2, Boss.h+hitPad*2)){
         if(Boss.hitFlash <= 0){
           Boss.hp--;
           Boss.hitFlash = 12;
+          p.dashHitGrace = CFG.DASH_HIT_GRACE || 4;
           if(Game.settings && Game.settings.shakeAmount > 0){
             Game.camera.shake = Math.max(Game.camera.shake || 0, 6 * Game.settings.shakeAmount);
           }
@@ -577,7 +611,16 @@ function updateBoss(){
           } else {
             for(let i=0;i<20;i++) spawnParticle(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, {spread:4, life:30, size:2, gravity:0.05});
           }
-          if(Boss.hp <= 0) bossPhaseDown(p, maxPhases[Boss.type] || 3);
+          const maxPh = maxPhases[Boss.type] || 3;
+          if(Boss.hp <= 0){
+            bossPhaseDown(p, maxPh);
+          } else {
+            // P04 (GP-06 Opción A): Barra continua de HP dividida en umbrales de fase
+            const nextPhase = Math.min(maxPh, 1 + Math.floor(((Boss.maxHp - Boss.hp) / Boss.maxHp) * maxPh));
+            if(nextPhase > Boss.phase){
+              bossPhaseDown(p, maxPh, nextPhase);
+            }
+          }
         }
       }
     }
@@ -595,7 +638,7 @@ function updateBoss(){
     for(const p of players){
       if(rectOverlap(proj.x-proj.r, proj.y-proj.r, proj.r*2, proj.r*2, p.x, p.y, p.w, p.h)){
         Boss.projectiles.splice(i,1);
-        damagePlayer(p, 1);
+        damagePlayer(p, 1, proj.x);
         return;
       }
     }
@@ -628,7 +671,6 @@ function triggerBossQTE(){
       Player.hp = Math.min(Player.maxHp, Player.hp + 1);
       if(typeof updateHpBar === 'function') updateHpBar();
     }
-    Game.score += 50;
     if(typeof registerCombatComboHit === 'function') registerCombatComboHit(Player, 15, Boss.x+Boss.w/2, Boss.y+Boss.h/2, { critical: true });
     if(typeof triggerImpactRing === 'function'){
       triggerImpactRing(Boss.x+Boss.w/2, Boss.y+Boss.h/2, '#d2bd84', {r0:14, r1:64, life:24, essential:true});
@@ -645,30 +687,28 @@ function triggerBossQTE(){
     Audio.sfx('menu');
     Boss.state = 'recover';
     Boss.stateT = 0;
-    Game.score += 10;
     showToast('PULSO PARCIAL', 'El eco vacila un instante.');
   }
   return true;
 }
 
-// El jefe se queda sin vida en la fase actual: sube de fase (y recupera) o muere del todo.
-function bossPhaseDown(p, maxPh){
+// P04 (GP-06 Opción A): Barra continua de HP por umbrales de fase + QTE reservado a L12 La Voz Original
+function bossPhaseDown(p, maxPh, nextPhase){
   const info = EMOTION_INFO[bossPhaseEmotion()];
-  if(Boss.phase < maxPh){
-    Boss.phase++;
-    Boss.hp = Boss.maxHp;
-    Boss.hpTrail = Boss.maxHp;
+  if(Boss.hp > 0 && nextPhase && nextPhase > Boss.phase){
+    Boss.phase = nextPhase;
     Boss.state = 'recover'; Boss.stateT = 0;   // respiro tras el cambio
     Boss.projectiles = [];
+    Boss.lightningTells = [];
     Audio.sfx('bossPhase');
     if(typeof triggerImpactRing === 'function'){
       triggerImpactRing(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, {r0:14, r1:62, life:24, essential:true});
     }
-    if(Boss.phase === maxPh){
+    if(Boss.type === 'final' && Boss.phase === maxPh){
       Boss.qte = { active:true, t:0, maxT:145, hitStart:0.38, hitEnd:0.76, resolved:false, success:false, flash:0 };
       if(!p.isP2) showToast('FASE FINAL · RESONANCIA', 'Pulsa [E] cuando el anillo dorado cierre sobre el núcleo.');
     } else if(!p.isP2){
-      showToast('FASE '+Boss.phase, 'El jefe cambia de emoción... y de táctica.');
+      showToast('FASE '+Boss.phase, 'El eco cambia de ritmo y de patrón.');
     }
     for(let i=0;i<40;i++){
       const a = (i/40)*Math.PI*2;
@@ -676,7 +716,9 @@ function bossPhaseDown(p, maxPh){
     }
   } else {
     Boss.alive = false;
+    Boss.hp = 0;
     Boss.qte = null;
+    Boss.lightningTells = [];
     Boss.state = 'defeat';
     // Todos los jefes dejan ver su disolución. Antes solo Eco Menor tenía
     // tiempo de salida y los otros desaparecían en el mismo frame.

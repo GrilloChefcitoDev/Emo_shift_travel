@@ -24,6 +24,47 @@ const MAX_STEPS_PER_FRAME = 5;     // tope anti-espiral: si el equipo
 let lastFrameTime = performance.now();
 let accumulator = 0;
 
+let _comboLastHitsSeen = 0;
+let _comboPopTimer = 0;
+
+function updateComboIndicatorPulse(){
+  const box = document.getElementById('comboHud');
+  if(!box || typeof Player === 'undefined') return;
+  const active = Game.state === 'playing' && Player.attackCombo > 0 && Player.attackComboTimer > 0;
+  if(!active){
+    _comboLastHitsSeen = 0;
+    _comboPopTimer = 0;
+    box.classList.remove('combo-pop');
+    box.style.removeProperty('--combo-pop-scale');
+    delete box.dataset.urgent;
+    return;
+  }
+  const maxFrames = Math.max(1, Player.attackComboMaxTime || 240);
+  const remainingFrames = Math.max(0, Player.attackComboTimer || 0);
+  const remainingRatio = Math.max(0, Math.min(1, remainingFrames / maxFrames));
+  const remainingSec = remainingFrames * (FRAME_DT_MS / 1000);
+  box.dataset.remainingSec = remainingSec.toFixed(2);
+  box.dataset.urgent = remainingSec <= 1.0 ? 'true' : 'false';
+
+  const fillEl = document.getElementById('comboMeterFill');
+  if(fillEl) fillEl.style.width = (remainingRatio * 100).toFixed(1) + '%';
+
+  if(Player.attackCombo > _comboLastHitsSeen){
+    _comboLastHitsSeen = Player.attackCombo;
+    const scaleBoost = Math.min(1.15, 1.07 + ((Player.attackComboMult || 1) - 1) * 0.035);
+    box.style.setProperty('--combo-pop-scale', scaleBoost.toFixed(3));
+    box.classList.remove('combo-pop');
+    void box.offsetWidth;
+    box.classList.add('combo-pop');
+    _comboPopTimer = 11;
+  } else if(_comboPopTimer > 0){
+    _comboPopTimer--;
+    if(_comboPopTimer === 0){
+      box.classList.remove('combo-pop');
+    }
+  }
+}
+
 // Avanza un paso de simulación. Se llama N veces por frame según el
 // acumulador. Game.time++ sigue siendo el contador de "ticks".
 function fixedUpdate(){
@@ -43,6 +84,7 @@ function fixedUpdate(){
   // cinemáticas, menús o diálogos.
   if(Game.hitStop > 0 && (Game.state === 'playing' || Game.state === 'exit')){
     Game.hitStop--;
+    if(Game.state === 'playing') updateComboIndicatorPulse();
     updateToast();
     return;
   }
@@ -75,8 +117,13 @@ function fixedUpdate(){
     return;
   }
   if(Game.state === 'playing'){
+    Game.levelTime = (Game.levelTime || 0) + FRAME_DT_MS / 1000;
+    if(typeof updateTileTimers === 'function') updateTileTimers();
     updatePlayer(Player, 'p1');
     if(Game.coopMode && !Game.onlineCoop) updatePlayer(Player2, 'p2');
+    if(typeof updateWorldValves === 'function') updateWorldValves();
+    if(typeof updateEnemies === 'function') updateEnemies();
+    if(Game.currentLevel && Game.currentLevel.isBoss && typeof updateBoss === 'function') updateBoss();
     if(Game.onlineCoop && typeof OnlineCoop !== 'undefined') OnlineCoop.tick();
     // v11 — NPC del hermano: animación + mirar a Nara
     if(typeof updateBrotherNPC === 'function') updateBrotherNPC();
@@ -84,6 +131,7 @@ function fixedUpdate(){
     syncLegacyParticles();
     updateParticles();
     updateCamera();
+    if(typeof Audio !== 'undefined' && typeof Audio.tickAmbient === 'function') Audio.tickAmbient(Game.state);
     updateToast();
     updateSubtitle();
     drawHUDCooldowns();
@@ -96,6 +144,8 @@ function fixedUpdate(){
     if(typeof updateLoreFragments === 'function'){
       updateLoreFragments();
     }
+    if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD();
+    updateComboIndicatorPulse();
   }
   else if(Game.state === 'exit'){
     updateExitAnim();
@@ -142,13 +192,10 @@ function loop(now){
     accumulator = 0;
   }
 
-  // v9.2: estados no jugables (cinematic/menu/story) avanzan 1
-  // paso por frame real, igual que antes (sin acumular).
-  if(Game.state === 'cinematic' || Game.state === 'menu' || Game.state === 'story'){
-    if(Game.state === 'cinematic' && Game.time % 6 === 0) renderCinematicFrame();
-    if(Game.state === 'story' && Game.time % 4 === 0 && STORY_INTRO[storyIndex])
-      drawStoryVignette(STORY_INTRO[storyIndex]);
-  }
+  // Estados narrativos animan a 60 FPS fluidos; la simulación de texto evita
+  // reescribir el DOM en cada tick desde los módulos de cinemática.
+  if(Game.state === 'cinematic' && typeof renderCinematicFrame === 'function') renderCinematicFrame();
+  if(Game.state === 'story' && typeof tickStoryFrame === 'function') tickStoryFrame();
 
   // Render siempre: aunque la simulación no avance, dibujamos el
   // estado actual. Esto separa update de render.

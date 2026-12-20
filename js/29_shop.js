@@ -197,15 +197,20 @@ function renderShop(){
     if(_shopJustBoughtId === item.id) card.classList.add('just-bought');
 
     const purchased = item.oneTime && Game.purchasedItems[item.id];
-    const affordable = !purchased && Game.memoryPoints >= item.price;
     let atMax = false;
     let currentLevel = 0;
     let maxLvl = 3;
+    let effectivePrice = item.price;
     if(item.kind === 'upgrade'){
       currentLevel = Game.upgrades[item.upgradeKey] || 0;
       maxLvl = UPGRADES[item.upgradeKey] ? UPGRADES[item.upgradeKey].maxLevel : 3;
       atMax = currentLevel >= maxLvl;
+      if(typeof getUpgradeCost === 'function'){
+        const uCost = getUpgradeCost(item.upgradeKey, currentLevel);
+        if(uCost != null) effectivePrice = uCost;
+      }
     }
+    const affordable = !purchased && !atMax && Game.memoryPoints >= effectivePrice;
     let ownedCount = 0;
     if(item.kind === 'consumable'){
       ownedCount = Game.inventory[item.consumableKey] || 0;
@@ -249,7 +254,7 @@ function renderShop(){
 
     const footer=document.createElement('div');footer.className='shop-card-footer';
     const price=document.createElement('span');price.className='shop-price';
-    price.textContent = ownedCosmetic ? (isEquipped ? 'EN USO' : 'LISTO') : `${item.price} ★`;
+    price.textContent = ownedCosmetic ? (isEquipped ? 'EN USO' : 'LISTO') : (atMax ? 'MAX' : `${effectivePrice} ★`);
     if(item.kind==='consumable'&&ownedCount>0) price.textContent+=` · ×${ownedCount}`;
 
     const buy=document.createElement('button');buy.className='shop-buy';buy.type='button';
@@ -261,7 +266,7 @@ function renderShop(){
       buy.textContent = 'AL MÁXIMO';
       buy.disabled = true;
     } else if(!affordable){
-      buy.textContent = `FALTAN ${item.price - Game.memoryPoints}`;
+      buy.textContent = `FALTAN ${effectivePrice - Game.memoryPoints}`;
       buy.disabled = true;
     } else {
       buy.textContent = 'CANJEAR';
@@ -314,14 +319,8 @@ function buyItem(itemId){
     Audio.playUi('error');
     return false;
   }
-  // ¿Suficientes estrellas corazón?
-  if(Game.memoryPoints < item.price){
-    showToast('ESTRELLAS INSUFICIENTES',
-      `Necesitas ${item.price} ★, tienes ${Game.memoryPoints} ★.`);
-    Audio.playUi('error');
-    return false;
-  }
-  // Para upgrades: ¿al máximo?
+  // Para upgrades: ¿al máximo? y precio unificado vía getUpgradeCost
+  let effectivePrice = item.price;
   if(item.kind === 'upgrade'){
     const up = UPGRADES[item.upgradeKey];
     const cur = Game.upgrades[item.upgradeKey] || 0;
@@ -330,6 +329,17 @@ function buyItem(itemId){
       Audio.playUi('error');
       return false;
     }
+    if(typeof getUpgradeCost === 'function'){
+      const uCost = getUpgradeCost(item.upgradeKey, cur);
+      if(uCost != null) effectivePrice = uCost;
+    }
+  }
+  // ¿Suficientes estrellas corazón?
+  if(Game.memoryPoints < effectivePrice){
+    showToast('ESTRELLAS INSUFICIENTES',
+      `Necesitas ${effectivePrice} ★, tienes ${Game.memoryPoints} ★.`);
+    Audio.playUi('error');
+    return false;
   }
   // Para cosméticos: ¿ya desbloqueado?
   if(item.kind === 'cosmetic'){
@@ -342,7 +352,7 @@ function buyItem(itemId){
 
   // === APLICAR COMPRA ===
   // 1. Descontar estrellas corazón
-  Game.memoryPoints -= item.price;
+  Game.memoryPoints -= effectivePrice;
 
   // 2. Aplicar efecto según tipo
   if(item.kind === 'upgrade'){

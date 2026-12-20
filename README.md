@@ -6,9 +6,13 @@
 
 > **Para la reunión:** [Abrir presentación del core loop](00_CORE_LOOP_REUNION.html) · [Versión Markdown](CORE_LOOP_REUNION.md)
 
-## Ejecutar
+## Ejecutar y publicar
 
-Abre `index.html` en Chrome, Edge o Firefox y haz clic o pulsa una tecla para habilitar el audio. El juego principal es estático y no necesita servidor. El relay remoto es experimental y no sincroniza el estado de combate.
+Abre `index.html` (fuente de verdad en la raíz del repositorio) en Chrome, Edge o Firefox y haz clic o pulsa una tecla para habilitar el audio. El juego principal es estático y no necesita servidor. El relay remoto es experimental y no sincroniza el estado de combate.
+
+- **Verificar sintaxis JS:** `npm run check:js` (`node scripts/sync-build.mjs --check-only`).
+- **Regenerar carpeta de publicación `./build`:** `npm run build:web` (`node scripts/sync-build.mjs`). Excluye recursos de desarrollo/duplicados no usados en runtime; GitHub Pages ejecuta este paso automáticamente desde `.github/workflows/deploy-pages.yml`.
+- **Documentación de la renovación (Prompts 01–12):** disponible en `docs/redesign/`.
 
 ## Lo que cubre esta integración
 

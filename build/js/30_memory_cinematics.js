@@ -39,7 +39,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#0E1018',
     emotion: 'neutral',
-    text: 'La cinta tiene tu letra. "Para Nara, cuando estés lista". Llevo años guardándola sin atreverme a escucharla entera. Hoy la puso él en el hospital y acá estoy, parada en un andén que no existe.',
+    text: 'La cinta conserva tu letra: "Para Nara, cuando estés lista". Mientras espero noticias en el hospital, darle al play abre un andén hecho con lo que recuerdo.',
     duration: 700,
   },
   L2: {
@@ -47,7 +47,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#1F0F0A',
     emotion: 'ira',
-    text: 'Papi llegaba borracho. Olía a aguardiente y la voz se le subía. Vos te parabas en el medio, le decías "ya cálmese" y él te pegaba. Yo te veía como mi papi de verdad.',
+    text: 'Después de las citas de mamá siempre corríamos para alcanzar el bus. Tú partías una mandarina y me dabas un gajo extra fingiendo un error de cálculo.',
     duration: 700,
   },
   L3: {
@@ -55,7 +55,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'eco_menor',
     bg: '#14101E',
     emotion: 'miedo',
-    text: 'El primer eco. Una voz que repite lo que yo pensaba de mí misma: "si hubiera hecho las cosas distinto". Pero era apenas una niña. No tenía que haber hecho nada.',
+    text: 'El primer eco repite una frase que practiqué años: "si hubiera dicho algo distinto". Pero entonces era solo una niña; no podía sostenerlo todo.',
     duration: 750,
   },
   L4: {
@@ -63,7 +63,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#0E1820',
     emotion: 'calma',
-    text: 'Mami fumaba en la cocina, mirando para ningún lado. A veces nos miraba a nosotros y se le quebraba la cara. "Ustedes son igualitos a él", decía. Como si le recordáramos sus errores.',
+    text: 'En casa aprendimos a escuchar pasos detrás de una puerta cerrada. Recuerdo también a mamá sentándonos en la cocina para cuidarnos y respirar con nosotros.',
     duration: 700,
   },
   L5: {
@@ -71,7 +71,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#0E1820',
     emotion: 'calma',
-    text: 'Las pastillas de mami sobre la mesa. Las noches sin dormir. El humo que se quedaba pegado en las cortinas. Yo crecía pensando que era normal vivir así.',
+    text: 'Más adelante encontramos una vida más segura, pero el cuerpo tardó en soltar la alerta. Aprender a confiar en el silencio toma tiempo.',
     duration: 700,
   },
   L6: {
@@ -79,7 +79,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'guardian',
     bg: '#0E1820',
     emotion: 'calma',
-    text: 'Vos, hermano, callabas todo. Trabajabas turnos dobles para que no nos faltara. Yo no sabía. Solo veía que no estabas. Pensé que te habías ido como papi.',
+    text: 'Cuando mamá enfermó, tomaste turnos dobles para que no nos faltara nada. Yo no veía el cansancio; solo veía que tu silla quedaba vacía.',
     duration: 750,
   },
   L7: {
@@ -87,7 +87,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#14101E',
     emotion: 'miedo',
-    text: 'Empezaste a llegar tarde. Yo te reclambaba por todo. "Otra vez no viniste". No sabía que estabas aguantando la casa entera. Nadie me había enseñado a preguntar "¿vos estás bien?".',
+    text: 'Los mensajes sin respuesta me dolían y te reclamaba por todo. Nadie nos había enseñado a preguntar "¿cómo estás?" sin que sonara a reproche.',
     duration: 700,
   },
   L8: {
@@ -95,7 +95,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#14101E',
     emotion: 'miedo',
-    text: 'Acá todo se da vuelta. Lo que creí que era abandono era cansancio. Lo que creí que era silencio era vergüenza. Lo que creí que era mi culpa era de todos.',
+    text: 'Aquí todo se mira desde el otro lado: lo que interpreté como abandono era cansancio, y el silencio que creí indiferencia también era vergüenza.',
     duration: 700,
   },
   L9: {
@@ -103,7 +103,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'espejo',
     bg: '#14101E',
     emotion: 'miedo',
-    text: 'El espejo me devuelve todas las versiones de mí que inventé. "Te dejaste", "no pediste ayuda", "te callaste". Ninguna es la verdad entera. Solo son pedazos.',
+    text: 'El espejo repite las versiones que inventé para llenar el silencio. Dos personas pueden recordar distinto sin que una esté mintiendo.',
     duration: 750,
   },
   L10: {
@@ -111,7 +111,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#181C12',
     emotion: 'alegria',
-    text: 'Había buenos momentos también. Cuando vos y yo nos sentábamos en el techo a mirar las estrellas. Cuando mami se reía y por un rato era solo mami, no la enferma.',
+    text: 'También hubo tardes tranquilas: mirar el cielo desde la azotea, inventar historias para la gente en la sala de espera y oír reír a mamá.',
     duration: 700,
   },
   L11: {
@@ -119,7 +119,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#181C12',
     emotion: 'alegria',
-    text: 'Me acuerdo del día que me enseñaste a montar bicicleta. Caí como diez veces. Vos: "levantate, parcera, otra vez". Al final pude. Así era todo con vos.',
+    text: 'Recuerdo cuando me enseñaste a montar bicicleta. Me caí diez veces y tú repetías: "otra vez, despacio". Los recuerdos buenos no borran los malos; conviven con ellos.',
     duration: 750,
   },
   L12: {
@@ -127,7 +127,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'voz',
     bg: '#1F0F0A',
     emotion: 'ira',
-    text: 'La Voz Original soy yo. La parte que decidió callar. La parte que decidió que no valía la pena seguir. Vencerla no es matarla; es mirarla y decirle: "vos también sos parte de esto, pero ya no mandás".',
+    text: 'La Voz Original es la certeza falsa de que ya es tarde para hablar. Escucharla sin obedecerla abre espacio para una conversación real fuera del andén.',
     duration: 850,
   },
   L13: {
@@ -135,7 +135,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#14101E',
     emotion: 'miedo',
-    text: 'Cada espejo me muestra una versión distinta. La Nara que calló. La que gritó. La que se fue. La que se quedó. Todas soy yo. Ninguna es toda la verdad.',
+    text: 'Cada espejo devuelve una versión parcial: la Nara que calló, la que se enfadó, la que esperó. Ninguna es la historia entera por sí sola.',
     duration: 700,
   },
   L14: {
@@ -143,7 +143,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#181C12',
     emotion: 'alegria',
-    text: 'Te extraño, hermano. Aunque estés acá, al lado de mi cama en el hospital, te extraño. El tiempo que perdimos no vuelve. Pero el que queda sí es nuestro.',
+    text: 'Te extraño, hermano. El tiempo que se perdió en silencios no vuelve, pero mientras recibes cuidado allá afuera, el tiempo que viene sí podemos cuidarlo.',
     duration: 700,
   },
   L15: {
@@ -151,7 +151,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#0E1820',
     emotion: 'calma',
-    text: 'El agua guarda todo. Las lágrimas que no lloré. Las que lloré sola. Las que vos lloraste sin que yo supiera. Acá todo eso sale a flote.',
+    text: 'El agua guarda lo que nos costó decir en voz alta: las lágrimas contenidas, el cansancio de ambos y el miedo a preocupar al otro.',
     duration: 700,
   },
   L16: {
@@ -159,7 +159,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#181C12',
     emotion: 'alegria',
-    text: 'El jardín de la casa. Donde mami plantaba rosas antes de que todo se pusiera triste. Acá siguen creciendo. Acá ella sigue siendo la que cantaba mientras regaba.',
+    text: 'El patio donde mamá regaba sus plantas y cantaba bajito. Conservar ese recuerdo no niega la enfermedad: recuerda quiénes somos más allá de ella.',
     duration: 700,
   },
   L17: {
@@ -167,7 +167,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#1b1117',
     emotion: 'ira',
-    text: 'Vi tus turnos anotados. Día y noche, sin parar. Sostenías la casa, a mami, y a mí sin que yo supiera. Yo solo veía la silla vacía. Qué injusta fui, hermano.',
+    text: 'Los horarios en la nevera, los turnos seguidos y las cuentas sobre la mesa. Querías evitarme cargas decidiendo en silencio, pero eso nos dejó solos a los dos.',
     duration: 750,
   },
   L18: {
@@ -175,7 +175,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#111724',
     emotion: 'miedo',
-    text: 'Tantas cosas que no nos dijimos. "Te quiero". "Tengo miedo". "No puedo más". "Perdoname". Las guardamos como piedras en el bolsillo hasta que ya no pudimos caminar.',
+    text: 'Guardamos "te quiero", "tengo miedo" y "necesito ayuda" como piedras en el bolsillo. Reconocer cuánto dolió la ausencia no borra el cariño.',
     duration: 750,
   },
   L19: {
@@ -183,7 +183,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#211517',
     emotion: 'calma',
-    text: 'Bajando. Una paso a la vez. La noche del accidente está acá, al final del descenso. Pero ya no le tengo miedo. Voy a mirarla de frente.',
+    text: 'Un paso a la vez. No soy responsable de haber evitado la crisis de Tomás ni de resolverla sola; puedo acompañar sin cargarlo todo.',
     duration: 750,
   },
   L20: {
@@ -191,7 +191,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#172127',
     emotion: 'calma',
-    text: 'La sala de espera del hospital. Vos sentado al lado de mi cama. Llevás semanas ahí. A veces me hablás. A veces solo apretás mi mano. Yo te oigo, aunque no puedas saberlo.',
+    text: 'El zumbido de la máquina de café y diez minutos de silencio compartido. A veces cuidar empieza por aceptar la compañía de mamá y tía Clara.',
     duration: 750,
   },
   L21: {
@@ -199,15 +199,39 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#1b1a20',
     emotion: 'miedo',
-    text: 'La noche del accidente. No fue un accidente. Fue la suma de todo lo que callé. Y acá, en el andén, lo miro entero. Solo así La Voz pierde fuerza.',
+    text: 'No necesito un discurso perfecto antes de marcar su número. Aceptar lo que no sé de su presente es el primer paso para escucharlo de verdad.',
     duration: 800,
+  },
+  L22: {
+    title: 'ARCHIVO DE LAS VOCES',
+    character: 'shadow',
+    bg: '#141923',
+    emotion: 'calma',
+    text: 'Cada mensaje guardado tenía tu cansancio entre líneas. No era silencio vacío: era alguien intentando llegar al final del turno para volver a casa.',
+    duration: 750,
+  },
+  L23: {
+    title: 'PATIO ENTRE ESTACIONES',
+    character: 'nara',
+    bg: '#181c14',
+    emotion: 'alegria',
+    text: 'Las tardes en el patio antes de que el horario nos partiera el día. Todavía sé dónde dejabas la chaqueta al entrar.',
+    duration: 750,
+  },
+  L24: {
+    title: 'ANDÉN DE LA MAÑANA',
+    character: 'shadow',
+    bg: '#171f24',
+    emotion: 'neutral',
+    text: 'No hace falta arreglar diez años en una sola frase. Basta con abrir la puerta y decir que sigues aquí.',
+    duration: 760,
   },
   S1: {
     title: 'HABITACIÓN 0',
     character: 'shadow',
     bg: '#10121b',
     emotion: 'miedo',
-    text: 'La habitación 0. Donde guardé las cosas que más me dolían. La foto rota. La carta sin mandar. El diario de mami. Acá están. Acá las puedo mirar.',
+    text: 'La habitación donde guardé la foto doblada, la carta sin enviar y las notas de la mesa. Mirarlas de frente ya no me obliga a quedarme atrapada en ellas.',
     duration: 700,
   },
   S2: {
@@ -215,7 +239,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#101722',
     emotion: 'calma',
-    text: 'El vacío. Donde nada pesa. Donde puedo flotar sin pensar. A veces necesito venir acá para recordar que también hay aire fuera del andén.',
+    text: 'Un lugar donde nada exige respuesta inmediata. A veces necesito detenerme un momento para recordar que también hay aire fuera del andén.',
     duration: 750,
   },
   S3: {
@@ -223,7 +247,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#17111e',
     emotion: 'miedo',
-    text: 'La versión oscura del andén. Donde todo lo que temo se hace real. Pero acá también está la parte de mí que sobrevivió a todo eso. Y esa parte es fuerte.',
+    text: 'El reflejo más duro del andén, donde pesan las dudas. Aun aquí queda claro cuánto he aprendido a sostenerme sin esconder lo que siento.',
     duration: 700,
   },
   S4: {
@@ -231,7 +255,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#1e1210',
     emotion: 'ira',
-    text: 'La última cinta. La que vos grabaste para mí, hermano. "Si algún día quieres hablar, podemos empezar por hola". Hoy entiendo qué querías decir con eso.',
+    text: 'La última cinta que grabaste antes de todo: "Si algún día quieres hablar, podemos empezar por hola". Hoy entiendo que esa puerta nunca se cerró del todo.',
     duration: 750,
   },
   S5: {
@@ -239,7 +263,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#172018',
     emotion: 'calma',
-    text: 'Las raíces del prisma. Donde el agua dibuja mapas en la pared. Vos me enseñaste a seguir esos caminos. Hoy los seguí y encontré la salida.',
+    text: 'Las gotas dibujan un mapa en la tubería vieja, tal como decíamos de niños. Seguir ese detalle sencillo me trajo hasta la salida.',
     duration: 750,
   },
   S6: {
@@ -247,7 +271,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#211817',
     emotion: 'ira',
-    text: 'El hoyo negro. El reto final. Si puedo con esto, puedo con todo. Pero también puedo decidir salirme. Parar cuando quiera. Eso también es ganar.',
+    text: 'El andén más exigente sigue abierto, pero no tengo que demostrar que puedo con todo. Permitirme descansar y salir cuando quiera también es avanzar.',
     duration: 750,
   },
 };
@@ -259,6 +283,7 @@ const MEMORY_SCENES = {
   L7:'archive', L8:'corridor', L9:'mirror', L10:'roof', L11:'garden',
   L12:'hospital', L13:'mirror', L14:'sky', L15:'water', L16:'garden',
   L17:'control', L18:'corridor', L19:'descent', L20:'hospital', L21:'phone',
+  L22:'archive', L23:'garden', L24:'bus',
   S1:'bedroom', S2:'void', S3:'platform', S4:'tape', S5:'roots', S6:'arena',
 };
 
@@ -559,10 +584,23 @@ function finishMemoryCinematic(){
   _memoryCineAwardsMemory = false;
 }
 
-// Salta la cinemática (ESPACIO/ENTER/ESC). Sigue registrando el
-// recuerdo y volviendo a la selección de niveles.
+// Salta la cinemática inmediatamente (ESC).
 function skipMemoryCinematic(){
   if(!_memoryCineActive) return;
+  finishMemoryCinematic();
+}
+
+// Avanza inteligentemente: si el texto aún se escribe, lo completa; si ya terminó, cierra.
+function advanceMemoryCinematic(){
+  if(!_memoryCineActive || !_memoryCineData) return;
+  const fullLen = _memoryCineData.text.length;
+  const textStart = 95;
+  const revealed = Math.max(0, Math.floor((_memoryCineFrame - textStart) * 1.15));
+  if(_memoryCineFrame < textStart || revealed < fullLen){
+    _memoryCineFrame = Math.min(_memoryCineData.duration - 60, textStart + Math.ceil(fullLen / 1.15) + 4);
+    Audio.sfx('menu');
+    return;
+  }
   finishMemoryCinematic();
 }
 
@@ -635,26 +673,27 @@ function drawMemoryCinematic(){
   }
 
   // Título del recuerdo (arriba)
-  ctx2.fillStyle = 'rgba(201, 169, 97, ' + (alpha * 0.9) + ')';
+  ctx2.fillStyle = 'rgba(201, 169, 97, ' + (alpha * 0.92) + ')';
   ctx2.font = '14px Silkscreen';
   ctx2.textAlign = 'center';
   ctx2.textBaseline = 'top';
-  ctx2.fillText('· ' + data.title + ' ·', W/2, 60);
+  ctx2.fillText('· ' + data.title + ' ·', W/2, 54);
   ctx2.font = '9px Silkscreen';
-  ctx2.fillStyle = 'rgba(232,221,196,' + (alpha * 0.62) + ')';
-  ctx2.fillText(_memoryCineAwardsMemory ? 'RECUERDO RECUPERADO' : 'ECO DE LA ESTACIÓN', W/2, 80);
+  ctx2.fillStyle = 'rgba(232,221,196,' + (alpha * 0.65) + ')';
+  ctx2.fillText(_memoryCineAwardsMemory ? 'RECUERDO RECUPERADO' : 'ECO DE LA ESTACIÓN', W/2, 74);
 
-  // Texto del recuerdo (centro-abajo, aparece tras 2s)
-  const textAlpha = t > 120 ? Math.min(1, (t - 120) / 60) * alpha : 0;
+  // Texto del recuerdo con máquina de escribir suave
+  const textStart = 95;
+  const textAlpha = t > textStart ? Math.min(1, (t - textStart) / 34) * alpha : 0;
   if(textAlpha > 0){
+    const revealed = Math.min(data.text.length, Math.max(1, Math.floor((t - textStart) * 1.15)));
+    const shown = data.text.slice(0, revealed);
     ctx2.globalAlpha = textAlpha;
-    ctx2.fillStyle = '#E8DDC4';  // marfil cálido
+    ctx2.fillStyle = '#E8DDC4';
     ctx2.font = '13px Silkscreen';
     ctx2.textAlign = 'center';
     ctx2.textBaseline = 'middle';
-    // Ajusta el salto a la tipografía real y al ancho medido. El texto ocupa
-    // solo el espacio que necesita y deja visible el decorado del andén.
-    const maxTextW=Math.min(W*.72,700), words=data.text.split(/\s+/), lines=[];
+    const maxTextW=Math.min(W*.72,700), words=shown.split(/\s+/), lines=[];
     let cur='';
     for(const word of words){
       const candidate=cur?cur+' '+word:word;
@@ -662,27 +701,42 @@ function drawMemoryCinematic(){
       else cur=candidate;
     }
     if(cur) lines.push(cur);
-    const lineH=19, contentW=Math.max(...lines.map(line=>ctx2.measureText(line).width));
-    const panelW=Math.min(W*.78,contentW+38), panelH=lines.length*lineH+16;
-    const panelX=(W-panelW)/2, panelY=H*.855-panelH/2;
-    const startY=panelY+panelH/2-(lines.length-1)*lineH/2;
-    // Una placa breve de subtítulos, sin marco grueso ni esquinas decorativas.
-    ctx2.globalAlpha=textAlpha*.88;
-    ctx2.fillStyle='#11191e';ctx2.fillRect(panelX,panelY,panelW,panelH);
-    ctx2.fillStyle='#c98263';ctx2.fillRect(panelX,panelY,18,2);
+    const fullWords=data.text.split(/\s+/), fullLines=[];
+    let fc='';
+    for(const w of fullWords){
+      const cand=fc?fc+' '+w:w;
+      if(fc && ctx2.measureText(cand).width>maxTextW){fullLines.push(fc);fc=w;}
+      else fc=cand;
+    }
+    if(fc) fullLines.push(fc);
+    const lineH=19, contentW=Math.max(...fullLines.map(line=>ctx2.measureText(line).width));
+    const panelW=Math.min(W*.78,contentW+40), panelH=fullLines.length*lineH+18;
+    const panelX=(W-panelW)/2, panelY=H*.85-panelH/2;
+    const startY=panelY+panelH/2-(fullLines.length-1)*lineH/2;
+    ctx2.globalAlpha=textAlpha*.90;
+    ctx2.fillStyle='#10171b';ctx2.fillRect(panelX,panelY,panelW,panelH);
+    ctx2.strokeStyle='#4b545a';ctx2.lineWidth=1;ctx2.strokeRect(panelX,panelY,panelW,panelH);
+    ctx2.fillStyle=info.glow||'#c98263';ctx2.fillRect(panelX,panelY,22,2);
     ctx2.globalAlpha = textAlpha;
     for(let i = 0; i < lines.length; i++){
-      ctx2.fillText(lines[i], W/2, startY + i * lineH + (1-textAlpha)*5);
+      ctx2.fillText(lines[i], W/2, startY + i * lineH + (1-textAlpha)*4);
     }
     ctx2.globalAlpha = 1;
   }
 
-  // Indicador "ESPACIO para saltar" abajo
-  ctx2.globalAlpha = alpha * 0.5;
-  ctx2.fillStyle = '#736B5E';
+  // Barra de progreso inferior y guía de teclas
+  const barW = 160, barX = 18, barY = H - 18;
+  ctx2.globalAlpha = alpha * 0.85;
+  ctx2.fillStyle = '#222e31';
+  ctx2.fillRect(barX, barY, barW, 4);
+  ctx2.fillStyle = info.glow || '#b89e61';
+  ctx2.fillRect(barX, barY, barW * Math.min(1, t / Math.max(1, dur)), 4);
+
+  ctx2.globalAlpha = alpha * 0.65;
+  ctx2.fillStyle = '#b4aba0';
   ctx2.font = '9px Silkscreen';
-  ctx2.textAlign = 'center';
+  ctx2.textAlign = 'right';
   ctx2.textBaseline = 'bottom';
-  ctx2.fillText('ESPACIO · ENTER · ESC  PARA SALTAR', W/2, H - 12);
+  ctx2.fillText('[ESPACIO] AVANZAR · [ESC] SALTAR', W - 18, H - 10);
   ctx2.globalAlpha = 1;
 }

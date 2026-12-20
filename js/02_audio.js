@@ -174,7 +174,19 @@ const Audio = {
       this.ctx = new (window.AudioContext||window.webkitAudioContext)();
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = 1.0;
-      this.masterGain.connect(this.ctx.destination);
+      // P12 — Limitador suave en master para evitar clipping al encadenar SFX rápidos
+      if(typeof this.ctx.createDynamicsCompressor === 'function'){
+        this.compressor = this.ctx.createDynamicsCompressor();
+        this.compressor.threshold.value = -10;
+        this.compressor.knee.value = 12;
+        this.compressor.ratio.value = 6;
+        this.compressor.attack.value = 0.004;
+        this.compressor.release.value = 0.12;
+        this.masterGain.connect(this.compressor);
+        this.compressor.connect(this.ctx.destination);
+      } else {
+        this.masterGain.connect(this.ctx.destination);
+      }
       this.musicGain = this.ctx.createGain();
       this.musicGain.gain.value = this.settings.musicVol;
       this.musicGain.connect(this.masterGain);
@@ -353,8 +365,14 @@ const Audio = {
   },
 
   // Tabla de efectos (idéntica a v7 — todos los módulos la llaman igual)
+  _lastSfxAt: {},
   sfx(name, arg){
     if(!this.ctx) return; this.resume();
+    // P12 — Anti-saturación: espaciado mínimo por efecto repetitivo
+    const nowMs = performance.now();
+    const minGap = (name === 'steam' || name === 'wind') ? 140 : (name === 'land' || name === 'menu' || name === 'crouch') ? 45 : 28;
+    if(this._lastSfxAt[name] && (nowMs - this._lastSfxAt[name]) < minGap) return;
+    this._lastSfxAt[name] = nowMs;
     switch(name){
       case 'jump': this.slide(330,540,0.13,'square',0.14); break;
       case 'djump': this.blip(523,0.08,'triangle',0.16); setTimeout(()=>this.blip(784,0.12,'triangle',0.12),50); break;

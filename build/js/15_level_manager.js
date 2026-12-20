@@ -37,6 +37,7 @@ function loadLevel(key){
     return {...sign,worldX:x*CFG.TILE+CFG.TILE/2,groundY};
   });
   Game._completingLevel = false;
+  Game.levelTime = 0;
   Game.fragmentsCollected = 0;
   Game.fragmentsTotal = 0;
   Game.fragments = [];
@@ -44,6 +45,8 @@ function loadLevel(key){
   Game.checkpoints = [];
   Game.echoes = [];
   Game.particles = [];
+  Game.floatingTexts = [];
+  Game.impactRings = [];
   Game.steamColumns = {};
   Game.valveState = {};
   Game.camera = {x:0,y:0,shake:0};
@@ -54,6 +57,8 @@ function loadLevel(key){
   initTileState();
   initGuides();   // v5.0: faroles-guía del nivel
   initTrain();    // v5.0: tren independiente en espacio-mundo
+  if(typeof initLevelWeather === 'function') initLevelWeather();
+  if(typeof Audio !== 'undefined' && typeof Audio.setBiome === 'function') Audio.setBiome(key);
   const data = Game.currentLevel.data;
   for(let y=0;y<data.length;y++){
     for(let x=0;x<data[y].length;x++){
@@ -122,7 +127,12 @@ function loadLevel(key){
   });
   // v13.15 — Actualizar candados de emociones bloqueadas
   if(typeof updateEmotionLocksUI === 'function') updateEmotionLocksUI();
+  if(typeof updateLevelTimerHUD === 'function') updateLevelTimerHUD();
+  const _hpResetEl = document.getElementById('hpBar');
+  if(_hpResetEl){ _hpResetEl.dataset.renderedKey = ''; delete _hpResetEl.dataset.lastHp; _hpResetEl.classList.remove('hp-hurt'); }
   updateHpBar();
+  if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD();
+  if(typeof updateComboHUD === 'function') updateComboHUD();
   document.getElementById('p2Hud').classList.toggle('show', Game.coopMode);
   // v9.0 — MÚSICA REAL: cada tipo de nivel tiene su pista MP3.
   //   secretos -> 'secreto' · jefes -> 'boss' (final -> 'finalboss') ·
@@ -139,6 +149,7 @@ function loadLevel(key){
       L10:'garden', L11:'garden', L12:'home', L13:'archive',
       L14:'garden', L15:'water', L16:'home', L17:'archive',
       L18:'bus', L19:'home', L20:'hospital', L21:'hospital',
+      L22:'archive', L23:'garden', L24:'station',
       S1:'home', S2:'station', S3:'station', S4:'archive',
       S5:'mirror', S6:'mirror'
     };
@@ -170,6 +181,11 @@ function readTutorialSign(p){
 // Corazones pixel-art: la condición se vuelve más frágil al bajar la salud.
 function updateHpBar(){
   const hpBar=document.getElementById('hpBar'); if(!hpBar)return;
+  const key = Player.hp + '|' + Player.maxHp;
+  if(hpBar.dataset.renderedKey === key) return;
+  const prevHp = Number(hpBar.dataset.lastHp);
+  hpBar.dataset.renderedKey = key;
+  hpBar.dataset.lastHp = String(Player.hp);
   hpBar.innerHTML='';
   for(let i=0;i<Player.maxHp;i++){
     const heart=document.createElement('img');
@@ -185,6 +201,11 @@ function updateHpBar(){
     hpBar.appendChild(heart);
   }
   hpBar.setAttribute('aria-label','Vida '+Player.hp+' de '+Player.maxHp);
+  if(!isNaN(prevHp) && Player.hp < prevHp){
+    hpBar.classList.remove('hp-hurt');
+    void hpBar.offsetWidth;
+    hpBar.classList.add('hp-hurt');
+  }
 }
 
 // ============================================================
@@ -275,6 +296,55 @@ function refreshSecretRouteUnlocks(){
   unlock('S5',completed.includes('L9'));
   unlock('S6',completed.includes('L12'));
 }
+function describeRouteDestination(key, secret){
+  const level = LEVELS[key];
+  if(!level) return { badge: 'DESTINO', convergence: '' };
+  if(secret){
+    return {
+      badge: '◈ RECUERDO OCULTO',
+      convergence: 'Desvío opcional · al terminar vuelves a esta bifurcación.',
+    };
+  }
+  if(level.isCampaignFinal){
+    return {
+      badge: '★ CIERRE DE CAMPAÑA',
+      convergence: 'Camino directo al encuentro final de la historia.',
+    };
+  }
+  // Calcular hacia dónde converge recorriendo salidas únicas del grafo real
+  let cursor = key, steps = 0;
+  const visited = new Set([key]);
+  while(steps < 8){
+    const nxt = typeof journeyTargets === 'function' ? journeyTargets(cursor) : [];
+    if(nxt.length !== 1) break;
+    const nextK = nxt[0];
+    if(visited.has(nextK)) break;
+    visited.add(nextK);
+    cursor = nextK;
+    steps++;
+    if(LEVELS[cursor] && !LEVELS[cursor].isRoute && cursor !== key && (cursor === 'L7' || cursor === 'L10' || cursor === 'L11' || cursor === 'L12' || cursor === 'L24')){
+      break;
+    }
+  }
+  const convTarget = (cursor !== key && LEVELS[cursor]) ? LEVELS[cursor].name + ' (' + cursor + ')' : '';
+  if(key === 'L19'){
+    return {
+      badge: '◆ RUTA EXTENDIDA (L19–L24)',
+      convergence: 'Recorrido narrativo largo sobre la espera · converge en La Voz Original (L12).',
+    };
+  }
+  if(level.isRoute){
+    return {
+      badge: '◇ RUTA ALTERNA',
+      convergence: convTarget ? 'Desvío opcional · converge en ' + convTarget + '.' : 'Desvío opcional de la campaña.',
+    };
+  }
+  return {
+    badge: '◆ RUTA PRINCIPAL',
+    convergence: convTarget ? 'Continúa hacia ' + convTarget + '.' : 'Siguiente parada del recorrido principal.',
+  };
+}
+
 function openTravelRoute(fromKey,mainNexts){
   const nexts=[...new Set((mainNexts||[]).filter(k=>LEVELS[k]))];
   const secretStops=SECRET_ROUTE_STOPS[fromKey]||[];
@@ -297,31 +367,77 @@ function openTravelRoute(fromKey,mainNexts){
   let panel=document.getElementById('routeChoice');
   if(!panel){
     panel=document.createElement('div');panel.id='routeChoice';panel.className='overlay route-choice-overlay';
+    panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
     document.getElementById('gameContainer').appendChild(panel);
   }
+  const fromLevel = LEVELS[fromKey];
   panel.innerHTML='';
-  const kicker=document.createElement('p');kicker.className='route-choice-kicker';kicker.textContent='LA RUTA SIGUE';panel.appendChild(kicker);
+  const kicker=document.createElement('p');kicker.className='route-choice-kicker';
+  kicker.textContent='BIFURCACIÓN DESDE ' + (fromLevel ? fromLevel.name.toUpperCase() + ' (' + fromKey + ')' : fromKey);
+  panel.appendChild(kicker);
   const title=document.createElement('h1');title.textContent='¿QUÉ ANDÉN TOMAMOS?';panel.appendChild(title);
-  const note=document.createElement('p');note.className='route-choice-note';note.textContent='Elige un camino. Puedes volver al mapa cuando quieras.';panel.appendChild(note);
+  const note=document.createElement('p');note.className='route-choice-note';
+  note.textContent='Elige tu siguiente tramo (' + choices.length + ' destinos abiertos). Las rutas alternas convergen después en la campaña.';
+  panel.appendChild(note);
   const list=document.createElement('div');list.className='route-choice-list';panel.appendChild(list);
+  const cardButtons = [];
   choices.forEach(({key,secret})=>{
     const level=LEVELS[key],button=document.createElement('button');
-    button.type='button';button.className='route-choice-card'+(secret?' secret':'');
-    button.innerHTML='<span class="route-choice-mark" aria-hidden="true"></span><span class="route-choice-copy"><strong></strong><small></small></span><span class="route-choice-arrow" aria-hidden="true">›</span>';
-    button.querySelector('strong').textContent=level.name;
-    button.querySelector('small').textContent=secret?'RUTA OCULTA · '+(level.subtitle||'Un recuerdo fuera del camino'):level.subtitle||'Siguiente parada';
-    button.setAttribute('aria-label',(secret?'Ruta secreta: ':'Continuar hacia ')+level.name);
+    const info = describeRouteDestination(key, secret);
+    const done = Game.completedLevels.includes(key);
+    button.type='button';
+    button.className='route-choice-card'+(secret?' secret':(level.isRoute?' route':' main'))+(done?' completed':'');
+    button.dataset.levelKey = key;
+    button.innerHTML=
+      '<span class="route-choice-mark" aria-hidden="true"></span>' +
+      '<span class="route-choice-copy">' +
+        '<span class="route-choice-badge"></span>' +
+        '<strong></strong>' +
+        '<small class="route-choice-sub"></small>' +
+        '<span class="route-choice-conv"></span>' +
+      '</span>' +
+      '<span class="route-choice-arrow" aria-hidden="true">›</span>';
+    button.querySelector('.route-choice-badge').textContent = info.badge + (done ? ' · ✓' : '');
+    button.querySelector('strong').textContent = key + ' · ' + level.name;
+    button.querySelector('.route-choice-sub').textContent = level.subtitle || 'Siguiente parada';
+    button.querySelector('.route-choice-conv').textContent = info.convergence;
+    button.setAttribute('aria-label', info.badge + ': ' + level.name + '. ' + info.convergence);
     button.addEventListener('click',()=>{
+      if(!Game.unlockedLevels.includes(key)) return;
       if(secret){Game.secretReturnLevel=fromKey;Game.secretReturnOptions=nexts.slice();}
       else{Game.secretReturnLevel=null;Game.secretReturnOptions=null;}
       hideAllOverlays();startLevel(key);
     });
     list.appendChild(button);
+    cardButtons.push(button);
   });
-  const mapButton=document.createElement('button');mapButton.type='button';mapButton.className='btn secondary route-choice-map';mapButton.textContent='VOLVER AL MAPA';
-  mapButton.addEventListener('click',()=>{Game.state='menu';hideAllOverlays();const hud=document.getElementById('hud');if(hud)hud.style.display='none';showLevelSelect();});
+  const mapButton=document.createElement('button');mapButton.type='button';mapButton.className='btn secondary route-choice-map';mapButton.textContent='VER MAPA DE CAMPAÑA [ESC]';
+  const backToMap = ()=>{Game.state='menu';hideAllOverlays();const hud=document.getElementById('hud');if(hud)hud.style.display='none';showLevelSelect();};
+  mapButton.addEventListener('click', backToMap);
   panel.appendChild(mapButton);
+  const kbHint=document.createElement('p');kbHint.className='route-choice-hint';
+  kbHint.textContent='Flechas: elegir camino · ENTER: confirmar · ESC: abrir mapa completo';
+  panel.appendChild(kbHint);
+
+  if(!panel.dataset.rcKeyBound){
+    panel.addEventListener('keydown', ev => {
+      if(!panel.classList.contains('show')) return;
+      if(ev.key === 'Escape'){ ev.preventDefault(); backToMap(); return; }
+      const cards = [...panel.querySelectorAll('.route-choice-card, .route-choice-map')];
+      if(!cards.length) return;
+      const idx = cards.indexOf(document.activeElement);
+      if(ev.key === 'ArrowRight' || ev.key === 'ArrowDown'){
+        ev.preventDefault();
+        cards[(idx + 1 + cards.length) % cards.length].focus();
+      } else if(ev.key === 'ArrowLeft' || ev.key === 'ArrowUp'){
+        ev.preventDefault();
+        cards[(idx - 1 + cards.length) % cards.length].focus();
+      }
+    });
+    panel.dataset.rcKeyBound = 'true';
+  }
   panel.classList.add('show');
+  if(cardButtons[0]) requestAnimationFrame(() => cardButtons[0].focus({ preventScroll: true }));
 }
 
 // Al llegar a la puerta con todos los fragmentos: desbloquea el siguiente nivel
@@ -364,19 +480,27 @@ function completeLevel(silent){
       if(!silent && nexts.length > 1) showToast('NUEVA RUTA', 'Se desbloqueó: ' + LEVELS[nk].name, true);
     }
   }
+  const prevMaxChapter = typeof getMaxChapterReached === 'function' ? getMaxChapterReached() : 1;
   if(!Game.completedLevels.includes(Game.levelKey)){
     Game.completedLevels.push(Game.levelKey);
     Game.stats.levelsCompleted++;
     Game.memoryPoints += 30;
-    // v13.15 — Verificar desbloqueo de emoción por capítulo
+    if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD(true);
+    // v13.15 / P04 — Verificar desbloqueo de emoción comparando contra el capítulo previo real
     if(typeof checkEmotionUnlockOnLevelComplete === 'function'){
-      checkEmotionUnlockOnLevelComplete(Game.levelKey);
+      checkEmotionUnlockOnLevelComplete(Game.levelKey, prevMaxChapter);
     }
   }
   refreshSecretRouteUnlocks();
   // Check no-death achievement
   if(Player.levelDeaths === 0 && !Game.currentLevel.isBoss) unlockAchievement('no_death');
-  if(Game.fragmentsCollected === Game.fragmentsTotal && Game.fragmentsTotal > 0) unlockAchievement('all_fragments');
+  if(Game.fragmentsCollected === Game.fragmentsTotal && Game.fragmentsTotal > 0){
+    unlockAchievement('all_fragments');
+    if(!Game.unlockedMemories[Game.levelKey]){
+      Game.memoryPoints += 15;
+      if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD(true);
+    }
+  }
   const levelKeys = Object.keys(LEVELS);
   if(levelKeys.filter(k => !LEVELS[k].isSecret).every(k => Game.completedLevels.includes(k))) unlockAchievement('all_levels');
   // v7.0 — rutas alternativas y secretos completos
@@ -384,9 +508,17 @@ function completeLevel(silent){
   if(Game.completedLevels.includes('L13') && Game.completedLevels.includes('L14')) unlockAchievement('todas_rutas');
   // La campaña incluye seis niveles secretos.
   if(['S1','S2','S3','S4','S5','S6'].every(k => Game.completedLevels.includes(k))) unlockAchievement('secretista');
-  // Speedrun check
+  // Speedrun & best time per level
+  const levelTime = Math.round(Math.max(0, Game.levelTime || 0) * 100) / 100;
+  if(levelTime > 0 && Game.levelKey){
+    if(!Game.bestTimes) Game.bestTimes = {};
+    const prevBest = Game.bestTimes[Game.levelKey];
+    if(typeof prevBest !== 'number' || levelTime < prevBest){
+      Game.bestTimes[Game.levelKey] = levelTime;
+    }
+  }
   const elapsed = (Date.now() - Game.stats.startTime) / 1000;
-  if(elapsed < 90 && !Game.currentLevel.isBoss) unlockAchievement('speedrun');
+  if(((levelTime > 0 && levelTime < 90) || elapsed < 90) && !Game.currentLevel.isBoss) unlockAchievement('speedrun');
   // Secret levels
   if(Game.currentLevel.isSecret) unlockAchievement('explorer');
   // Perfectionist
@@ -460,6 +592,7 @@ function completeLevel(silent){
 function showGameOver(){
   if(Game.state === 'gameOver') return;
   Game.state = 'gameOver';
+  if(typeof updateComboHUD === 'function') updateComboHUD();
   Audio.stopMusic();
   document.getElementById('deathStats').textContent = 'Fragmentos: ' + Game.fragmentsCollected + '/' + Game.fragmentsTotal + ' · Muertes: ' + (Player.levelDeaths||0);
   document.getElementById('gameOverScreen').classList.add('show');

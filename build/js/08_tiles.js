@@ -59,12 +59,44 @@ function isSolidAt(tx,ty,emotion,fearRelease){
 // este archivo toque el render. Otro agente integra la lectura en 14_render.js.
 function initTileState(){
   const data = Game.currentLevel.data;
-  // v7.0: open (compuerta G), pressed (botón O / interruptor Z), timer (cuenta
-  // atrás del cristal Y). broken se reutiliza para B e Y.
+  // v7.0 / P04: open (compuerta G), pressed (botón O / interruptor Z), timer (cuenta
+  // atrás del cristal Y), regenTimer (regeneración de Y), springCd (enfriamiento de J).
   Game.tileState = data.map(row => row.split('').map(()=>({
     broken:false, animTime:Math.random()*100, open:false, pressed:false, timer:0,
+    regenTimer:0, springCd:0,
     fearFade:0, fearSolid:false   // v13.24 (A): estado de fade de H para el render
   })));
+}
+function updateTileTimers(){
+  if(!Game.currentLevel || !Game.tileState) return;
+  const data = Game.currentLevel.data;
+  const players = typeof getActivePlayers === 'function' ? getActivePlayers() : [Player];
+  for(let ty=0; ty<Game.tileState.length; ty++){
+    const stRow = Game.tileState[ty];
+    const row = data[ty];
+    if(!stRow || !row) continue;
+    for(let tx=0; tx<stRow.length; tx++){
+      const st = stRow[tx];
+      if(!st) continue;
+      if(st.springCd > 0) st.springCd--;
+      if(row[tx] === 'Y' && st.broken && st.regenTimer > 0){
+        st.regenTimer--;
+        if(st.regenTimer <= 0){
+          // Esperar a que ningún jugador solape el tile antes de materializar el cristal
+          const rx = tx * CFG.TILE, ry = ty * CFG.TILE;
+          const blocked = players.some(pl => pl && pl.active && !pl.dead &&
+            pl.x < rx + CFG.TILE && pl.x + pl.w > rx && pl.y < ry + CFG.TILE && pl.y + pl.h > ry);
+          if(!blocked){
+            st.broken = false;
+            st.timer = 0;
+            spawnParticle(rx + CFG.TILE/2, ry + CFG.TILE/2, '#bfe8f0', {spread:1.4, life:16, size:2, gravity:0});
+          } else {
+            st.regenTimer = 10;
+          }
+        }
+      }
+    }
+  }
 }
 // Devuelve la lista de tiles sólidos que intersectan el rectángulo dado — el corazón de todas las colisiones.
 // v13.24 (A): 6º arg opcional `fearRelease` se forward a isSolidAt para que
@@ -93,6 +125,9 @@ function breakDashBarrier(h){
   // 6 frames (100 ms) → violaba ambos. Corregido a 3 frames (50 ms):
   // peso sin cine. La sacudida de 8 px se mantiene (decaimiento 0.85).
   if(typeof triggerHitStop === 'function') triggerHitStop(3);
+  if(typeof triggerImpactRing === 'function'){
+    triggerImpactRing(h.x+CFG.TILE/2, h.y+CFG.TILE/2, '#d2492a', {r0:6, r1:30, life:15, essential:true});
+  }
   if(Game.settings && Game.settings.shakeAmount > 0){
     Game.camera.shake = Math.max(Game.camera.shake, 8 * Game.settings.shakeAmount);
   }
@@ -184,13 +219,17 @@ function updateTileInteractions(p){
       const cx = tx*CFG.TILE+CFG.TILE/2, cy = ty*CFG.TILE+CFG.TILE/2;
 
       // ---- RESORTE (J): impulso vertical fuerte ----
-      // Rebota al pisarlo (caída o caminar sobre él). Refresca el doble salto.
-      // v9.0: noCut = el lanzamiento NO se recorta al soltar el salto.
-      if(t==='J' && p.vy >= -0.5){
+      // Rebota al pisarlo (caída o caminar sobre él). Refresca el doble salto y el dash aéreo.
+      // v9.0 / P04: noCut preserva altura; springCd evita doble conteo en el mismo rebote.
+      if(t==='J' && p.vy >= -0.5 && (!st.springCd || st.springCd <= 0)){
         p.vy = CFG.SPRING_VY;
         p.grounded = false;
-        p.noCut = 34;                      // impulso externo: sube los ~6 tiles completos
+        p.coyote = 0;
+        p._jumpCutApplied = false;
+        p.noCut = CFG.SPRING_NO_CUT || 34; // impulso externo: sube los ~6 tiles completos
         p.usedDoubleJump = false;          // el resorte recarga la ALEGRÍA
+        p.airDashUsed = false;             // y el dash aéreo de IRA
+        st.springCd = CFG.SPRING_COOLDOWN || 6;
         p.stretch = 1; p.squash = 0;
         Game.stats.springs = (Game.stats.springs||0) + 1;
         Audio.sfx('djump');
@@ -243,10 +282,15 @@ function updateTileInteractions(p){
         Audio.sfx('steam');
         spawnParticle(tx*CFG.TILE+CFG.TILE/2, feetTy*CFG.TILE+CFG.TILE/2, '#bfe8f0', {spread:1.6, life:14, size:1, gravity:0.1});
       }
-      if(st.timer >= CFG.BRITTLE_FRAMES){
+      const brittleLimit = CFG.BRITTLE_FRAMES + (p.emotion === 'miedo' ? (CFG.BRITTLE_FEAR_BONUS || 15) : 0);
+      if(st.timer >= brittleLimit){
         st.broken = true;
+        st.regenTimer = CFG.BRITTLE_REGEN_FRAMES || 240;
         Game.stats.brittle = (Game.stats.brittle||0) + 1;
         Audio.sfx('enemyDeath');
+        if(typeof triggerImpactRing === 'function'){
+          triggerImpactRing(tx*CFG.TILE+CFG.TILE/2, feetTy*CFG.TILE+CFG.TILE/2, '#bfe8f0', {r0:4, r1:22, life:14});
+        }
         for(let i=0;i<16;i++) spawnParticle(tx*CFG.TILE+CFG.TILE/2, feetTy*CFG.TILE+CFG.TILE/2, i%2?'#bfe8f0':'#7ab8c8', {spread:3, life:26, size:2, gravity:0.22});
         if(Game.stats.brittle === 15) unlockAchievement('demolidor');
       }
@@ -286,6 +330,9 @@ function updateTileInteractions(p){
       p.vx = 0;
       p.vy = CFG.JUMP_VEL * 1.5;             // JUMP_VEL<0 → hacia arriba
       p.grounded = false;
+      p.coyote = 0;
+      p.airDashUsed = false;
+      p._jumpCutApplied = false;
       p.stretch = 1;
       p.noCut = 30;                          // preserva el impulso del corte de salto
       Game.stats = Game.stats || {};

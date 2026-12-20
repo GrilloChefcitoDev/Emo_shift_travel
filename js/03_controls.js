@@ -71,6 +71,8 @@ const Controls = {
     emotion4:[{code:'Digit4', label:'4'}],
     pause:  [{code:'Escape', label:'ESC'}],
     respawn:[{code:'KeyR', label:'R'}],
+    inventory:[{code:'Tab', label:'TAB'}, {code:'KeyI', label:'I'}],
+    potion: [{code:'KeyP', label:'P'}],
   },
   p2: {
     left:   [{code:'ArrowLeft', label:'←'}],
@@ -87,12 +89,14 @@ const Controls = {
     emotion4:[{code:'Numpad4', label:'NUM4'}],
     pause:  [],
     respawn:[{code:'Numpad0', label:'NUM0'}],
+    inventory:[],
+    potion: [],
   },
   labels: {
     left:'Mover izq.', right:'Mover der.', up:'Mirar arriba', down:'Agacharse',
     jump:'Saltar', dash:'Dash', crouch:'Agacharse (alt.)', interact:'Interactuar',
     emotion1:'Ira', emotion2:'Calma', emotion3:'Miedo', emotion4:'Alegría',
-    pause:'Pausa', respawn:'Reaparecer'
+    pause:'Pausa', respawn:'Reaparecer', inventory:'Inventario', potion:'Poción'
   },
   // Devuelve el primer par {code, label} de una acción (el "primario").
   primary(player, action){ return this[player][action][0] && this[player][action][0].code; },
@@ -151,8 +155,8 @@ const Controls = {
       const d = JSON.parse(s);
       // v9.2: si el esquema es viejo (strings sueltos), migrar
       if(d && d._v === 2){
-        if(d.p1) this.p1 = d.p1;
-        if(d.p2) this.p2 = d.p2;
+        if(d.p1) this.p1 = { ...this.p1, ...d.p1 };
+        if(d.p2) this.p2 = { ...this.p2, ...d.p2 };
       } else {
         // Migración legacy: convertir arrays de strings a arrays de {code,label}
         this._migrateFromV1(d);
@@ -200,6 +204,8 @@ const Controls = {
       emotion4:[{code:'Digit4', label:'4'}],
       pause:  [{code:'Escape', label:'ESC'}],
       respawn:[{code:'KeyR', label:'R'}],
+      inventory:[{code:'Tab', label:'TAB'}, {code:'KeyI', label:'I'}],
+      potion: [{code:'KeyP', label:'P'}],
     };
     this.p2 = {
       left:   [{code:'ArrowLeft', label:'←'}],
@@ -216,6 +222,8 @@ const Controls = {
       emotion4:[{code:'Numpad4', label:'NUM4'}],
       pause:  [],
       respawn:[{code:'Numpad0', label:'NUM0'}],
+      inventory:[],
+      potion: [],
     };
     this.save();
   }

@@ -8,7 +8,7 @@
 // ============================================================
 function showUpgrades(){
   hideAllOverlays();
-  document.getElementById('upgPts').textContent = 'PUNTOS DE MEMORIA: ' + Game.memoryPoints;
+  document.getElementById('upgPts').textContent = 'ESTRELLAS CORAZÓN: ' + Game.memoryPoints + ' ★';
   const grid = document.getElementById('upgGrid');
   grid.innerHTML = '';
   for(const [key, upg] of Object.entries(UPGRADES)){
@@ -18,22 +18,26 @@ function showUpgrades(){
     if(level >= upg.maxLevel) card.classList.add('maxed');
     let pips = '';
     for(let i=0;i<upg.maxLevel;i++) pips += '<div class="upg-pip'+(i<level?' filled':'')+'"></div>';
-    const cost = level < upg.maxLevel ? upg.costs[level] : 'MAX';
-    const canBuy = level < upg.maxLevel && Game.memoryPoints >= upg.costs[level];
-    card.innerHTML = '<h4>'+upg.name+'</h4><p>'+upg.desc+'</p><div class="upg-level">'+pips+'</div><div class="upg-cost">Costo: '+cost+(level>=upg.maxLevel?'':' ◆')+'</div>';
-    if(level < upg.maxLevel){
+    const rawCost = typeof getUpgradeCost === 'function' ? getUpgradeCost(key, level) : (level < upg.maxLevel ? upg.costs[level] : null);
+    const cost = rawCost != null ? rawCost : 'MAX';
+    const canBuy = rawCost != null && Game.memoryPoints >= rawCost;
+    card.innerHTML = '<h4>'+upg.name+'</h4><p>'+upg.desc+'</p><div class="upg-level">'+pips+'</div><div class="upg-cost">Costo: '+cost+(rawCost == null?'':' ★')+'</div>';
+    if(rawCost != null){
       const btn = document.createElement('button');
       btn.className = 'btn small';
       btn.textContent = 'MEJORAR';
       btn.disabled = !canBuy;
       btn.addEventListener('click', () => {
         if(canBuy){
-          Game.memoryPoints -= upg.costs[level];
+          Game.memoryPoints -= rawCost;
           Game.upgrades[key] = level + 1;
-          Audio.sfx('upgrade');
+          Audio.playUi('buy');
+          if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD(true);
           showToast('MEJORA COMPRADA', upg.name + ' nivel ' + (level+1), true);
           saveGame();
           showUpgrades();
+        } else {
+          Audio.playUi('error');
         }
       });
       card.appendChild(btn);

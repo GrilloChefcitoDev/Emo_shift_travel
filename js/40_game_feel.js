@@ -44,7 +44,8 @@
 // overlays siguen). Tope de 8 frames para no romper la jugabilidad.
 function triggerHitStop(frames){
   if(typeof Game === 'undefined') return;
-  const f = Math.max(0, Math.min(8, frames|0));
+  // CAL-MOV-05: tope máximo 4 ticks (~67 ms, estrictamente < 80 ms)
+  const f = Math.max(0, Math.min(4, frames|0));
   if(f > Game.hitStop) Game.hitStop = f;
 }
 
@@ -84,12 +85,13 @@ function applyDamageKnockback(p, fromX){
   if(!p || p.dead) return;
   let dir;
   if(fromX != null){
-    dir = (p.x + p.w/2) < fromX ? -1 : 1; // alejarse del origen
+    dir = (p.x + p.w/2) < fromX ? -1 : 1; // alejarse del origen real
   } else {
-    dir = p.facing === 'left' ? 1 : -1;   // retroceder respecto a mira
+    // P04 FIX (OBS-08): p.facing es numérico (-1 / 1), nunca string 'left'
+    dir = (p.facing < 0 || p.facing === 'left') ? 1 : -1;
   }
-  p.vx = dir * 3.2;
-  p.vy = -2.4; // pequeño "hop" de impacto
+  p.vx = dir * 3.4;
+  p.vy = -2.6; // pequeño "hop" de impacto
 }
 
 // ---------- Update (decae contadores y avanza textos) ----------

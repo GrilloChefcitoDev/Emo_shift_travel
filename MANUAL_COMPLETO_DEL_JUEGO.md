@@ -103,7 +103,7 @@ La crisis de Tomás no se atribuye a una causa única y no se describe cómo ocu
 |---|---|
 | Mover a izquierda / derecha | A / D |
 | Mirar arriba | W |
-| Agacharse / bajar | S |
+| Agacharse / bajar | S o Ctrl izquierdo |
 | Saltar | Espacio |
 | Dash | Shift |
 | Interactuar, hablar o usar tienda | E |
@@ -113,7 +113,7 @@ La crisis de Tomás no se atribuye a una causa única y no se describe cómo ocu
 | Abrir/cerrar inventario | Tab o I |
 | Usar poción rápidamente | P |
 
-Desde **Pausa → Cambiar controles** se reasignan teclas. Los cambios persisten en el navegador y el sistema evita dejar duplicada la misma tecla en dos acciones del jugador.
+Desde **Pausa → Cambiar controles** se reasignan todas las acciones principales (incluyendo agacharse, inventario y poción). Los cambios persisten en el navegador (`emoShift_controls_v3`) y el sistema evita dejar duplicada la misma tecla en dos acciones del jugador.
 
 ### Jugador 2 (cooperativo local)
 
@@ -131,17 +131,18 @@ La presencia del segundo jugador depende del modo cooperativo local. Al terminar
 
 ## Movimiento y combate
 
-El movimiento combina aceleración, fricción, control aéreo, gravedad, salto variable, tolerancia breve para saltar tras abandonar un borde, memoria de pulsación antes de aterrizar, deslizamiento y salto de pared.
+El movimiento se ejecuta a paso fijo de 60 Hz (comportamiento consistente en monitores de 30, 60 y 120 Hz) y combina aceleración diferenciada en suelo y aire, frenado limpio, salto variable, coyote time (6 frames), salto en búfer (8 frames), deslizamiento direccional y salto de pared con tolerancia de borde, además de desplazamiento agachado.
 
-- **Salto:** pulsa Espacio; soltarlo durante el ascenso reduce la altura.
-- **Doble salto:** con Alegría, vuelve a pulsar salto en el aire.
-- **Dash:** con Ira, Shift impulsa en la dirección en la que mira Nara. Shift + W dirige el dash hacia arriba; Shift + S hacia abajo. Tiene enfriamiento y daña enemigos y jefes.
-- **Resorte:** el contacto produce automáticamente un rebote alto (alrededor de seis tiles, según condiciones), sin tener que mantener Espacio. Tiene límite y una cadena de impulsos controlada.
-- **Agua y vapor:** Calma convierte el agua `W` en superficie y ralentiza la caída. Al calentar una válvula `V` con Ira y cambiar a Calma aparece vapor ascendente, con altura limitada de unos seis tiles.
-- **Daño:** enemigos, ataques y pinchos reducen vida. Los checkpoints marcan la reaparición del nivel.
-- **Estrategia:** la velocidad del dash no significa invulnerabilidad permanente. Lee el aviso del ataque y busca la ventana segura.
+- **Salto:** pulsa Espacio; soltarlo durante el ascenso reduce la altura de forma controlada.
+- **Doble salto:** con Alegría, vuelve a pulsar salto en el aire; se recarga al aterrizar, tocar agua con Calma o usar un resorte.
+- **Dash:** con Ira, Shift impulsa en la dirección en la que mira Nara (con búfer de 4 frames). Shift + W dirige el dash hacia arriba; Shift + S hacia abajo solo en el aire (en el suelo sale horizontal para evitar errores al agacharse). Permite 1 dash aéreo que se recarga al aterrizar, deslizarse por pared, usar resortes, corrientes de viento o vapor. Tiene enfriamiento y daña enemigos y jefes.
+- **Resorte:** el contacto produce automáticamente un rebote alto (alrededor de seis tiles) sin tener que mantener Espacio y recarga doble salto y dash aéreo.
+- **Agua y vapor:** Calma convierte el agua `W` en superficie, ralentiza la caída y recarga capacidades aéreas. Al calentar una válvula `V` con Ira (durante 5 segundos) y cambiar a Calma aparece vapor ascendente de hasta seis tiles.
+- **Daño y peligros:** enemigos, ataques y pinchos quitan 1 punto de vida. Los pinchos (`X`) y caídas reubican rápidamente a Nara en el último suelo seguro cuando aún tiene vida; al llegar a 0 HP reaparece en el checkpoint activo.
+- **Salida y fragmentos:** la puerta `D` está abierta en niveles normales (en niveles de jefe se abre al derrotar al jefe); recoger el 100 % de los fragmentos del nivel otorga un bono de `+15 ★`.
+- **Estrategia:** el dash no otorga invulnerabilidad permanente. Lee el aviso del ataque (incluidos los avisos previos de rayo y teletransporte en jefes) y busca la ventana segura.
 
-Parámetros base de referencia: velocidad horizontal 3.8 px/frame, salto inicial −10.8, gravedad 0.55, dash 9.8 durante 10 frames y enfriamiento de 26 frames. Son valores internos que pueden depender del ritmo de actualización del navegador.
+Parámetros base de referencia (60 Hz): velocidad horizontal 3.8 px/tick (Ira ×1.06; agachado 1.6 px/tick), salto inicial −10.8, gravedad 0.55 (ápice ×0.82, caída ×1.12), dash 9.8 durante 10 ticks y enfriamiento de 26 ticks.
 
 ## Las cuatro emociones
 
@@ -186,7 +187,7 @@ La decoración de fondo puede no tener colisión ni ser interactiva. La presenci
 
 ## Niveles, campaña y secretos
 
-El mapa es un recorrido serpenteante por biomas, trazado desde las salidas reales de `LEVEL_NEXT` y `next`. Las rutas cerradas se ven apagadas; los secretos aparecen junto a su ancla al desbloquearse. Se recorre con flechas, Tab y Enter, o con toque. Al salir de un nivel, los destinos únicos cargan el siguiente tramo después del recuerdo narrativo; si hay una bifurcación, se elige entre sus paradas en una pantalla breve sobre la escena. El mapa global queda disponible desde el menú de ruta. Solo L12 finaliza la campaña principal.
+El mapa de campaña organiza los 24 niveles de campaña/ruta en **5 Tramos topológicos (I–V)** con un panel inspector lateral de estación, filtro por tramo (`1`–`6`), botón para ir al destino actual (`G`), flechas direccionales (`LEVEL_NEXT` y `next`) sin retrocesos visuales y bolsillo separado para los 6 secretos al descubrirse. Se recorre con flechas/WASD, Tab, Enter y Escape, o con ratón/toque. Al salir de un nivel, los destinos únicos cargan el siguiente tramo después del recuerdo narrativo; si hay una bifurcación, se elige entre sus paradas con explicación de tipo de ruta y convergencia. El mapa global queda disponible desde el menú de ruta. Solo L12 finaliza la campaña principal. El **Recuerdo de Tomás** (`Q`) acompaña el recorrido en 11 estaciones (`L1, L4, L7, L10, L11, L13, L15, L16, L20, L24, S5`) y los 19 fragmentos de lore ambiental descansan sobre suelo alcanzable.
 
 ### Campaña y rutas
 

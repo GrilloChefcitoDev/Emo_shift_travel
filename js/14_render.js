@@ -1319,6 +1319,37 @@ function drawBoss(){
       }
       ctx.globalAlpha=Boss.tpAlpha;
     }
+    // P04: Aviso vertical de rayo celeste (30 ticks antes de caer)
+    if(Boss.lightningTells && Boss.lightningTells.length){
+      ctx.save();
+      for(const lt of Boss.lightningTells){
+        const lx = lt.x - Game.camera.x;
+        const k = 1 - lt.timer / Math.max(1, lt.maxTimer || 30);
+        ctx.globalAlpha = 0.25 + 0.55 * k;
+        ctx.strokeStyle = lt.color || '#f59a75';
+        ctx.lineWidth = 1 + Math.round(k * 2);
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, CFG.VIEW_H); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fff5dc';
+        ctx.fillRect(lx - 6, 6, 12, 4);
+      }
+      ctx.restore();
+    }
+    // P04: Contrajuego de Miedo contra Espejo Roto — destello sutil del destino de TP
+    if(Boss.state === 'tp' && Boss.tpTargetX != null &&
+       ((typeof Player !== 'undefined' && Player.emotion === 'miedo') || (Game.coopMode && typeof Player2 !== 'undefined' && Player2.emotion === 'miedo'))){
+      ctx.save();
+      const tx = Boss.tpTargetX + Boss.w/2 - Game.camera.x;
+      const ty = (Boss.tpTargetY != null ? Boss.tpTargetY : Boss.y) + Boss.h/2 - Game.camera.y;
+      ctx.globalAlpha = 0.35 + 0.25 * Math.sin(Game.time * 0.4);
+      ctx.strokeStyle = '#ccaed8';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(tx - Boss.w/2 + 6, ty - Boss.h/2 + 6, Boss.w - 12, Boss.h - 12);
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
     ctx.globalAlpha = Boss.tpAlpha;
     if(Boss.type === 'menor') drawBossMenor(cx, cy, info, flash);
     else if(Boss.type === 'guardian') drawBossGuardian(sx, sy, info, flash);
@@ -1391,6 +1422,12 @@ function drawBoss(){
     ctx.fillRect(hpX, hpY, hpFill, hpH);
     ctx.fillStyle = info.glow;
     ctx.fillRect(hpX, hpY, hpFill, 2);
+    // Marcas divisorias de umbral de fase sobre la barra continua
+    ctx.fillStyle = 'rgba(16,23,27,0.85)';
+    for(let ph=1; ph<totalPh; ph++){
+      const mx = Math.round(hpX + (hpW * ph) / totalPh);
+      ctx.fillRect(mx, hpY, 1, hpH);
+    }
 
     // Pips de fase a la derecha de la barra
     for(let ph=1; ph<=totalPh; ph++){

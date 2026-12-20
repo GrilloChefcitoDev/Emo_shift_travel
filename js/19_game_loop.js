@@ -118,8 +118,12 @@ function fixedUpdate(){
   }
   if(Game.state === 'playing'){
     Game.levelTime = (Game.levelTime || 0) + FRAME_DT_MS / 1000;
+    if(typeof updateTileTimers === 'function') updateTileTimers();
     updatePlayer(Player, 'p1');
     if(Game.coopMode && !Game.onlineCoop) updatePlayer(Player2, 'p2');
+    if(typeof updateWorldValves === 'function') updateWorldValves();
+    if(typeof updateEnemies === 'function') updateEnemies();
+    if(Game.currentLevel && Game.currentLevel.isBoss && typeof updateBoss === 'function') updateBoss();
     if(Game.onlineCoop && typeof OnlineCoop !== 'undefined') OnlineCoop.tick();
     // v11 — NPC del hermano: animación + mirar a Nara
     if(typeof updateBrotherNPC === 'function') updateBrotherNPC();

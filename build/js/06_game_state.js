@@ -30,6 +30,7 @@ const Game = {
   sessionMode: 'single',
   coopWipe: false,   // v9.3: ambos cayeron → respawn conjunto en checkpoint
   time: 0,
+  levelTime: 0,
   fragmentsCollected: 0, fragmentsTotal: 0,
   keepsakes: [], keepsakesFound: [],
   camera: { x:0, y:0, shake:0 },
@@ -57,11 +58,15 @@ const Game = {
   brotherTalked: {},
   // v11 — Intros de jefes ya vistas (no se repiten en reintento).
   bossIntroSeen: {},
+  // P04 (CRT-01) — Persistencia de Bestiario y Fragmentos de Lore
+  bestiaryData: {},
+  loreFragmentsData: {},
   // v11 — Diálogo activo (cola de líneas + índice).
   dialogueQueue: null,
   dialogueIndex: 0,
   achievements: {},
   fps: 0, fpsAccum: 0, fpsCount: 0,
+  bestTimes: {},
   stats: { deaths:0, fragments:0, startTime:0, levelsCompleted:0, bossesDefeated:0 },
 };
 
@@ -107,11 +112,20 @@ const ACHIEVEMENTS = [
 const UPGRADES = {
   dashRange: { name:'Dash extendido', desc:'Aumenta el alcance del dash de Ira', maxLevel:3, costs:[50,100,200] },
   doubleJump: { name:'Salto mejorado', desc:'Aumenta la altura del doble salto de Alegría', maxLevel:3, costs:[50,100,200] },
-  slowFall: { name:'Caída lenta', desc:'Extiende la duración de Calma', maxLevel:3, costs:[40,80,160] },
+  slowFall: { name:'Caída lenta', desc:'Reduce la velocidad de caída con Calma', maxLevel:3, costs:[40,80,160] },
   revealRadius: { name:'Visión ampliada', desc:'Revela un área mayor con Miedo', maxLevel:2, costs:[60,120] },
   maxHp: { name:'Vitalidad', desc:'+1 de vida máxima', maxLevel:3, costs:[80,160,300] },
   cooldown: { name:'Recarga rápida', desc:'Reduce el cooldown del dash', maxLevel:3, costs:[60,120,200] },
 };
+
+// P04 (ALT-01): Fuente única de coste para mejoras (compartida por Menú Mejoras y Tienda)
+function getUpgradeCost(upgradeKey, level){
+  const up = UPGRADES[upgradeKey];
+  if(!up) return 0;
+  const lvl = (typeof level === 'number') ? level : (Game.upgrades[upgradeKey] || 0);
+  if(lvl >= up.maxLevel) return null;
+  return up.costs[lvl] != null ? up.costs[lvl] : up.costs[up.costs.length - 1];
+}
 
 // ============================================================
 // v9.6 — TIENDAS: configuración centralizada de máquinas expendedoras
@@ -171,9 +185,8 @@ function loadGameSave(){
     const raw = localStorage.getItem(SAVE_KEY);
     if(raw){
       blob = JSON.parse(raw);
-      // Si la versión no coincide, descartar (no se intenta migrar
-      // ciegamente: cada esquema es distinto).
-      if(!blob || blob.version !== SAVE_VERSION){
+      // P04 (CRT-04): Migración compatible — aceptar versiones conocidas en lugar de borrar todo
+      if(!blob || typeof blob.version !== 'number' || blob.version < 1 || blob.version > SAVE_VERSION){
         blob = null;
       }
     }
@@ -188,7 +201,7 @@ function loadGameSave(){
       const s = blob.settings;
       if(_isNum(s.musicVol, 0, 1)) Game.settings.musicVol = s.musicVol;
       if(_isNum(s.sfxVol, 0, 1)) Game.settings.sfxVol = s.sfxVol;
-      if(_isNum(s.shakeAmount, 0, 1)) Game.settings.shakeAmount = s.shakeAmount;
+      if(_isNum(s.shakeAmount, 0, 1.5)) Game.settings.shakeAmount = s.shakeAmount;
       if(_isNum(s.assistJump, 0, 1)) Game.settings.assistJump = s.assistJump;
       if(typeof s.showFps === 'boolean') Game.settings.showFps = s.showFps;
       if(typeof s.reduceFx === 'boolean') Game.settings.reduceFx = s.reduceFx;
@@ -208,7 +221,7 @@ function loadGameSave(){
       Game.completedLevels = blob.completedLevels.filter(k => _isStr(k) && LEVELS && LEVELS[k]);
     }
     if(_isArr(blob.keepsakesFound)){
-      Game.keepsakesFound=[...new Set(blob.keepsakesFound.filter(k=>typeof k==='string'&&/^L\d+:[0-9]+:[0-9]+$/.test(k)))];
+      Game.keepsakesFound=[...new Set(blob.keepsakesFound.filter(k=>typeof k==='string'&&/^[LS]\d+:[0-9]+:[0-9]+$/.test(k)))];
     }
 
     if(_isObj(blob.accessory)){
@@ -289,6 +302,23 @@ function loadGameSave(){
         }
       }
     }
+    // P04 (CRT-01): Restaurar Bestiario y Fragmentos de Lore
+    if(_isObj(blob.bestiaryData)){
+      Game.bestiaryData = {};
+      for(const sp in blob.bestiaryData){
+        if(_isStr(sp) && _isObj(blob.bestiaryData[sp])){
+          Game.bestiaryData[sp] = blob.bestiaryData[sp];
+        }
+      }
+    }
+    if(_isObj(blob.loreFragmentsData)){
+      Game.loreFragmentsData = {};
+      for(const fid in blob.loreFragmentsData){
+        if(_isStr(fid) && _isObj(blob.loreFragmentsData[fid])){
+          Game.loreFragmentsData[fid] = blob.loreFragmentsData[fid];
+        }
+      }
+    }
 
     if(_isNum(blob.memoryPoints, 0, 999999)) Game.memoryPoints = Math.floor(blob.memoryPoints);
     if(_isNum(blob.totalFragments, 0, 999999)) Game.totalFragments = Math.floor(blob.totalFragments);
@@ -320,8 +350,29 @@ function loadGameSave(){
       if(_isNum(s.levelsCompleted, 0, 999)) Game.stats.levelsCompleted = Math.floor(s.levelsCompleted);
       if(_isNum(s.bossesDefeated, 0, 999)) Game.stats.bossesDefeated = Math.floor(s.bossesDefeated);
       // stats opcionales (dashKills, bossHits, springs, buttons, brittle, emotionSwitches)
-      for(const k of ['dashKills','bossHits','springs','buttons','brittle','emotionSwitches']){
+      for(const k of ['dashKills','bossHits','springs','buttons','brittle','emotionSwitches','waveBoosts']){
         if(_isNum(s[k], 0, 999999)) Game.stats[k] = Math.floor(s[k]);
+      }
+      // P04 (CRT-05): Restaurar finales vistos y jefes derrotados para logros persistentes
+      if(_isObj(s.endingsSeen)){
+        Game.stats.endingsSeen = {};
+        for(const endKey of ['A','B','C']){
+          if(s.endingsSeen[endKey] === true) Game.stats.endingsSeen[endKey] = true;
+        }
+      }
+      if(_isObj(s.bossTypes)){
+        Game.stats.bossTypes = {};
+        for(const bt of ['menor','guardian','espejo','final']){
+          if(s.bossTypes[bt] === true) Game.stats.bossTypes[bt] = true;
+        }
+      }
+    }
+    if(_isObj(blob.bestTimes)){
+      Game.bestTimes = {};
+      for(const lvl in blob.bestTimes){
+        if(LEVELS && LEVELS[lvl] && _isNum(blob.bestTimes[lvl], 0.01, 864000)){
+          Game.bestTimes[lvl] = Math.round(blob.bestTimes[lvl] * 100) / 100;
+        }
       }
     }
   } catch(e){
@@ -390,10 +441,13 @@ function saveGame(){
       // v11 — NPC del hermano + intros de jefes vistas
       brotherTalked: Game.brotherTalked,
       bossIntroSeen: Game.bossIntroSeen,
+      bestiaryData: Game.bestiaryData || {},
+      loreFragmentsData: Game.loreFragmentsData || {},
       memoryPoints: Game.memoryPoints,
       totalFragments: Game.totalFragments,
       keepsakesFound: Game.keepsakesFound,
       achievements: Game.achievements,
+      bestTimes: Game.bestTimes,
       stats: Game.stats,
     };
     const json = JSON.stringify(blob);
@@ -441,9 +495,18 @@ function resetAllProgress(){
   // v9.6 — Tiendas: reset inventario y registro de compras
   Game.inventory = { potion:0, shield:0, extra_life:0 };
   Game.purchasedItems = {};
-  // v9.7 — Recuerdos desbloqueados
+  // v9.7 — Recuerdos desbloqueados y campos extendidos (P04 ALT-02)
   Game.unlockedMemories = {};
+  Game.keepsakesFound = [];
+  Game.brotherTalked = {};
+  Game.bossIntroSeen = {};
+  Game.bestiaryData = {};
+  Game.loreFragmentsData = {};
+  if(typeof Bestiary !== 'undefined') Bestiary.entries = Game.bestiaryData;
+  if(typeof LoreFragments !== 'undefined') LoreFragments.discoveredFragments = Game.loreFragmentsData;
   Game.achievements = {};
+  Game.levelTime = 0;
+  Game.bestTimes = {};
   Game.stats = { deaths:0, fragments:0, startTime:0, levelsCompleted:0, bossesDefeated:0 };
   Game.accessory = { outfit:'standard', scarf:'default', hat:'none' };
   Game.unlockedAccessories = { outfit:['standard'], scarf:['default'], hat:['none','cap'] };

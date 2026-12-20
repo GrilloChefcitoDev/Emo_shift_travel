@@ -164,7 +164,7 @@ const Bestiary = {
       const lore = ENEMY_LORE[hint.species];
       if (lore) {
         ctx.strokeStyle = lore.emotionalResonance === 'IRA' ? '#e0684a' :
-                          lore.emotionalResonance === 'TRISTEZA' ? '#6fb3a9' :
+                          (lore.emotionalResonance === 'CALMA' || lore.emotionalResonance === 'TRISTEZA') ? '#6fb3a9' :
                           lore.emotionalResonance === 'MIEDO' ? '#9c8ac4' :
                           '#c9b86e';
         ctx.lineWidth = 1;
@@ -249,9 +249,10 @@ function applyEmotionalReactivity(enemy, def) {
 
   // Use Player.emotion (P1) as the active emotion for reactivity
   // In co-op, we use P1's emotion as the primary driver
-  const activeEmotion = Player.emotion;
-  const resonance = lore.emotionalResonance;
-  const counter = lore.emotionalCounter;
+  const normEm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace('tristeza', 'calma');
+  const activeEmotion = normEm(Player.emotion);
+  const resonance = normEm(lore.emotionalResonance);
+  const counter = normEm(lore.emotionalCounter);
 
   // Registrar reacción observada
   if (activeEmotion === resonance || activeEmotion === counter) {
@@ -458,7 +459,7 @@ function drawBestiaryUI() {
 
     // Icono de color emocional
     const emotionColor = lore.emotionalResonance === 'IRA' ? '#e0684a' :
-                         lore.emotionalResonance === 'TRISTEZA' ? '#6fb3a9' :
+                         (lore.emotionalResonance === 'CALMA' || lore.emotionalResonance === 'TRISTEZA') ? '#6fb3a9' :
                          lore.emotionalResonance === 'MIEDO' ? '#9c8ac4' : '#c9b86e';
 
     ctx.fillStyle = discovered ? emotionColor : '#3a3a4a';
@@ -525,7 +526,7 @@ function drawBestiaryDetail(x, y, w, h) {
 
   // Emoción resonante
   const emotionColor = lore.emotionalResonance === 'IRA' ? '#e0684a' :
-                       lore.emotionalResonance === 'TRISTEZA' ? '#6fb3a9' :
+                       (lore.emotionalResonance === 'CALMA' || lore.emotionalResonance === 'TRISTEZA') ? '#6fb3a9' :
                        lore.emotionalResonance === 'MIEDO' ? '#9c8ac4' : '#c9b86e';
 
   ctx.fillStyle = emotionColor;
