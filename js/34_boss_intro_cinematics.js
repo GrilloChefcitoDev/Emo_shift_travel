@@ -301,22 +301,30 @@ function drawBossIntro(c2, VW, VH){
     c2.lineWidth = 1;
     c2.strokeRect(boxX+3, boxY+3, boxW-6, boxH-6);
 
-    // Emblema pixel del hablante a la izquierda
-    const crestX = boxX + 14, crestY = boxY + 14;
-    c2.fillStyle = '#1d272c';
-    c2.fillRect(crestX, crestY, 26, 26);
-    c2.strokeStyle = isNara ? '#d2bd84' : d.accent;
-    c2.strokeRect(crestX, crestY, 26, 26);
-    c2.fillStyle = isNara ? '#bd775d' : d.accent;
-    c2.fillRect(crestX+6, crestY+6, 14, 14);
-    c2.fillStyle = '#f2ece1';
-    c2.fillRect(crestX+10, crestY+10, 6, 6);
+    // Retrato pixel-art 96x96 unificado del hablante a la izquierda
+    const portX = boxX + 10, portY = boxY + 9, portS = 72;
+    const pKey = (typeof UnifiedPortraits !== 'undefined')
+      ? UnifiedPortraits.resolveKey(line.speaker, line.text)
+      : null;
+    const pImg = (pKey && typeof UnifiedPortraits !== 'undefined')
+      ? UnifiedPortraits.getImage(pKey)
+      : null;
+    if(pImg){
+      c2.imageSmoothingEnabled = false;
+      c2.drawImage(pImg, portX, portY, portS, portS);
+    } else {
+      c2.fillStyle = '#1d272c';
+      c2.fillRect(portX, portY, portS, portS);
+      c2.strokeStyle = isNara ? '#d2bd84' : d.accent;
+      c2.strokeRect(portX, portY, portS, portS);
+    }
+    const textLeft = portX + portS + 14;
 
     c2.textAlign = 'left';
     c2.textBaseline = 'middle';
     c2.font = 'bold 13px Silkscreen';
     c2.fillStyle = isNara ? '#d2bd84' : d.accent;
-    c2.fillText(line.speaker, crestX + 36, boxY + 21);
+    c2.fillText(line.speaker, textLeft, boxY + 21);
 
     // Pips de progreso arriba a la derecha del cuadro
     for(let p=0;p<linesCount;p++){
@@ -327,17 +335,17 @@ function drawBossIntro(c2, VW, VH){
 
     const revealed = Math.min(line.text.length, Math.floor(local * 1.45));
     const shownText = line.text.slice(0, revealed);
-    c2.font = '14px Silkscreen';
+    c2.font = '13px Silkscreen';
     c2.fillStyle = '#f2ece1';
     const words = shownText.split(' ');
     let cur = '';
     const wrapped = [];
     for(const w of words){
-      if((cur + ' ' + w).length > 64){ wrapped.push(cur); cur = w; }
+      if((cur + ' ' + w).length > 56){ wrapped.push(cur); cur = w; }
       else cur = cur ? cur + ' ' + w : w;
     }
     if(cur) wrapped.push(cur);
-    wrapped.slice(0, 3).forEach((lw, i) => c2.fillText(lw, crestX + 36, boxY + 42 + i*18));
+    wrapped.slice(0, 3).forEach((lw, i) => c2.fillText(lw, textLeft, boxY + 42 + i*18));
     c2.globalAlpha = alpha;
   }
 

@@ -355,18 +355,22 @@ function drawTile(t, sx, sy, tx, ty, em, info, st){
       ctx.globalAlpha = 1;
     }
   } else if(t==='W'){
-    ctx.fillStyle = em==='calma' ? '#5c7880' : '#263d50';
-    ctx.globalAlpha = em==='calma' ? 0.85 : 0.55;
+    // Agua optimizada Terraria x Voxel 2D: 2 franjas limpias sin 7 Math.sin() por tile
+    const isCalma = em === 'calma';
+    ctx.fillStyle = isCalma ? '#4f828a' : '#21384b';
+    ctx.globalAlpha = isCalma ? 0.88 : 0.62;
     ctx.fillRect(sx, sy, CFG.TILE, CFG.TILE);
+    ctx.fillStyle = isCalma ? '#35606b' : '#162738';
+    ctx.fillRect(sx, sy + 14, CFG.TILE, CFG.TILE - 14);
     ctx.globalAlpha = 1;
-    ctx.fillStyle = em==='calma' ? '#789ba8' : '#5c7880';
-    for(let i=0;i<CFG.TILE;i+=4){
-      const off = Math.sin(Game.time*0.05 + (tx*CFG.TILE+i)*0.1)*1.5;
-      ctx.fillRect(sx+i, sy+off, 4, 2);
-    }
-    if(em==='calma'){
-      ctx.fillStyle = '#aab6b2';
-      ctx.fillRect(sx, sy, CFG.TILE, 1);
+    // Cresta superficial animada (1 sola operación trigonométrica compartida por tile)
+    const isTopWater = tileAt(tx, ty - 1) !== 'W';
+    if(isTopWater){
+      const waveOff = Math.round(Math.sin(Game.time * 0.08 + tx * 0.7) * 1.2);
+      ctx.fillStyle = isCalma ? '#96cfc8' : '#588296';
+      ctx.fillRect(sx, sy + waveOff, CFG.TILE, 2);
+      ctx.fillStyle = isCalma ? '#e8f5f0' : '#8ab0bd';
+      ctx.fillRect(sx + ((tx * 7 + Math.floor(Game.time * 0.25)) % 18), sy + waveOff, 8, 1);
     }
   } else if(t==='H'){
     // v9.3 — revealRadius: la mejora "Visión ampliada" hace que
@@ -1090,201 +1094,159 @@ function drawEcoGhost(e, sx, sy){
 //   final    → corona facetada + brazos espectrales + orbes
 // ============================================================
 
-// BOSS 1 — ECO MENOR: espectro esbelto con humo ascendente y 3
-// fragmentos en órbita elíptica. Identidad: espectral, frágil pero veloz.
+// BOSS 1 — ECO MENOR: espectro acústico con máscara cerámica, halo diapasón y núcleo resonante.
 function drawBossMenor(cx, cy, info, flash){
-  const wob = Math.sin(Game.time*0.08)*3;
+  const wob = Math.round(Math.sin(Game.time*0.08)*3);
   const fi = Math.floor(Game.time*0.12) % 4;
   const scale = 2.1;
-  // Humo ascendente (5 volutas grises)
+  // Motas pixel-art ascendentes de eco (sin círculos borrosos)
   for(let i=0;i<5;i++){
-    const t = (Game.time*0.04 + i*0.6) % 1;
-    const px = cx + Math.sin(Game.time*0.05 + i)*8;
-    const py = (Boss.y - Game.camera.y) + 8 - t*60;
-    ctx.globalAlpha = (1-t)*0.4;
-    ctx.fillStyle = '#7a6a90';
-    ctx.beginPath(); ctx.arc(px, py, 4+t*6, 0, Math.PI*2); ctx.fill();
+    const t = (Game.time*0.035 + i*0.21) % 1;
+    const px = Math.round(cx + Math.sin(Game.time*0.05 + i*1.7)*22);
+    const py = Math.round((Boss.y - Game.camera.y) + 20 - t*44);
+    ctx.globalAlpha = (1-t)*0.55;
+    ctx.fillStyle = i%2 ? '#e5c16c' : '#9a84c8';
+    ctx.fillRect(px, py, 2, 2);
   }
   ctx.globalAlpha = 1;
   if(flash) ctx.filter = 'brightness(1.85) saturate(.45)';
-  // v11.1+ — sprite procedural lateral (módulo 35)
   const tgt = getActivePlayers()[0];
   const facing = (tgt && (tgt.x + tgt.w/2) > Boss.x + Boss.w/2) ? 1 : -1;
   const em = bossPhaseEmotion();
   const sprCv = BOSS_PX_SPRITES.get('menor', facing > 0 ? 'east' : 'west', fi % 3, em, bossVisualMotion('menor'));
   if(sprCv){
-    drawBossSpriteFit(sprCv,cx,Boss.y-Game.camera.y-4+wob,Boss.h,Boss.w);
+    drawBossSpriteFit(sprCv, cx, Boss.y - Game.camera.y + wob, Boss.h, Boss.w, 1.18, false);
   } else {
     SpriteEngine.drawWorldAnchored(ctx, 'b_eco', fi, cx, Boss.y + Boss.h + 6 + wob, null, null, scale);
   }
   ctx.filter = 'none';
-  // 3 fragmentos en órbita elíptica, sin círculos alrededor del personaje.
+  // 3 rombos resonantes en órbita elíptica
   for(let i=0;i<3;i++){
     const a = Game.time*0.05 + i*(Math.PI*2/3);
-    const fx = cx + Math.cos(a)*54, fy = cy - 8 + Math.sin(a)*22 + wob;
-    ctx.fillStyle = i%2 ? info.glow : '#b49a64';
-    ctx.beginPath();
-    ctx.moveTo(fx, fy-6); ctx.lineTo(fx+5, fy); ctx.lineTo(fx, fy+6); ctx.lineTo(fx-5, fy);
-    ctx.closePath(); ctx.fill();
+    const fx = Math.round(cx + Math.cos(a)*56), fy = Math.round(cy - 6 + Math.sin(a)*20 + wob);
+    ctx.fillStyle = i%2 ? info.glow : '#e5c16c';
+    ctx.fillRect(fx-2, fy-2, 4, 4);
+    ctx.fillStyle = '#fff5d6';
+    ctx.fillRect(fx-1, fy-1, 2, 2);
   }
 }
 
-// BOSS 2 — GUARDIÁN DEL SILENCIO: coloso de piedra BAJO y pesado.
-// Identidad: macizo, sísmico. NUNCA flota — pisa el suelo.
+// BOSS 2 — GUARDIÁN DEL SILENCIO: coloso de bronce y piedra. NUNCA flota — pisa el suelo.
 function drawBossGuardian(sx, sy, info, flash){
   const cx = sx + Boss.w/2;
   const scale = 2.1;
-  const gyS = (Boss.y + Boss.h + 4) - Game.camera.y;
+  const gyS = (Boss.y + Boss.h + 2) - Game.camera.y;
   // Grietas radiales en el suelo (más intensas en slam_tell)
-  const crackA = Boss.state === 'slam_tell' ? 0.6 + Math.sin(Game.time*0.3)*0.2 : 0.25;
+  const crackA = Boss.state === 'slam_tell' ? 0.65 + Math.sin(Game.time*0.3)*0.2 : 0.28;
   ctx.strokeStyle = 'rgba(50,32,20,' + crackA + ')';
   ctx.lineWidth = 1.5;
   for(let i=0;i<6;i++){
     const a = (i/6)*Math.PI - Math.PI/2;
-    const r1 = 30, r2 = 60 + Math.sin(Game.time*0.1 + i)*8;
+    const r1 = 30, r2 = 58 + Math.sin(Game.time*0.1 + i)*6;
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a)*r1, gyS + Math.abs(Math.sin(a))*4);
-    ctx.lineTo(cx + Math.cos(a)*r2, gyS + Math.abs(Math.sin(a))*8);
+    ctx.moveTo(cx + Math.cos(a)*r1, gyS + Math.abs(Math.sin(a))*3);
+    ctx.lineTo(cx + Math.cos(a)*r2, gyS + Math.abs(Math.sin(a))*6);
     ctx.stroke();
   }
   const fi = Boss.state === 'slam' || Boss.state === 'slam_tell'
     ? Math.min(4, 1 + Math.floor(Game.time*0.2) % 4)
     : (Boss.state === 'charge' ? 3 : Math.floor(Game.time*0.08) % 2);
   if(flash) ctx.filter = 'brightness(1.85) saturate(.45)';
-  // v11.1+ — sprite procedural lateral
   const tgtG = getActivePlayers()[0];
   let facingG = (tgtG && (tgtG.x + tgtG.w/2) > Boss.x + Boss.w/2) ? 1 : -1;
   if(Boss.state === 'charge' || Boss.state === 'charge_tell') facingG = Boss.chargeDir || facingG;
   const emG = bossPhaseEmotion();
   const sprG = BOSS_PX_SPRITES.get('guardian', facingG > 0 ? 'east' : 'west', fi % 2, emG, bossVisualMotion('guardian'));
   if(sprG){
-    drawBossSpriteFit(sprG,cx,Boss.y-Game.camera.y-4,Boss.h,Boss.w);
+    drawBossSpriteFit(sprG, cx, Boss.y - Game.camera.y, Boss.h, Boss.w, 1.18, true);
   } else {
     SpriteEngine.drawWorldAnchored(ctx, 'b_guardian', fi, cx, sy + Boss.h + 4, null, null, scale);
   }
   ctx.filter = 'none';
-  // Núcleo rojo pulsante en el pecho (en idle/recover)
-  if(Boss.state === 'idle' || Boss.state === 'recover'){
-    const beat = 4 + Math.sin(Game.time*0.12)*1.5;
-    ctx.fillStyle = '#9b583e';
-    ctx.beginPath(); ctx.arc(cx, sy + 90, beat, 0, Math.PI*2); ctx.fill();
-    ctx.globalAlpha = 0.4;
-    ctx.beginPath(); ctx.arc(cx, sy + 90, beat+4, 0, Math.PI*2); ctx.fill();
-    ctx.globalAlpha = 1;
-  }
   // Líneas de velocidad + polvo al embestir
   if(Boss.state === 'charge'){
-    ctx.fillStyle = 'rgba(190,180,155,0.38)';
-    for(let i=0;i<5;i++) ctx.fillRect(cx - Boss.chargeDir*(30+i*18), sy+16+i*18, 18, 2);
-    ctx.fillStyle = 'rgba(180,160,130,0.4)';
-    for(let i=0;i<8;i++) ctx.fillRect(cx - Boss.chargeDir*(20+i*12) + Math.sin(i)*3, sy+80+i*4, 5, 4);
+    ctx.fillStyle = 'rgba(218,200,164,0.48)';
+    for(let i=0;i<5;i++) ctx.fillRect(Math.round(cx - Boss.chargeDir*(34+i*18)), Math.round(sy+18+i*18), 18, 2);
+    ctx.fillStyle = 'rgba(180,160,130,0.45)';
+    for(let i=0;i<8;i++) ctx.fillRect(Math.round(cx - Boss.chargeDir*(22+i*12) + Math.sin(i)*3), Math.round(sy+86+i*3), 4, 3);
   }
 }
 
-// BOSS 3 — ESPEJO ROTO: cristal tallado, facetado, con polvo de
-// espejo orbitando. Identidad: geométrico, frío, inestable.
+// BOSS 3 — ESPEJO ROTO: marco ornamentado con vetas kintsugi, núcleo violeta y esquirlas flotantes.
 function drawBossEspejo(cx, cy, info, flash){
+  const wob = Math.round(Math.sin(Game.time*0.075)*2.5);
   const fi = Math.floor(Game.time*0.1) % 5;
   const scale = 2.1;
-  // Polvo de espejo (10 motas cyan/blancas orbitando)
-  for(let i=0;i<10;i++){
+  // Polvo de cristal (8 motas nítidas orbitando)
+  for(let i=0;i<8;i++){
     const t = (Game.time*0.03 + i*0.4) % 1;
-    const a = i * 1.7;
-    const r = 40 + Math.sin(Game.time*0.05 + i)*15;
-    const px = cx + Math.cos(a)*r;
-    const py = cy + Math.sin(a)*r*0.5 - 20 + t*30;
-    ctx.globalAlpha = (1-t)*0.6;
-    ctx.fillStyle = i%2 ? '#aab4ad' : '#d8d0bd';
+    const a = i * 1.7 + Game.time*0.015;
+    const r = 46 + Math.sin(Game.time*0.05 + i)*10;
+    const px = Math.round(cx + Math.cos(a)*r);
+    const py = Math.round(cy + Math.sin(a)*r*0.5 - 16 + t*24);
+    ctx.globalAlpha = (1-t)*0.65;
+    ctx.fillStyle = i%2 ? '#c5a8f0' : '#f2e8c9';
     ctx.fillRect(px, py, 2, 2);
   }
   ctx.globalAlpha = 1;
   if(flash) ctx.filter = 'brightness(1.85) saturate(.45)';
-  // v11.1+ — sprite procedural lateral
   const tgtE = getActivePlayers()[0];
   const facingE = (tgtE && (tgtE.x + tgtE.w/2) > Boss.x + Boss.w/2) ? 1 : -1;
   const emE = bossPhaseEmotion();
-  const sprE = BOSS_PX_SPRITES.get('espejo', facingE > 0 ? 'east' : 'west', fi % 5, emE);
+  const sprE = BOSS_PX_SPRITES.get('espejo', facingE > 0 ? 'east' : 'west', fi % 5, emE, bossVisualMotion('espejo'));
   if(sprE){
-    const spriteH = Boss.h * 1.08;
-    const spriteW = spriteH * (sprE.width / sprE.height);
-    ctx.drawImage(sprE, cx - spriteW/2, Boss.y - Game.camera.y - 4, spriteW, spriteH);
+    drawBossSpriteFit(sprE, cx, Boss.y - Game.camera.y + wob, Boss.h, Boss.w, 1.18, false);
   } else {
     SpriteEngine.drawWorldAnchored(ctx, 'b_espejo', fi, cx, Boss.y + Boss.h + 6, null, null, scale);
   }
   ctx.filter = 'none';
-  // 4 facetas que rotan (líneas finas, no aura)
-  ctx.strokeStyle = 'rgba(190,190,174,0.42)';
-  ctx.lineWidth = 1.5;
-  for(let i=0;i<4;i++){
-    const a = Game.time*0.04 + i*(Math.PI/2);
-    const r = 60;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r*0.7);
-    ctx.lineTo(cx + Math.cos(a+0.15)*r*0.7, cy + Math.sin(a+0.15)*r*0.5);
-    ctx.stroke();
-  }
-  // Destello compacto: el antiguo barrido diagonal medía 160 px y tapaba
-  // el cuerpo del jefe y buena parte de la arena.
-  const shimmer = Math.sin(Game.time*0.1);
-  ctx.globalAlpha = 0.22;
-  ctx.fillStyle = '#d8d0bd';
-  ctx.fillRect(cx + shimmer*12 - 2, cy - 24, 3, 32);
-  ctx.globalAlpha = 1;
 }
 
-// BOSS 4 — LA VOZ ORIGINAL: corona majestuosa,
-// 4 brazos espectrales (una emoción cada uno) y orbes en órbita.
+// BOSS 4 — LA VOZ ORIGINAL: soberano del reloj y las 4 cintas emocionales.
 function drawBossFinal(cx, cy, info, flash){
+  const wob = Math.round(Math.sin(Game.time*0.06)*2);
   const fi = Math.floor(Game.time*0.1) % 5;
   const scale = 2.1;
-  // Brazos espectrales (rayos por emoción)
-  const armCols = ['#9b583e', '#5c7880', '#6d6b70', '#64734f'];
-  for(let i=0;i<4;i++){
-    const a = Game.time*0.02 + i*(Math.PI/2) + Math.sin(Game.time*0.05)*0.2;
-    const armR = 80 + Math.sin(Game.time*0.05 + i)*8;
-    const ex = cx + Math.cos(a)*armR, ey = cy + Math.sin(a)*armR*0.6;
-    ctx.strokeStyle = armCols[i];
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
-    ctx.fillStyle = armCols[i];
-    ctx.beginPath(); ctx.arc(ex, ey, 5, 0, Math.PI*2); ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  ctx.lineWidth = 1;
+  const armCols = ['#d96b52', '#70b8c4', '#9e84d6', '#e6c268'];
   if(flash) ctx.filter = 'brightness(1.85) saturate(.45)';
-  // v11.1+ — sprite procedural lateral
   const tgtF = getActivePlayers()[0];
   const facingF = (tgtF && (tgtF.x + tgtF.w/2) > Boss.x + Boss.w/2) ? 1 : -1;
   const emF = bossPhaseEmotion();
   const sprF = BOSS_PX_SPRITES.get('final', facingF > 0 ? 'east' : 'west', fi % 3, emF, bossVisualMotion('final'));
   if(sprF){
-    drawBossSpriteFit(sprF,cx,Boss.y-Game.camera.y-4,Boss.h,Boss.w);
+    drawBossSpriteFit(sprF, cx, Boss.y - Game.camera.y + wob, Boss.h, Boss.w, 1.18, true);
   } else {
     SpriteEngine.drawWorldAnchored(ctx, 'b_final', fi, cx, Boss.y + Boss.h + 6, null, null, scale);
   }
   ctx.filter = 'none';
-  // Orbes de las emociones (1 por fase; 4 en la final)
+  // Orbes pixel-art de las emociones activas (1 por fase; 4 en la final)
   const nOrbs = Math.min(4, Boss.phase + 1);
   for(let i=0;i<nOrbs;i++){
     const a = Game.time*0.045 + i*(Math.PI*2/nOrbs);
-    const ox = cx + Math.cos(a)*72, oy = cy+8 + Math.sin(a)*40;
+    const ox = Math.round(cx + Math.cos(a)*68), oy = Math.round(cy + 4 + Math.sin(a)*34 + wob);
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(ox-5, oy-5, 10, 10);
     ctx.fillStyle = armCols[i];
-    ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI*2); ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.fillRect(ox-4, oy-4, 8, 8);
+    ctx.fillStyle = '#fff5dc';
+    ctx.fillRect(ox-2, oy-2, 3, 3);
   }
 }
 
-function drawBossSpriteFit(sprite,cx,top,maxH,maxW){
-  // v13.17 — Tamaño SIEMPRE constante sin importar el frame de animación.
-  // Antes, el sprite se escalaba al aspect ratio del frame, lo que hacía
-  // que el boss pareciera "crecer" en algunos frames (charge/prepare) y
-  // "encogerse" en otros (idle). Ahora fijamos el tamaño al hitbox del boss.
-  const aspect=sprite.width/sprite.height;
-  let h=maxH,w=h*aspect;
-  if(w>maxW){w=maxW;h=w/aspect;}
-  // Centrar verticalmente en el maxH
-  ctx.drawImage(sprite,cx-w/2,top+(maxH-h)/2,w,h);
+function drawBossSpriteFit(sprite, cx, top, boxH, boxW, visualScale = 1.18, anchorBottom = false){
+  ctx.imageSmoothingEnabled = false;
+  const aspect = sprite.width / Math.max(1, sprite.height);
+  // Si es hoja v2 cuadrada (128x128), escalamos respecto a boxH sin encogerla al boxW estrecho
+  // para que la silueta y halo respiren sin alterar la hitbox física (Boss.w / Boss.h).
+  let h = Math.round(boxH * visualScale);
+  let w = Math.round(h * aspect);
+  if(sprite.width !== 128 || sprite.height !== 128){
+    h = boxH;
+    w = h * aspect;
+    if(w > boxW){ w = boxW; h = w / aspect; }
+  }
+  const dy = anchorBottom ? Math.round(top + boxH - h + 4) : Math.round(top + (boxH - h) / 2);
+  ctx.drawImage(sprite, Math.round(cx - w / 2), dy, Math.round(w), Math.round(h));
 }
 
 // Copia de espejo para el combate: criatura facetada propia, no otra instancia del sprite del jugador.
@@ -1315,15 +1277,17 @@ function drawBoss(){
   const sy = Boss.y - Game.camera.y;
   const cx = sx + Boss.w/2, cy = sy + Boss.h/2;
   if(!Boss.alive && Boss.defeatTimer>0){
-    const death=BOSS_PX_SPRITES.get(Boss.type,'east',0,bossPhaseEmotion(),'defeat');
+    const death=BOSS_PX_SPRITES.get(Boss.type,'west',0,bossPhaseEmotion(),'defeat');
     if(death){
       const progress=1-Boss.defeatTimer/(Boss.type==='final'?150:100);
       ctx.save();
+      ctx.imageSmoothingEnabled=false;
       ctx.globalAlpha=Math.max(0,1-progress);
       ctx.translate(cx,sy+Boss.h*.5);
-      ctx.scale(1+progress*.18,1-progress*.24);
+      ctx.scale(1+progress*.14,1-progress*.18);
       ctx.translate(-cx,-(sy+Boss.h*.5));
-      ctx.drawImage(death,cx-death.width/2,sy-4,Boss.w*1.15,Boss.h*1.15);
+      const dh=Math.round(Boss.h*1.18), dw=Math.round(dh*(death.width/Math.max(1,death.height)));
+      ctx.drawImage(death,Math.round(cx-dw/2),Math.round(sy+(Boss.h-dh)/2),dw,dh);
       ctx.restore();
     }
     // El final se rompe en cuatro pulsos, uno por emoción, para que su

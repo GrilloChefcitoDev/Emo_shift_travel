@@ -359,11 +359,10 @@ function updateTileInteractions(p){
 // En co-op, cualquiera con Miedo (o en fade) mantiene todas las H
 // visibles (render compartido); la colisión sigue siendo por-jugador.
 // ============================================================
+let _lastFearFadeApplied = -1;
 function updateFearFade(){
   if(!Game.currentLevel || !Game.tileState) return;
   const data = Game.currentLevel.data;
-  // Nivel de "Miedo activo o fading" = máximo entre todos los jugadores
-  // activos. Miedo activo → 1; fearReleaseTimer>0 → timer/24; else 0.
   let fade = 0;
   if(typeof getActivePlayers === 'function'){
     for(const pl of getActivePlayers()){
@@ -378,6 +377,9 @@ function updateFearFade(){
     else if(Player.fearReleaseTimer != null && Player.fearReleaseTimer > 0)
       fade = Player.fearReleaseTimer / 24;
   }
+  // Optimización: evitar escanear el mapa completo si el nivel de fade no cambió
+  if(fade === 0 && _lastFearFadeApplied === 0) return;
+  _lastFearFadeApplied = fade;
   const solid = fade > 0;
   for(let ty=0; ty<data.length; ty++){
     const row = data[ty];

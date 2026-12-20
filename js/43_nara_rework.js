@@ -137,7 +137,9 @@ const NaraRework = {
   resolveFrame(state, frameTime) {
     const atlas = this.getAtlas();
     if (!atlas) return null;
-    const anim = atlas.animations[state] || atlas.animations.idle;
+    // Estados de agua dedicados: 'float' (flotación serena en Calma) y 'swim' (sumergida)
+    const mappedState = (state === 'float') ? 'idle' : (state === 'swim' ? 'fall' : state);
+    const anim = atlas.animations[mappedState] || atlas.animations.idle;
     const list = anim.frames;
     const rawIdx = Math.floor((frameTime || 0) * (anim.fps || 6) / 60);
     const idx = anim.loop
@@ -446,7 +448,16 @@ const NaraRework = {
     ctx2.imageSmoothingEnabled = false;
 
     // 1. Transformación raíz ÚNICA anclada exactamente en los pies (cx, footY)
-    ctx2.translate(cx, footY);
+    const waterFloatBob = (state === 'float') ? Math.round(Math.sin((frame || 0) * 0.08) * 1.4) : 0;
+    ctx2.translate(cx, footY + waterFloatBob);
+    if (state === 'float') {
+      // Ondas pixel-art sutiles de Calma bajo las botas sobre la superficie del agua
+      const rShift = Math.floor((frame || 0) * 0.12) % 3;
+      ctx2.fillStyle = '#9ee2e8';
+      ctx2.fillRect(-10 - rShift, 0, 20 + rShift * 2, 1);
+      ctx2.fillStyle = '#5faec2';
+      ctx2.fillRect(-6, 2, 12, 1);
+    }
     if (fx && (fx.squash || fx.stretch || fx.tilt || fx.bob)) {
       const sq = fx.squash || 0, st = fx.stretch || 0;
       const sx2 = 1 + 0.24 * sq - 0.10 * st;

@@ -543,7 +543,22 @@ function drawBrotherNPC(){
   const footY = sy + BrotherNPC.h;
   const cxNpc = sx + BrotherNPC.w / 2;
   if(typeof NPCRework !== 'undefined'){
-    NPCRework.drawNPC(ctx, soul.id, cxNpc, footY, BrotherNPC.facing, BrotherNPC.animTime, Player.emotion);
+    let pose = 'idle';
+    if(soul.id === 'tomas'){
+      if(BrotherNPC.state === 'talking' && Game.dialogueQueue && Game.dialogueIndex < Game.dialogueQueue.length){
+        const curLine = Game.dialogueQueue[Game.dialogueIndex];
+        const spk = String(curLine && curLine.speaker || '').toUpperCase();
+        const txt = String(curLine && curLine.text || '').toLowerCase();
+        if(spk.includes('TOMÁS') || spk.includes('TOMAS') || spk.includes('HERMANO')){
+          pose = /culpa|miedo|duele|cuidado|difícil/.test(txt) ? 'worry' : 'talk';
+        } else {
+          pose = 'listen';
+        }
+      } else if(isPlayerNearBrother()){
+        pose = (Game.brotherTalked && Game.brotherTalked[BrotherNPC.levelKey]) ? 'idle' : 'point';
+      }
+    }
+    NPCRework.drawNPC(ctx, soul.id, cxNpc, footY, BrotherNPC.facing, BrotherNPC.animTime, Player.emotion, 1, pose);
   } else {
     const fi = Math.floor(BrotherNPC.animTime * BROTHER_PNG.fps) % BROTHER_PNG.frames;
     const img = BROTHER_PNG.getImage(dir, fi);

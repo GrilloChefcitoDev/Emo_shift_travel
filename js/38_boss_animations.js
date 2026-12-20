@@ -107,18 +107,19 @@ BOSS_PX_SPRITES.get=function(type, dir, fi, emotion, state='idle'){
 
 function bossVisualMotion(type){
   const now=performance.now();
+  if(!Boss.alive || Boss.state==='defeat') return 'defeat';
   if(Boss.hitFlash>0)
-    BOSS_ANIMATIONS.hurtUntil[type]=now+950;
+    BOSS_ANIMATIONS.hurtUntil[type]=now+420;
   if((BOSS_ANIMATIONS.hurtUntil[type]||0)>now) return 'hurt';
+  if(Boss.state==='recover') return 'recover';
+  if(Boss.state==='shot_tell'||Boss.state==='slam_tell'||Boss.state==='charge_tell'||Boss.state==='resonance_tell') return 'prepare';
+  if(Boss.state==='tp') return (Boss.tpAlpha < 0.75) ? 'prepare' : 'attack';
   if(type==='guardian'){
-    if(Boss.state==='slam_tell'||Boss.state==='charge_tell') return 'prepare';
     if(Boss.state==='charge') return 'charge';
     if(Boss.state==='slam') return 'attack';
-  } else if(type==='menor' || type==='final'){
-    if(Boss.state==='slam_tell'||Boss.state==='charge_tell'||Boss.state==='resonance_tell') return 'prepare';
-    if(Boss.state==='charge'||Boss.state==='slam'||Boss.state==='tp') return 'attack';
-    if(Boss.projectiles?.length) return 'attack';
+  } else if(type==='menor' || type==='espejo' || type==='final'){
+    if(Boss.state==='charge'||Boss.state==='slam'||Boss.state==='attack') return 'attack';
+    if(Boss.stateT > 0 && Boss.stateT < 24 && Boss.projectiles && Boss.projectiles.length) return 'attack';
   }
-  if(Boss.state==='recover'&&BOSS_ANIMATIONS.definitions[type]?.recover) return 'recover';
-  return Boss.state==='defeat' ? 'defeat' : 'idle';
+  return 'idle';
 }

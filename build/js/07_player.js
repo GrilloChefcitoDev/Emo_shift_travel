@@ -59,6 +59,15 @@ function makePlayer(){
     _comboWindow:0,       // frames restantes de la ventana de combo (8 al abrir)
     _comboConsumed:false, // true si ya se conectó/rompió en la ventana actual
     _djumpArmed:false,    // true tras un doble salto, hasta detectar su ápice
+    // Máquina de estados de agua y segunda habilidad (Calma) — evita oscilación grounded/fall y hitStop infinito
+    inWater:false,
+    wasInWater:false,
+    waterFloating:false,
+    wasFloating:false,
+    waterSurfaceY:null,
+    waterHitStopCd:0,
+    waterAnimTick:0,
+    prevVisualState:'idle',
     // Sistema de combo ofensivo (estrellas corazón por ataques encadenados)
     attackCombo:0,
     attackComboTimer:0,
@@ -103,6 +112,8 @@ function resetPlayer(p){
   p.comboState='none';
   p.tomásTableau=false;
   p._comboWindow=0; p._comboConsumed=false; p._djumpArmed=false;
+  p.inWater=false; p.wasInWater=false; p.waterFloating=false; p.wasFloating=false;
+  p.waterSurfaceY=null; p.waterHitStopCd=0; p.waterAnimTick=0; p.prevVisualState='idle';
   p.attackCombo=0; p.attackComboTimer=0; p.attackComboMaxTime=240; p.attackComboMult=1; p.attackComboEarned=0;
 }
 
@@ -611,28 +622,99 @@ function updatePlayer(p, ctrls){
     p.scarf[i].y += (ty - p.scarf[i].y)*0.4;
   }
 
-  // v13.24 — HIT-STOP en aterrizaje suave sobre agua ('W') en Calma: el
-  // posado se confirma con un hit-stop de 50 ms (3 frames, dentro del
-  // rango 40-70 ms, <80). Sólo en el frame de aterrizaje (!wasGrounded) y
-  // una sola vez por frame (aunque solape varios tiles 'W').
-  let _waterLandedThisFrame = false;
-  for(let ty=pty0;ty<=pty1;ty++){
-    for(let tx=ptx0;tx<=ptx1;tx++){
-      if(tileAt(tx,ty)==='W'){
-        if(em==='calma'){
-          p.y = ty*CFG.TILE - p.h; p.vy = 0; p.grounded = true;
-          p.usedDoubleJump = false; p.airDashUsed = false; p._jumpCutApplied = false;
-          if(!wasGrounded && !_waterLandedThisFrame){
-            _waterLandedThisFrame = true;
-            if(typeof triggerHitStop === 'function') triggerHitStop(3);
-          }
-          if(Game.time%6===0) spawnParticle(p.x+p.w/2, ty*CFG.TILE, '#a8d8f0', {spread:2, life:18, size:1, gravity:0.1});
+  // ============================================================
+  // MÁQUINA DE ESTADOS DE AGUA ('W') Y SEGUNDA HABILIDAD (CALMA)
+  // ------------------------------------------------------------
+  // FIX CAUSA RAÍZ:
+  //   1. Recalcula la caja de tiles DESPUÉS de moveX/moveY e incluye
+  //      la fila justo bajo los pies (waterFootTy = floor((y+h+1)/TILE)),
+  //      evitando que al reposar sobre la superficie (y = ty*TILE - h)
+  //      el escaneo anterior perdiera el tile 'W' en frames alternos.
+  //   2. Aplica la física de agua UNA sola vez por tick (no multiplicada
+  //      por el número de tiles 'W' solapados).
+  //   3. Dispara triggerHitStop(3) ÚNICAMENTE al aterrizar desde el aire
+  //      sobre la superficie en Calma (!wasFloating && !wasGrounded &&
+  //      vyBefore > 1.2 && waterHitStopCd <= 0), jamás en bucle infinito.
+  // ============================================================
+  p.wasInWater = !!p.inWater;
+  p.wasFloating = !!p.waterFloating;
+  if(p.waterHitStopCd > 0) p.waterHitStopCd--;
+
+  const wtx0 = Math.floor(p.x / CFG.TILE);
+  const wtx1 = Math.floor((p.x + p.w - 1) / CFG.TILE);
+  const wty0 = Math.floor(p.y / CFG.TILE);
+  const wty1 = Math.floor((p.y + p.h - 1) / CFG.TILE);
+  const wFootTy = Math.floor((p.y + p.h + 1) / CFG.TILE);
+
+  let bodyWaterTy = -1;
+  let footWaterTy = -1;
+  for(let ty = wty0; ty <= wFootTy; ty++){
+    for(let tx = wtx0; tx <= wtx1; tx++){
+      if(tileAt(tx, ty) === 'W'){
+        if(ty <= wty1 && bodyWaterTy < 0) bodyWaterTy = ty;
+        if(ty >= wty1 && footWaterTy < 0) footWaterTy = ty;
+      }
+    }
+  }
+
+  const touchingWater = (bodyWaterTy >= 0 || footWaterTy >= 0);
+  if(touchingWater){
+    const surfTy = (bodyWaterTy >= 0) ? bodyWaterTy : footWaterTy;
+    const surfY = surfTy * CFG.TILE;
+    p.inWater = true;
+    p.waterSurfaceY = surfY;
+
+    if(em === 'calma'){
+      // Calma (2ª habilidad): sostiene a Nara limpiamente sobre la superficie del agua
+      const feetY = p.y + p.h;
+      const onOrBelowSurface = (p.vy >= 0 && feetY >= surfY - 2) || (bodyWaterTy >= 0);
+      if(onOrBelowSurface){
+        // Si estaba sumergida y activó Calma, asciende suavemente hasta la superficie sin teletransporte brusco
+        if(feetY > surfY + 6){
+          p.y = Math.max(surfY - p.h, p.y - 4);
+          p.vy = 0;
         } else {
-          p.vx *= 0.85; p.vy *= 0.6;
-          if(p.vy>3) p.vy = 3;
+          p.y = surfY - p.h;
+          p.vy = 0;
+        }
+        p.grounded = true;
+        p.waterFloating = true;
+        p.waterAnimTick++;
+        p.usedDoubleJump = false;
+        p.airDashUsed = false;
+        p._jumpCutApplied = false;
+        // Hit-stop de confirmación SOLO al posarse desde el aire (con cooldown anti-bucle)
+        if(!p.wasFloating && !wasGrounded && vyBefore > 1.2 && p.waterHitStopCd <= 0){
+          p.waterHitStopCd = 24;
+          if(typeof triggerHitStop === 'function') triggerHitStop(3);
+          for(let i = 0; i < 6; i++){
+            spawnParticle(p.x + p.w / 2, surfY, '#96cfc8', { spread: 2.2, life: 16, size: 2, gravity: 0.08, upward: 0.4 });
+          }
+        }
+        if(Game.time % 10 === 0){
+          spawnParticle(p.x + p.w / 2, surfY, '#a8d8f0', { spread: 1.5, life: 16, size: 1, gravity: 0.06 });
+        }
+      } else {
+        p.waterFloating = false;
+      }
+    } else {
+      // Agua sin Calma: amortiguación estable aplicada UNA sola vez por tick
+      p.waterFloating = false;
+      p.waterAnimTick++;
+      p.vx *= 0.86;
+      if(p.vy > 0) p.vy = Math.min(2.6, p.vy * 0.72);
+      else if(p.vy < -5.5) p.vy *= 0.88;
+      if(!p.wasInWater){
+        for(let i = 0; i < 6; i++){
+          spawnParticle(p.x + p.w / 2, surfY, '#7ec4cf', { spread: 2.0, life: 16, size: 2, gravity: 0.12, upward: 0.6 });
         }
       }
     }
+  } else {
+    p.inWater = false;
+    p.waterFloating = false;
+    p.waterSurfaceY = null;
+    p.waterAnimTick = 0;
   }
 
   // Resonance: calentar válvula V exige dash de Ira (tick de vapor en updateWorldValves)
@@ -783,18 +865,37 @@ function updatePlayer(p, ctrls){
   p.squash *= 0.82; p.stretch *= 0.86;
   if(p.squash < 0.02) p.squash = 0;
   if(p.stretch < 0.02) p.stretch = 0;
-  if(p.dashTimer>0) p.state='dash';
-  else if(p.hurtTimer>0) p.state='hurt';   // sprite herido al recibir daño
-  else if(Game.state==='dialogue') p.state='talk';
-  else if(p.interacting) p.state='interact';
-  else if(p.crouching) p.state='crouch';
-  else if(p.lookingUp) p.state='lookup';
-  else if(!p.grounded) p.state = p.vy<0 ? (p.usedDoubleJump ? 'djump' : 'jump') : (p.wallSliding?'wall':'fall');
-  else if(p.squash > 0.14) p.state='land';
-  else if(Math.abs(p.vx)>1.7 && ((p.facing < 0 && p.vx > 0.8) || (p.facing > 0 && p.vx < -0.8))) p.state='brake';
-  else if(Math.abs(p.vx)>2.2) p.state='run';
-  else if(Math.abs(p.vx)>0.4) p.state='walk';
-  else p.state='idle';
+  // Máquina de estados visual única y excluyente (sin colisión entre float / walk / fall)
+  let nextState = 'idle';
+  if(p.dashTimer > 0) nextState = 'dash';
+  else if(p.hurtTimer > 0) nextState = 'hurt';
+  else if(Game.state === 'dialogue') nextState = 'talk';
+  else if(p.interacting) nextState = 'interact';
+  else if(p.crouching) nextState = 'crouch';
+  else if(p.lookingUp) nextState = 'lookup';
+  else if(p.waterFloating){
+    // Sobre agua en Calma: estado dedicado 'float' (quieto) o 'walk' suave al desplazarse; nunca 'fall'
+    nextState = Math.abs(p.vx) > 0.55 ? 'walk' : 'float';
+  }
+  else if(p.inWater && !p.grounded){
+    // Sumergida en agua sin Calma: estado estable 'swim' sin parpadear con walk/idle
+    nextState = 'swim';
+  }
+  else if(!p.grounded) nextState = p.vy < 0 ? (p.usedDoubleJump ? 'djump' : 'jump') : (p.wallSliding ? 'wall' : 'fall');
+  else if(p.squash > 0.14) nextState = 'land';
+  else if(Math.abs(p.vx) > 1.7 && ((p.facing < 0 && p.vx > 0.8) || (p.facing > 0 && p.vx < -0.8))) nextState = 'brake';
+  else if(Math.abs(p.vx) > 2.2) nextState = 'run';
+  else if(Math.abs(p.vx) > 0.4) nextState = 'walk';
+  else nextState = 'idle';
+
+  // No reiniciar el contador de animación si el estado continúa siendo el mismo
+  if(nextState !== p.prevVisualState){
+    p.prevVisualState = nextState;
+    if(nextState === 'jump' || nextState === 'djump' || nextState === 'land' || nextState === 'hurt'){
+      p.animTime = 0;
+    }
+  }
+  p.state = nextState;
 
   if(p.emotionBlend < 1) p.emotionBlend += 0.06;
   if(p.hitFlash>0) p.hitFlash--;

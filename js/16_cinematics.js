@@ -300,7 +300,12 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
     drawNara(cctx, isNaraSpeaking ? 250 : 226, naraY, isNaraSpeaking ? 'talk' : 'idle', t, naraEmotion, 1, 1, naraCinemaScale, Game.accessory, null);
     if(memoryBrotherPresent && !inHospitalScene && !bossType){
       if(typeof NPCRework !== 'undefined'){
-        NPCRework.drawNPC(cctx, 'tomas', 452, floor, -1, t, naraEmotion, 2.15);
+        const isTomasSpk = /TOMÁS|TOMAS|HERMANO/.test(speakerId);
+        const lineTxt = String((line && line.text) || '').toLowerCase();
+        const tomasPose = isTomasSpk
+          ? (/miedo|culpa|duele|llor|cuidado|triste/.test(lineTxt) ? 'worry' : 'talk')
+          : (isNaraSpeaking ? 'listen' : 'idle');
+        NPCRework.drawNPC(cctx, 'tomas', 452, floor, -1, t, naraEmotion, 2.15, tomasPose);
       } else if(typeof drawShadowBrother==='function'){
         drawShadowBrother(cctx,438-9*2.5,floor-30*2.5,'idle',t,-1,1,2.5,null);
       }
