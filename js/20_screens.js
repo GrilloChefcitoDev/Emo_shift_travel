@@ -1210,11 +1210,19 @@ function startLevel(key){
   loadLevel(key);
 }
 
-// Pausa la partida y muestra el menú de pausa.
+// Pausa la partida y muestra el menú de pausa con estado actual y controles agrupados.
 function pauseGame(){
   if(Game.state !== 'playing') return;
   Game.state = 'paused';
   if(typeof updateComboHUD === 'function') updateComboHUD();
+  const statusEl = document.getElementById('pauseStatusLine');
+  if(statusEl){
+    const lvlName = (Game.currentLevel && Game.currentLevel.name) ? Game.currentLevel.name.toUpperCase() : 'ANDÉN CERO';
+    const keyTag = Game.levelKey ? ' (' + Game.levelKey + ')' : '';
+    const frags = (Game.fragmentsCollected || 0) + '/' + (Game.fragmentsTotal || 0);
+    const stars = Math.floor(Game.memoryPoints || 0);
+    statusEl.textContent = lvlName + keyTag + '  ·  FRAGMENTOS ' + frags + '  ·  ★ ' + stars;
+  }
   renderPauseControls();
   document.getElementById('pauseScreen').classList.add('show');
   Audio.playUi('confirm');
@@ -1223,26 +1231,44 @@ function pauseGame(){
 function renderPauseControls(){
   const host=document.getElementById('pauseControls'); if(!host) return;
   host.innerHTML='';
-  const actions=['left','right','crouch','jump','dash','interact','emotion1','emotion2','emotion3','emotion4','inventory','potion','respawn'];
-  const labels={left:'Mover izquierda',right:'Mover derecha',crouch:'Agacharse',jump:'Saltar',dash:'Dash',interact:'Interactuar',emotion1:'Ira',emotion2:'Calma',emotion3:'Miedo',emotion4:'Alegría',inventory:'Inventario',potion:'Poción',respawn:'Reaparecer'};
-  const addPlayer=(player,title)=>{
-    const group=document.createElement('div');group.className='pause-player-keys';
-    const heading=document.createElement('h3');heading.textContent=title;group.appendChild(heading);
-    const rows=document.createElement('div');rows.className='pause-key-rows';
-    actions.forEach(action=>{
-      if(player==='p2' && (action==='inventory'||action==='potion')) return;
-      const row=document.createElement('div');row.className='pause-key-row';
-      const key=document.createElement('kbd');key.textContent=Controls.primaryLabel(player,action)||'—';
-      const label=document.createElement('span');label.textContent=labels[action];
-      row.append(key,label);rows.appendChild(row);
+  const moveActions = [
+    ['left','Izquierda'], ['right','Derecha'],
+    ['jump','Saltar'], ['crouch','Agacharse'],
+    ['dash','Dash'], ['interact','Interactuar / Hablar'],
+  ];
+  const emoActions = [
+    ['emotion1','Ira (Brasa)'], ['emotion2','Calma (Marea)'],
+    ['emotion3','Miedo (Voltaje)'], ['emotion4','Alegría (Brisa)'],
+    ['inventory','Inventario'], ['potion','Usar poción'],
+    ['respawn','Reaparecer'],
+  ];
+  const addGroup = (player, title, items) => {
+    const group = document.createElement('div');
+    group.className = 'pause-player-keys';
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    group.appendChild(heading);
+    const rows = document.createElement('div');
+    rows.className = 'pause-key-rows';
+    items.forEach(([action, text]) => {
+      if(player === 'p2' && (action === 'inventory' || action === 'potion')) return;
+      const row = document.createElement('div');
+      row.className = 'pause-key-row';
+      const key = document.createElement('kbd');
+      key.textContent = Controls.primaryLabel(player, action) || '—';
+      const label = document.createElement('span');
+      label.textContent = text;
+      row.append(key, label);
+      rows.appendChild(row);
     });
-    group.appendChild(rows);host.appendChild(group);
+    group.appendChild(rows);
+    host.appendChild(group);
   };
-  addPlayer('p1','JUGADOR 1');
-  if(Game.coopMode&&!Game.onlineCoop)addPlayer('p2','JUGADOR 2');
-  const invKey = Controls.primaryLabel('p1','inventory') || 'TAB / I';
-  const potKey = Controls.primaryLabel('p1','potion') || 'P';
-  const meta=document.createElement('div');meta.className='pause-meta-keys';meta.textContent='Inventario: '+invKey+'   ·   Poción: '+potKey+'   ·   Pausa: ESC';host.appendChild(meta);
+  addGroup('p1', 'MOVIMIENTO · JUGADOR 1', moveActions);
+  addGroup('p1', 'EMOCIONES Y ATAJOS', emoActions);
+  if(Game.coopMode && !Game.onlineCoop){
+    addGroup('p2', 'JUGADOR 2 (CO-OP LOCAL)', [...moveActions, ...emoActions]);
+  }
 }
 
 // Reanuda la partida desde la pausa.

@@ -215,26 +215,37 @@
     </div>
   </div>
 
-  <!-- PAUSE -->
-  <div class="overlay" id="pauseScreen">
+  <!-- PAUSE — Panel analógico-liminal estructurado -->
+  <div class="overlay" id="pauseScreen" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
     <div class="pause-card">
-      <div class="screen-kicker">ANDÉN EN PAUSA</div>
-      <h1>PAUSA</h1>
-      <p class="pause-copy">El viaje espera. Consulta las teclas y vuelve cuando estés listo.</p>
+      <header class="pause-header">
+        <div class="pause-header-copy">
+          <div class="screen-kicker">ANDÉN EN PAUSA · SEÑAL EN ESPERA</div>
+          <h1 id="pauseTitle">PAUSA</h1>
+          <p class="pause-status-line" id="pauseStatusLine">ANDÉN CERO · FRAGMENTOS 0/0 · ★ 0</p>
+        </div>
+        <div class="pause-esc-hint"><kbd>ESC</kbd><span>REANUDAR</span></div>
+      </header>
       <div class="pause-content">
         <section class="pause-controls-panel" aria-labelledby="pauseControlsTitle">
-          <h2 id="pauseControlsTitle">GUÍA DE TECLAS</h2>
+          <div class="pause-section-head">
+            <h2 id="pauseControlsTitle">GUÍA DE TECLAS</h2>
+            <span class="pause-remap-pill">REASIGNABLES EN CONTROLES</span>
+          </div>
           <div class="pause-controls-grid" id="pauseControls"></div>
-          <p class="pause-remap-note">Puedes cambiar cualquier tecla desde CONTROLES.</p>
         </section>
-        <div class="pause-actions">
-          <button class="btn focused" id="btnResume">REANUDAR</button>
-          <button class="btn" id="btnPauseBestiary">BESTIARIO</button>
-          <button class="btn" id="btnPauseOptions">OPCIONES</button>
-          <button class="btn" id="btnPauseControls">CAMBIAR CONTROLES</button>
-          <button class="btn" id="btnRestartLevel">REINICIAR NIVEL</button>
-          <button class="btn danger" id="btnQuitToMenu">VOLVER AL MENÚ</button>
-        </div>
+        <nav class="pause-actions-panel" aria-label="Acciones de pausa">
+          <h2>ACCIONES</h2>
+          <div class="pause-actions">
+            <button class="btn focused pause-btn-primary" id="btnResume">REANUDAR</button>
+            <button class="btn" id="btnPauseBestiary">BESTIARIO</button>
+            <button class="btn" id="btnPauseOptions">OPCIONES</button>
+            <button class="btn" id="btnPauseControls">CAMBIAR CONTROLES</button>
+            <button class="btn" id="btnRestartLevel">REINICIAR NIVEL</button>
+            <div class="pause-divider" aria-hidden="true"></div>
+            <button class="btn danger" id="btnQuitToMenu">VOLVER AL MENÚ</button>
+          </div>
+        </nav>
       </div>
     </div>
   </div>

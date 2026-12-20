@@ -70,15 +70,7 @@ const BOSS_ANIMATIONS = {
     }
     if(!def || !frames?.length){ state='idle'; def=this.definitions[boss]?.idle; frames=this.images[`${boss}|idle`]; }
     if(!def || !frames?.length) return null;
-    if(state==='idle'){
-      const rotation=this.rotationImages[`${boss}|${direction}`];
-      if(rotation?.complete&&rotation.naturalWidth){
-        const key=`${boss}|rotation|${direction}`;
-        if(this.canvases[key]) return this.canvases[key];
-        const cv=document.createElement('canvas');cv.width=rotation.naturalWidth;cv.height=rotation.naturalHeight;
-        const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(rotation,0,0);this.canvases[key]=cv;return cv;
-      }
-    }
+    // Reproducir siempre el loop animado real de idle (nunca congelar en una rotación estática)
     const now=performance.now();
     const key=`${boss}|${state}`;
     if(this.activeStates[boss]!==state){

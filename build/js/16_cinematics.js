@@ -285,7 +285,7 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
     drawNara(cctx, isNaraSpeaking ? 250 : 222, floor-76, isNaraSpeaking ? 'talk' : 'idle', t, naraEmotion, 1, 1, 2.5, Game.accessory, null);
     if(memoryBrotherPresent && !inHospitalScene && !bossType){
       if(typeof NPCRework !== 'undefined'){
-        NPCRework.drawNPC(cctx, 'tomas', 452, floor, -1, t, naraEmotion, 2.45);
+        NPCRework.drawNPC(cctx, 'tomas', 452, floor, -1, t, naraEmotion, 2.85);
       } else if(typeof drawShadowBrother==='function'){
         drawShadowBrother(cctx,438-9*2.5,floor-30*2.5,'idle',t,-1,1,2.5,null);
       }

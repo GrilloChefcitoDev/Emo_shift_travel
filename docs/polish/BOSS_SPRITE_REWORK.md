@@ -1,13 +1,13 @@
-# REDISEÑO VISUAL DE LOS 4 BOSSES — ESTÉTICA ANALÓGICO-LIMINAL
+# REDISEÑO VISUAL DE LOS 4 BOSSES — SPRITES PNG ANIMADOS COHESIVOS
 
-**Módulo implementado:** `js/44_boss_and_npc_rework.js` (`BossRework`, conectado a `BOSS_PX_SPRITES.get`).  
+**Módulos implementados:** `js/38_boss_animations.js`, `js/44_boss_and_npc_rework.js` (`BossRework`, conectado a `BOSS_PX_SPRITES.get`).  
 **Regla cumplida:** Se conservaron intactos `Boss.w`, `Boss.h`, HP, fases, patrones y temporizaciones de `js/10_boss.js`.
 
-| Jefe | Nivel | Nuevo diseño pixel-art unificado | Estados animados verificados (`6/6`) | Evolución por fase |
+| Jefe | Nivel | Recurso PNG real | Animación y efectos | Estados verificados (`6/6`) |
 |---|---|---|---|---|
-| **Eco Menor** (`menor`) | `L3` | Espectro de máscara de marfil/carbón, corona de frecuencia flotante, manto rasgado en tiras móviles y núcleo pectoral | `idle`, `prepare`, `attack`, `hurt`, `recover`, `defeat` | Fase 2–3 añaden nodos laterales de frecuencia y mayor pulso en núcleo |
-| **Guardián del Silencio** (`guardian`) | `L6` | Coloso monolítico de piedra y latón de estación, visor horizontal encendido, puños sísmicos y compuerta torácica | `idle`, `prepare`/`charge`, `attack`, `hurt`, `recover`, `defeat` | La compuerta torácica se abre al quedar vulnerable o en Fase 2+ |
-| **Espejo Roto** (`espejo`) | `L9` | Relicario prismático de cristal enmarcado en latón con grieta dorada (kintsugi), lente central y esquirlas orbitales | `idle`, `prepare`, `attack`, `hurt`, `recover`, `defeat` | Intensifica el lente central y órbita de fragmentos |
-| **La Voz Original** (`final`) | `L12` | Director coronado del umbral con dial analógico tras la cabeza, corona de 3 agujas y 4 bandas emocionales en el pecho | `idle`, `prepare`, `attack`, `hurt`, `recover`, `defeat` | Enciende progresivamente las 4 bandas emocionales (Ira, Calma, Miedo, Alegría) |
+| **Eco Menor** (`menor`) | `L3` | `assets/bosses/eco-menor/{idle,attack,hurt,death}/frame_*.png` | Bucle real multi-frame de `idle` corregido en `38_boss_animations.js` (antes congelaba en rotación estática) + aura por fase y flash de impacto | `idle`, `prepare`, `attack`, `hurt`, `recover`, `defeat` |
+| **Guardián del Silencio** (`guardian`) | `L6` | `assets/bosses/guardian/{idle,attack,hurt,death}/frame_*.png` | Bucle real multi-frame de `idle` + pulso de fase 2/3 y telegrafía de carga | `idle`, `prepare`, `attack`, `hurt`, `recover`, `defeat` |
+| **Espejo Roto** (`espejo`) | `L9` | `assets/bosses/espejo/espejo_roto.png` (`96 × 96` nuevo en pixel-art 16-bit) | Relicario prismático de latón/plata con grietas luminosas, levitación, inclinación de ataque, flash de daño y desvanecimiento en derrota | `idle`, `prepare`, `attack`, `hurt`, `recover`, `defeat` |
+| **La Voz Original** (`final`) | `L12` | `assets/bosses/la-voz-original/{idle,attack,hurt,death}/frame_*.png` | Bucle real multi-frame de `idle` + aura de fase y reacción visual de vulnerabilidad | `idle`, `prepare`, `attack`, `hurt`, `recover`, `defeat` |
 
-**Resultado QA (`POL-T07`):** `24/24` combinaciones (`4 jefes × 6 estados`) renderizadas limpiamente sin frames congelados ni mezcla de estilos externos.
+**Resultado QA (`POL-T07`):** `24/24` combinaciones (`4 jefes × 6 estados`) renderizadas limpiamente con sprites PNG reales y capturas verificadas (`04_boss_unificado_L3.png` y `10_boss_espejo_roto.png`).
