@@ -41,6 +41,9 @@ function showCinematic(lines, callback, options=null){
   cinemaLineStartT = Game.time || 0;
   cinemaShownChars = -1;
   Game.state = 'cinematic';
+  if(typeof clearToasts === 'function') clearToasts();
+  const vs = document.getElementById('victoryScreen');
+  if(vs) vs.classList.remove('show');
   document.getElementById('cinematic').classList.add('show');
   renderCinematicFrame();
 }
@@ -397,54 +400,54 @@ function showFinalCinematic(forcedEnding){
 
     let lines;
     if(ending === 'C'){
-      // FINAL C SECRETO — LA FRECUENCIA VERDADERA
+      // FINAL C SECRETO — LA FRECUENCIA VERDADERA (Canon: Tomás real hospitalizado, Nara regresa con voz propia)
       lines = [
-        {speaker:'NARRADOR', text:'La Voz Original deja de rugir y se convierte en un acorde limpio. Por primera vez, la melodía de la cinta de Tomás llena todo el Andén Cero sin interferencias.'},
-        {speaker:'EL MAQUINISTA SILENCIOSO', text:'"Escuchaste a quienes cargaban sus propias historias, miraste tus recuerdos sin obligarte a negar lo que dolió y elegiste tu propia voz."' },
-        {speaker:'PROYECCIÓN DE TOMÁS', text:'"Yo nací de tu memoria y del cariño que guardas por él. No soy tu hermano real ni puedo decidir por ti, Nara… pero ya estás lista para volver a verlo sin miedo."' },
-        {speaker:'NARA', text:'"Lo que viví dejó cicatrices, y no tengo que fingir que todo está perdonado. Pero quiero estar viva y poner mis propios límites."' },
-        {speaker:'NARRADOR', text:'La proyección sonríe y se disuelve en luz cálida de mañana. En la habitación real del hospital, la cinta llega al final de la cara B y hace clic.'},
-        {speaker:'NARRADOR', text:'Nara abre los ojos despacio. Los auriculares siguen sobre sus oídos; junto a la cama, el Tomás real levanta la mirada con un alivio que apenas le cabe en el pecho.'},
-        {speaker:'TOMÁS · HOSPITAL', text:'"¿Nara? No te apures, voy a llamar a la doctora. No sabía si me escuchabas… solo puse nuestra cinta cada tarde."' },
-        {speaker:'NARA', text:'"La escuché, Tomás. Y esta vez no voy a guardar silencio."' },
-        {speaker:'NARRADOR', text:'La recuperación tomará tiempo, ayuda profesional y límites claros. Pero Nara despierta con su propia voz intacta.'},
+        {speaker:'NARRADOR', scene:'station', shot:'wide', text:'La Voz Original deja de rugir y se convierte en un acorde limpio. Por primera vez, la melodía de la cinta de infancia llena El Andén Cero sin interferencias.'},
+        {speaker:'EL MAQUINISTA', scene:'station', shot:'two-shot', text:'"Escuchaste a quienes cargaban sus propias historias, miraste tus recuerdos sin obligarte a negar lo que dolió y elegiste tu propia voz."' },
+        {speaker:'PROYECCIÓN DE TOMÁS', scene:'station', shot:'brother', text:'"Nací de tu memoria y del cariño que guardas por él. No soy tu hermano real ni sé qué está pasando allá afuera… pero ya no necesitas esconderte aquí."' },
+        {speaker:'NARA', scene:'station', shot:'nara-close', text:'"Lo que vivimos dejó cicatrices y no tengo que fingir que todo está perdonado. Pero quiero estar afuera, cuidar mis límites y hablar con él de verdad."' },
+        {speaker:'NARRADOR', scene:'hospital', shot:'detail', text:'La proyección sonríe despacio y se disuelve en luz cálida de mañana. En la sala de espera real del hospital, la cinta llega al final de la cara B y hace clic.'},
+        {speaker:'NARRADOR', scene:'hospital', shot:'two-shot', text:'Nara se quita los auriculares y entra despacio a la habitación cuando abren el horario de visita. El Tomás real, todavía convaleciente bajo cuidado médico, levanta la mirada al verla llegar.'},
+        {speaker:'TOMÁS · HOSPITAL', scene:'hospital', shot:'brother', text:'"¿Trajiste la cinta vieja, Nara? Perdón por asustarte… todavía me queda un camino largo aquí adentro."' },
+        {speaker:'NARA', scene:'hospital', shot:'nara-close', text:'"No hace falta arreglar todo hoy, Tomás. Pero esta vez vamos a preguntarnos cómo estamos de verdad."' },
+        {speaker:'NARRADOR', scene:'home', shot:'wide', text:'El Andén Cero no curó a nadie por arte de magia: la recuperación exige atención profesional, tiempo y límites claros. Pero Nara cruza la puerta con su propia voz intacta.'},
       ];
     } else if(ending === 'B'){
-      // FINAL B — PERMANECER EN EL UMBRAL
+      // FINAL B — PERMANECER EN EL UMBRAL (Canon: pausa honesta en el mundo interior)
       lines = [
-        {speaker:'NARRADOR', text:'La Voz Original se aparta y deja un andén silencioso bajo una lluvia suave. La melodía de la cinta sigue sonando a lo lejos, sin apuro.'},
-        {speaker:'NARA', text:'"Todavía hay partes de mi historia que duelen demasiado y preguntas que no sé responder. Hoy no estoy lista para cruzar."' },
-        {speaker:'PROYECCIÓN DE TOMÁS', text:'"Soy solo lo que recuerdas de él, así que no sé qué está pensando allá afuera… pero sí sé que nunca te obligaría a correr antes de estar lista."' },
-        {speaker:'NARRADOR', text:'En la habitación del hospital, el monitor sigue latiendo estable. El Tomás real acomoda los auriculares y da la vuelta al casete.'},
-        {speaker:'TOMÁS · HOSPITAL', text:'"Tómate el tiempo que necesites, hermanita. Yo sigo aquí."' },
-        {speaker:'NARRADOR', text:'Nara permanece en el umbral mirando los andenes todavía abiertos. No es rendirse: es una pausa honesta antes de volver a elegir.'},
+        {speaker:'NARRADOR', scene:'station', shot:'wide', text:'La Voz Original se aparta y deja un andén silencioso bajo una lluvia suave. La melodía de la cinta sigue girando despacio entre los rieles.'},
+        {speaker:'NARA', scene:'station', shot:'nara-close', text:'"Todavía hay partes de nuestra historia que duelen demasiado y preguntas que no sé responder. Hoy necesito quedarme un poco más aquí."' },
+        {speaker:'PROYECCIÓN DE TOMÁS', scene:'station', shot:'brother', text:'"Soy solo el recuerdo que guardas de él, así que no puedo decirte qué sucede afuera… pero sé que nunca te pediría correr antes de estar lista."' },
+        {speaker:'NARRADOR', scene:'bus', shot:'detail', text:'En la sala de espera del hospital, el pasillo permanece tranquilo mientras el equipo médico continúa cuidando a Tomás. Nara apoya la frente contra la ventana tibia con la cinta en la mano.'},
+        {speaker:'NARRADOR', scene:'bus', shot:'wide', text:'Permanecer en el umbral no es rendirse ni olvidar a quien espera: es darse el respiro honesto que nadie le dio antes de volver a elegir.'},
       ];
     } else {
-      // FINAL A — REGRESAR A LA VIDA
+      // FINAL A — REGRESAR CON VOZ PROPIA (Canon: regreso de Nara a la sala de espera real)
       lines = [
-        {speaker:'NARRADOR', text:'La Voz Original se disuelve en ceniza luminosa. Los faroles de El Andén Cero se encienden en fila hacia el sonido de la cinta.'},
-        {speaker:'NARA', text:'"No todo afuera es justo ni fácil de arreglar, y todavía me da miedo. Pero quiero volver, vivir a mi manera y decidir en quién confío."' },
-        {speaker:'PROYECCIÓN DE TOMÁS', text:'"Llegaste hasta aquí por ti misma, Nara. Yo me quedo en tus recuerdos; él te espera del otro lado de la música."' },
-        {speaker:'NARRADOR', text:'El andén se aclara hasta convertirse en el techo blanco del hospital. El latido del monitor se mezcla con el final de la canción.'},
-        {speaker:'TOMÁS · HOSPITAL', text:'"¿Nara? ¡Me escuchas! Respira despacio, estoy aquí contigo."' },
-        {speaker:'NARA', text:'"Tomás… todavía suena nuestra cinta."' },
-        {speaker:'NARRADOR', text:'No existe una cura mágica para lo vivido, pero al apretar la mano de su hermano, Nara da el primer paso para reconstruir su vida.'},
+        {speaker:'NARRADOR', scene:'station', shot:'wide', text:'La Voz Original se disuelve en ceniza luminosa. Los faroles de El Andén Cero se encienden en fila siguiendo el hilo tibio de la cinta.'},
+        {speaker:'NARA', scene:'station', shot:'nara-close', text:'"No todo afuera es justo ni fácil de arreglar, y todavía me da miedo entrar a esa habitación. Pero quiero volver y decir lo que siento sin callar."' },
+        {speaker:'PROYECCIÓN DE TOMÁS', scene:'station', shot:'brother', text:'"Llegaste hasta aquí por ti misma, Nara. Yo me quedo en tus recuerdos; el Tomás real está allá afuera esperando verte."' },
+        {speaker:'NARRADOR', scene:'hospital', shot:'detail', text:'El andén se aclara hasta convertirse en el pasillo sereno del hospital. Mamá le toca el hombro con suavidad cuando la enfermera anuncia que puede pasar unos minutos.'},
+        {speaker:'TOMÁS · HOSPITAL', scene:'hospital', shot:'brother', text:'"Nara… qué bueno verte. Gracias por venir."' },
+        {speaker:'NARA', scene:'hospital', shot:'nara-action', text:'"Traje nuestra cinta, Tomás. Vamos paso a paso."' },
+        {speaker:'NARRADOR', scene:'hospital', shot:'wide', text:'No existe una cura mágica para la crisis ni para el pasado, pero al sentarse junto a su hermano, Nara da el primer paso para reconstruir su vida.'},
       ];
     }
     lines.forEach(l => { if(typeof recordNarrativeLog === 'function') recordNarrativeLog(l.speaker, l.text, 'FINAL ' + ending); });
+    if(typeof Audio !== 'undefined' && typeof Audio.startMusic === 'function') Audio.startMusic('ending');
     showCinematic(lines, () => {
       Game.state = 'victory';
       unlockAchievement('game_complete');
       const totalMins = Math.floor((Date.now() - Game.stats.startTime) / 60000);
       const titles = {
-        A: 'FINAL A · REGRESAR A LA VIDA',
+        A: 'FINAL A · REGRESAR CON VOZ PROPIA',
         B: 'FINAL B · PERMANECER EN EL UMBRAL',
         C: 'FINAL C · LA FRECUENCIA VERDADERA (SECRETO)',
       };
       const msgs = {
-        A: 'Nara sigue el vínculo de la cinta, despierta junto a Tomás y elige reconstruir su vida paso a paso.',
-        B: 'Nara acepta que aún tiene asuntos por comprender y permanece en el umbral mientras la música sigue acompañándola.',
-        C: 'Tras escuchar a las almas perdidas y reconciliar sus recuerdos, Nara regresa a la vida con una voz propia.',
+        A: 'Nara vuelve a la sala de espera del hospital, entra a ver al Tomás real y elige afrontar el futuro paso a paso.',
+        B: 'Nara reconoce que aún necesita tiempo para procesar sus recuerdos y hace una pausa honesta en el umbral.',
+        C: 'Tras escuchar a las almas perdidas y reconciliar su memoria sin forzar el perdón, Nara acompaña a Tomás con límites claros y voz propia.',
       };
       document.getElementById('victoryMsg').textContent = titles[ending] + ' — ' + msgs[ending];
       document.getElementById('victoryStats').innerHTML =
@@ -466,24 +469,23 @@ function showFinalCinematic(forcedEnding){
 
 
 // ============================================================
-// MÓDULO 17: HISTORIA INTRO
+// MÓDULO 17: PRÓLOGO E INTRO GENERAL (CANON OFICIAL)
+// Tomás real está vivo y hospitalizado; Nara espera noticias con
+// su cinta de infancia y cruza hacia su mundo interior: El Andén Cero.
 // ============================================================
 const STORY_INTRO = [
-  {chapter:'PRÓLOGO · LA LLUVIA', speaker:'NARRADOR', text:'Nara creció aprendiendo a callar cuando la casa se volvía insegura y las promesas se rompían. Una tarde de lluvia, al cruzar la avenida, un accidente la dejó en coma.', softText:'Nara creció entre momentos difíciles en casa y aprendió a guardar silencio. Una tarde de lluvia, tras un accidente en la avenida, quedó inconsciente en el hospital.'},
-  {chapter:'PRÓLOGO · EL HOSPITAL', speaker:'NARRADOR', text:'En la habitación del hospital solo se escucha el pulso del monitor. Su hermano mayor, Tomás, llega sin saber cómo atravesar ese silencio.'},
-  {chapter:'PRÓLOGO · LA CINTA', speaker:'TOMÁS · HOSPITAL', text:'"Traje nuestra cinta vieja, Nara. La que escuchábamos cuando queríamos apagar el ruido de afuera. Te voy a poner los auriculares."' },
-  {chapter:'PRÓLOGO · EL VÍNCULO', speaker:'NARRADOR', text:'Al pulsar play, la melodía atraviesa el zumbido del hospital y enciende un hilo cálido en la conciencia dormida de Nara.'},
-  {chapter:'PRÓLOGO · EL ANDÉN CERO', speaker:'NARRADOR', text:'Nara abre los ojos, pero no en la camilla. Está en El Andén Cero: un umbral liminal donde las memorias, los miedos y las almas detenidas toman forma.'},
-  {chapter:'PRÓLOGO · UNA PROYECCIÓN FAMILIAR', speaker:'PROYECCIÓN DE TOMÁS', text:'"Hey… tranquila. Sé que parezco Tomás, pero no soy él hablándote desde el hospital. Soy la forma en que tu memoria lo recuerda cuando necesitas no caminar sola."' },
-  {chapter:'PRÓLOGO · LA PREGUNTA', speaker:'NARA', text:'"Entonces… ¿tampoco sabes si voy a despertar o qué está pasando allá afuera?"' },
-  {chapter:'PRÓLOGO · EL CAMINO', speaker:'PROYECCIÓN DE TOMÁS', text:'"Solo sé lo que vivimos antes —y a veces hasta confundo los días—. El Andén Cero no decide por ti: solo te deja mirar tu historia de frente para elegir tu propio destino."' },
-  {chapter:'LAS EMOCIONES · IRA', speaker:'PROYECCIÓN DE TOMÁS', text:'"La Ira no es un error: es fuerza para romper barreras y decir que lo que te hicieron no estuvo bien."' },
-  {chapter:'LAS EMOCIONES · CALMA', speaker:'PROYECCIÓN DE TOMÁS', text:'"La Calma te sostiene sobre el agua, frena las caídas y te deja respirar sin obligarte a olvidar."' },
-  {chapter:'LAS EMOCIONES · MIEDO', speaker:'PROYECCIÓN DE TOMÁS', text:'"El Miedo revela plataformas ocultas y riesgos disfrazados: te avisa dónde pisar con cuidado."' },
-  {chapter:'LAS EMOCIONES · ALEGRÍA', speaker:'PROYECCIÓN DE TOMÁS', text:'"Y la Alegría guarda tus momentos luminosos: el doble salto y las corrientes que siguen siendo tuyas."' },
-  {chapter:'EL ANDÉN · REFUGIOS Y HABITANTES', speaker:'NARRADOR', text:'Entre las estaciones encontrarás refugios tranquilos, notas perdidas y habitantes con sus propias heridas y formas de seguir adelante.'},
-  {chapter:'EL ANDÉN · LA SEÑAL', speaker:'TOMÁS · HOSPITAL', text:'"Si alcanzas a oír esta cinta… tómate el tiempo que necesites, Nara. Aquí te espero."' },
-  {chapter:'COMIENZO', speaker:'NARA', text:'"Está bien. Voy a recorrer El Andén Cero, escuchar lo que guarda y decidir por mí misma si regreso."' },
+  {chapter:'PRÓLOGO · SALA DE ESPERA', speaker:'NARRADOR', shot:'hospital_wait', text:'El reloj del pasillo avanza lento bajo la lluvia. Tomás, el hermano mayor de Nara, está vivo y hospitalizado recibiendo atención profesional tras una crisis que puso su vida en peligro.', softText:'El reloj del pasillo avanza lento bajo la lluvia. Tomás, el hermano mayor de Nara, está vivo y recibiendo atención en el hospital mientras ella espera noticias.'},
+  {chapter:'PRÓLOGO · ANTES DEL SILENCIO', speaker:'NARRADOR', shot:'sibling_memory', text:'Antes de los turnos largos y las puertas cerradas, compartían mandarinas en la parada del bus y grababan canciones en un viejo casete para tapar el ruido de casa.'},
+  {chapter:'PRÓLOGO · LO QUE NO SE DIJO', speaker:'NARRADOR', shot:'home_tension', text:'Nara aprendió desde niña a hacerse pequeña cuando las discusiones llenaban la sala. Ahora, sentada en la banca del hospital, el silencio pesa más que nunca.'},
+  {chapter:'PRÓLOGO · LA CINTA', speaker:'NARA', shot:'cassette_play', expression:'triste', text:'"Traje nuestra cinta, Tomás… mientras esperamos noticias, solo quiero recordar cómo sonaba tu voz cuando todo estaba bien."' },
+  {chapter:'PRÓLOGO · EL CRUCE', speaker:'NARRADOR', shot:'transition_anden', text:'Al pulsar PLAY, el zumbido analógico envuelve el pasillo. Las baldosas frías se extienden como rieles nocturnos y los faroles se encienden uno a uno: el mundo interior de Nara abre El Andén Cero.'},
+  {chapter:'EL ANDÉN CERO · UNA FIGURA FAMILIAR', speaker:'PROYECCIÓN DE TOMÁS', shot:'meet_tomas', expression:'nostalgico', text:'"Hey… tranquila. Sé que me veo igual a él, pero no soy el Tomás real que está en el hospital. Soy el recuerdo que tu mente construyó con lo que guardas de nosotros."' },
+  {chapter:'EL ANDÉN CERO · LA REGLA DEL RECUERDO', speaker:'NARA', shot:'tomas_limit', expression:'confundido', text:'"Entonces… ¿tampoco sabes cómo está ahora mismo allá afuera?"' },
+  {chapter:'EL ANDÉN CERO · SIN MAGIA FÁCIL', speaker:'PROYECCIÓN DE TOMÁS', shot:'tomas_honest', expression:'preocupado', text:'"No, Nara. Solo sé lo que vivimos juntos —y a veces hasta confundo el día—. Este lugar no cura lo de afuera, pero sí te deja mirar tus emociones de frente sin caminar sola."' },
+  {chapter:'LAS EMOCIONES · IRA Y CALMA', speaker:'PROYECCIÓN DE TOMÁS', shot:'emotions_1', expression:'alegre', text:'"Tu Ira rompe barreras cuando necesitas poner un límite. Tu Calma te sostiene sobre el agua y frena las caídas para que puedas respirar."' },
+  {chapter:'LAS EMOCIONES · MIEDO Y ALEGRÍA', speaker:'PROYECCIÓN DE TOMÁS', shot:'emotions_2', expression:'neutral', text:'"Tu Miedo revela plataformas ocultas donde conviene mirar con cuidado. Y tu Alegría conserva el impulso del doble salto que nadie te puede quitar."' },
+  {chapter:'EL ANDÉN · HABITANTES Y REFUGIOS', speaker:'NARRADOR', shot:'refuges', text:'Entre estaciones aguardan refugios tranquilos, notas dobladas y almas detenidas en sus propias preguntas. Cada tramo guarda algo que dolió y algo que vale la pena conservar.'},
+  {chapter:'PRIMER PASO', speaker:'NARA', shot:'first_step', expression:'determinado', text:'"Está bien. Voy a recorrer El Andén Cero, escuchar lo que guarda y volver a esa habitación con mi propia voz."' },
 ];
 
 let storyIndex = 0;
@@ -491,24 +493,28 @@ let _storySceneStartedAt = 0;
 let _storyShownChars = -1;
 let _storyQteState = null;
 
-// Etiquetas narrativas emparejadas 1:1 con los 15 beats de STORY_INTRO (0..14)
-const STORY_ANIMS = {
-  'NARRADOR:Nara creció': { anim:'idle', emotion:'miedo', label:'la tarde de lluvia' },
-  'NARRADOR:En la habitación': { anim:'idle', emotion:'calma', label:'habitación del hospital' },
-  'TOMÁS:"Traje nuestra': { anim:'interact', emotion:'alegria', label:'auriculares y cinta' },
-  'NARRADOR:Al presionar': { anim:'lookup', emotion:'alegria', label:'el hilo musical' },
-  'NARRADOR:Nara abre': { anim:'lookup', emotion:'neutral', label:'el Andén Cero' },
-  'ECO DE TOMÁS:"No soy': { anim:'interact', emotion:'calma', label:'eco de la cinta' },
-  'NARA:"¿Esto significa': { anim:'idle', emotion:'miedo', label:'entre vida y muerte' },
-  'ECO DE TOMÁS:"El andén': { anim:'run', emotion:'neutral', label:'elegir el camino' },
-  'ECO DE TOMÁS:"La Ira': { anim:'run', emotion:'ira', label:'fuerza de Ira' },
-  'ECO DE TOMÁS:"La Calma': { anim:'run', emotion:'calma', label:'equilibrio de Calma' },
-  'ECO DE TOMÁS:"El Miedo': { anim:'run', emotion:'miedo', label:'visión de Miedo' },
-  'ECO DE TOMÁS:"Y la Alegría': { anim:'run', emotion:'alegria', label:'impulso de Alegría' },
-  'NARRADOR:A lo largo': { anim:'lookup', emotion:'miedo', label:'almas del umbral' },
-  'TOMÁS (A LO LEJOS):"Si puedes': { anim:'idle', emotion:'calma', label:'la señal de Tomás' },
-  'NARA:"Está bien.': { anim:'victory', emotion:'alegria', label:'primer paso en el andén' },
+const STORY_SHOT_LABELS = {
+  hospital_wait:    'SALA DE ESPERA · HOSPITAL',
+  sibling_memory:   'RECUERDO · LA PARADA DEL BUS',
+  home_tension:     'LA CASA EN SILENCIO',
+  cassette_play:    'PULSAR PLAY · LA CINTA',
+  transition_anden: 'TRANSICIÓN · EL ANDÉN CERO',
+  meet_tomas:       'RECUERDO DE TOMÁS',
+  tomas_limit:      'MEMORIA SUBJETIVA',
+  tomas_honest:     'SIN PROMESAS MÁGICAS',
+  emotions_1:       'IRA Y CALMA',
+  emotions_2:       'MIEDO Y ALEGRÍA',
+  refuges:          'REFUGIOS DEL UMBRAL',
+  first_step:       'PRIMER PASO EN EL ANDÉN',
 };
+
+function getStoryLineText(line){
+  if(!line) return '';
+  if(typeof Game !== 'undefined' && Game.settings && Game.settings.softenIntenseScenes && line.softText){
+    return line.softText;
+  }
+  return line.text || '';
+}
 
 function updateStoryProgressUI(){
   const progEl = document.getElementById('storyProgress');
@@ -521,7 +527,7 @@ function updateStoryProgressUI(){
   }
 }
 
-// P07 (DP-01 Opción A): prólogo sobrio sin minijuego QTE; función conservada como no-op compatible.
+// Prólogo sobrio sin minijuego QTE; función conservada como no-op compatible.
 function triggerStoryQTE(){
   return false;
 }
@@ -529,9 +535,11 @@ function triggerStoryQTE(){
 function advanceStoryBeat(){
   if(storyIndex >= STORY_INTRO.length){ renderStoryFrame(); return; }
   const line = STORY_INTRO[storyIndex];
-  const revealed = Math.floor(((Game.time || 0) - _storySceneStartedAt) * 1.7);
-  if(revealed < line.text.length){
-    _storySceneStartedAt = (Game.time || 0) - Math.ceil(line.text.length / 1.7) - 2;
+  const txt = getStoryLineText(line);
+  const cpf = getCinematicCharsPerFrame();
+  const revealed = Math.floor(((Game.time || 0) - _storySceneStartedAt) * cpf);
+  if(revealed < txt.length){
+    _storySceneStartedAt = (Game.time || 0) - Math.ceil(txt.length / cpf) - 2;
     tickStoryFrame();
     Audio.sfx('menu');
     return;
@@ -543,6 +551,10 @@ function advanceStoryBeat(){
 
 // Intro narrativa con viñetas ilustradas antes de elegir dificultad.
 function showStoryIntro(){
+  if(Game.settings && Game.settings.skipSeenCinematics && Game.seenCinematics && Game.seenCinematics.prologue_intro){
+    showDifficultySelect();
+    return;
+  }
   storyIndex = 0;
   Game.state = 'story';
   document.getElementById('storyIntro').classList.add('show');
@@ -552,6 +564,10 @@ function showStoryIntro(){
 // Dibuja el frame inicial de cada beat de la historia.
 function renderStoryFrame(){
   if(storyIndex >= STORY_INTRO.length){
+    if(!Game.seenCinematics) Game.seenCinematics = {};
+    Game.seenCinematics.prologue_intro = true;
+    try { localStorage.setItem('emoShift_v3_storySeen', '1'); } catch(e){}
+    if(typeof saveGame === 'function') saveGame();
     document.getElementById('storyIntro').classList.remove('show');
     Game.state = 'menu';
     showDifficultySelect();
@@ -560,32 +576,39 @@ function renderStoryFrame(){
   const line = STORY_INTRO[storyIndex];
   _storySceneStartedAt = Game.time || 0;
   _storyShownChars = -1;
-  // P07 (DP-01): prólogo sobrio sin barra QTE
   const qteBox = document.getElementById('storyQte');
   _storyQteState = null;
   if(qteBox) qteBox.style.display = 'none';
   document.getElementById('storyChapter').textContent = line.chapter;
   updateStoryProgressUI();
+  if(line.shot === 'cassette_play' || line.shot === 'transition_anden'){
+    if(typeof Audio !== 'undefined') Audio.sfx('memoryThread');
+  }
   tickStoryFrame();
   const sceneCanvas=document.getElementById('storyCanvas');
-  sceneCanvas.classList.remove('portrait-cut');void sceneCanvas.offsetWidth;sceneCanvas.classList.add('portrait-cut');
+  if(sceneCanvas){
+    sceneCanvas.classList.remove('portrait-cut');void sceneCanvas.offsetWidth;sceneCanvas.classList.add('portrait-cut');
+  }
 }
 
 function tickStoryFrame(){
   const line = STORY_INTRO[storyIndex];
   if(!line) return;
   drawStoryVignette(line);
-  const targetChars = Math.min(line.text.length, Math.max(1, Math.floor(((Game.time || 0) - _storySceneStartedAt) * 1.7)));
+  const fullTxt = getStoryLineText(line);
+  const cpf = getCinematicCharsPerFrame();
+  const targetChars = Math.min(fullTxt.length, Math.max(1, Math.floor(((Game.time || 0) - _storySceneStartedAt) * cpf)));
   if(targetChars !== _storyShownChars){
     _storyShownChars = targetChars;
     const textEl = document.getElementById('storyText');
-    if(textEl) textEl.innerHTML = '<span class="speaker">'+line.speaker+'</span>'+line.text.slice(0, targetChars);
-  }
-  if(_storyQteState && !_storyQteState.done){
-    const cursor = document.getElementById('storyQteCursor');
-    if(cursor){
-      const phase = ((Game.time * 0.045) % 1);
-      cursor.style.left = Math.round(phase * 88) + '%';
+    if(textEl){
+      const pUrl = (typeof UnifiedPortraits !== 'undefined')
+        ? UnifiedPortraits.getURL(line.speaker, fullTxt, line.expression)
+        : null;
+      const portHtml = pUrl
+        ? '<img src="' + pUrl + '" class="cinema-portrait" alt="" style="float:left;width:58px;height:58px;margin-right:12px;image-rendering:pixelated;">'
+        : '';
+      textEl.innerHTML = portHtml + '<span class="speaker">' + line.speaker + '</span>' + fullTxt.slice(0, targetChars);
     }
   }
 }
@@ -735,224 +758,100 @@ function drawStoryVignette(line){
     // La llegada del tren mueve polvo y enciende el panel de destino.
     drawStoryArrivalTrain(cctx,W,H,t);
   }
-  // ================= ESCENA 5: aparece el ??? (estática) =================
-  else if(scene === 5){
+  // ================= ESCENA 5: primer encuentro con el Recuerdo de Tomás =================
+  else if(scene === 5 || scene === 6 || scene === 7){
     drawStoryPlatform(cctx, W, floorY, true);
-    drawStoryLamp(cctx, 40, floorY, true);
-    // La figura ??? — silueta de ESTÁTICA en el fondo (nuevo diseño)
-    drawMysteryFigure(cctx, W*0.68, floorY, 2.4, t);
-    drawStoryNara(cctx, W*0.30, floorY, 'lookup', 'neutral', 3, t);
-    cctx.fillStyle='#d2c6aa';cctx.fillRect(W*.42,floorY-19,25,16);
-    cctx.fillStyle='#755b4c';cctx.fillRect(W*.45,floorY-15,18,1);cctx.fillRect(W*.45,floorY-11,14,1);
-  }
-  // ================= ESCENA 6: las cuatro emociones giran =================
-  else if(scene === 6){
-    drawStoryPlatform(cctx, W, floorY, true);
-    // 4 orbes de color orbitando el centro
-    const cols = ['#d2492a', '#3a7ca5', '#6b5b95', '#7fa650'];
-    for(let i=0;i<4;i++){
-      const a = t*0.03 + i*(Math.PI/2);
-      const ox = W/2 + Math.cos(a)*54, oy = H/2 + Math.sin(a)*22 - 6;
-      cctx.fillStyle = cols[i];
-      cctx.globalAlpha = 0.85;
-      cctx.beginPath(); cctx.arc(ox, oy, 7, 0, Math.PI*2); cctx.fill();
-      cctx.globalAlpha = 0.25;
-      cctx.beginPath(); cctx.arc(ox, oy, 13, 0, Math.PI*2); cctx.fill();
-      cctx.globalAlpha = 1;
-      // Rastro
-      cctx.globalAlpha = 0.3;
-      cctx.fillStyle = cols[i];
-      cctx.beginPath(); cctx.arc(W/2 + Math.cos(a-0.25)*54, H/2 + Math.sin(a-0.25)*22 - 6, 4, 0, Math.PI*2); cctx.fill();
-      cctx.globalAlpha = 1;
-    }
-  }
-  // ================= ESCENA 7: mapa de las 4 estaciones =================
-  else if(scene === 7){
-    drawStoryPlatform(cctx, W, floorY, true);
-    // Línea de riel cruzando el centro
-    cctx.strokeStyle = '#4a4560';
-    cctx.lineWidth = 2;
-    cctx.beginPath();
-    cctx.moveTo(W*0.12, H*0.45); cctx.lineTo(W*0.88, H*0.45); cctx.stroke();
-    // 4 estaciones (círculos) con su color
-    const cols = ['#d2492a', '#3a7ca5', '#6b5b95', '#7fa650'];
-    for(let i=0;i<4;i++){
-      const x = W*0.2 + i*(W*0.6/3);
-      cctx.fillStyle = cols[i];
-      cctx.beginPath(); cctx.arc(x, H*0.45, 8, 0, Math.PI*2); cctx.fill();
-      // Pulso del andén
-      cctx.globalAlpha = 0.25 + Math.sin(t*0.1 + i)*0.15;
-      cctx.beginPath(); cctx.arc(x, H*0.45, 14, 0, Math.PI*2); cctx.fill();
-      cctx.globalAlpha = 1;
-      // Tren (punto que viaja entre estaciones)
-      const seg = Math.floor(t*0.02) % 3;
-      const prog = (t*0.02) % 1;
-      if(i === seg+1){
-        cctx.fillStyle = '#c2a66a';
-        cctx.fillRect(x - 14 + (1-prog)*((W*0.6/3)), H*0.45 - 2, 6, 4);
-      }
-    }
-  }
-  // ================= ESCENAS 8-11: vistas por MUNDO =================
-  else if(scene >= 8 && scene <= 11){
-    const worldIdx = scene - 8;   // 0..3
-    const palettes = [
-      { sky:'#1c1210', ground:'#3a2418', accent:'#d2492a', label:'IRA' },   // M1 ira
-      { sky:'#0e1a20', ground:'#1a3038', accent:'#3a7ca5', label:'CALMA' }, // M2 calma
-      { sky:'#120e1e', ground:'#241a38', accent:'#6b5b95', label:'MIEDO' }, // M3 miedo
-      { sky:'#1a2010', ground:'#2e3a1a', accent:'#7fa650', label:'ALEGRÍA' }, // M4 alegria
-    ];
-    const P = palettes[worldIdx];
-    // Cielo del mundo
-    cctx.fillStyle=P.sky;cctx.fillRect(0,0,W,H);
-    // Parallax de fondo (colinas/plataformas lejanas)
-    cctx.fillStyle = P.ground;
+    drawStoryLamp(cctx, 42, floorY, true);
+    drawStoryLamp(cctx, W - 44, floorY, true);
+    const tomasPose = scene === 5 ? 'point' : (scene === 6 ? 'listen' : 'worry');
+    const naraAnim = scene === 6 ? 'talk' : (scene === 5 ? 'lookup' : 'idle');
+    drawStoryNara(cctx, W*0.33, floorY, naraAnim, scene === 7 ? 'calma' : 'miedo', 1.65, t);
+    drawStoryBrother(cctx, W*0.64, floorY, tomasPose, t, 1.65);
+    // Hilo cálido sutil de memoria entre ambos (no fantasma de terror)
+    cctx.fillStyle = '#c9a45c';
     for(let i=0;i<5;i++){
-      const px = ((i*90 - t*0.4) % (W+90)) - 45;
-      cctx.fillRect(px, H-38 + Math.sin(i*1.3)*8, 60, 40);
+      const mx = W*0.40 + i*14 + Math.sin(t*0.04 + i)*2;
+      const my = floorY - 24 + Math.cos(t*0.05 + i)*3;
+      cctx.globalAlpha = 0.25 + 0.2*Math.sin(t*0.08 + i);
+      cctx.fillRect(Math.round(mx), Math.round(my), 2, 2);
     }
-    // Suelo
-    cctx.fillStyle = P.ground;
-    cctx.fillRect(0, floorY, W, 18);
-    cctx.fillStyle = P.accent;
-    cctx.globalAlpha = 0.5;
-    cctx.fillRect(0, floorY, W, 2);
     cctx.globalAlpha = 1;
-    // Efecto propio del mundo
-    if(worldIdx === 0){ // IRA: brasas subiendo
-      for(let i=0;i<10;i++){
-        const p = (t*0.02 + i*0.1) % 1;
-        cctx.globalAlpha = (1-p)*0.6;
-        cctx.fillStyle = P.accent;
-        cctx.fillRect((i*37 + t*0.5)%W, H - p*H, 2, 2);
-      }
-      cctx.globalAlpha = 1;
-    } else if(worldIdx === 1){ // CALMA: ondas de agua
-      cctx.strokeStyle = 'rgba(58,124,165,0.4)';
-      for(let i=0;i<3;i++){
-        cctx.beginPath();
-        const y = H*0.6 + i*12;
-        for(let x=0;x<=W;x+=8){
-          cctx.lineTo(x, y + Math.sin(x*0.06 + t*0.05 + i)*3);
-        }
-        cctx.stroke();
-      }
-    } else if(worldIdx === 2){ // MIEDO: relámpagos
-      if(Math.sin(t*0.13) > 0.96){
-        cctx.strokeStyle = 'rgba(180,170,220,0.8)';
-        cctx.beginPath();
-        let lx = W*0.6, ly = 0;
-        cctx.moveTo(lx, ly);
-        while(ly < H*0.5){ ly += 14; lx += (Math.sin(ly)*10); cctx.lineTo(lx, ly); }
-        cctx.stroke();
-      }
-      // Plataformas ocultas parpadeando
-      for(let i=0;i<4;i++){
-        cctx.globalAlpha = Math.abs(Math.sin(t*0.07 + i*1.2))*0.5;
-        cctx.fillStyle = P.accent;
-        cctx.fillRect(20 + i*72, H*0.5, 24, 4);
-      }
-      cctx.globalAlpha = 1;
-    } else { // ALEGRÍA: viento
-      cctx.strokeStyle = 'rgba(127,166,80,0.4)';
-      for(let i=0;i<4;i++){
-        cctx.beginPath();
-        const y = 30 + i*24;
-        for(let x=0;x<=60;x+=6){
-          cctx.lineTo((x + t*1.5 + i*60) % W, y + Math.sin(x*0.2 + t*0.1)*3);
-        }
-        cctx.stroke();
-      }
-    }
-    // Nara corriendo por el mundo (parallax con el fondo)
-    drawStoryNara(cctx, W*0.32, floorY, 'run', ['ira','calma','miedo','alegria'][worldIdx], 3, t);
   }
-  // ================= ESCENA 12: la noche de lluvia y el cuarto =================
-  else if(scene === 12){
-    cctx.fillStyle='#141821';cctx.fillRect(0,0,W,H);
-    drawStoryPlatform(cctx, W, floorY, false);
-    // Ventana con lluvia diagonal y destello tenue de calle
-    cctx.fillStyle='#1c252c';cctx.fillRect(W*0.58,18,74,58);
-    cctx.strokeStyle='#4e595e';cctx.lineWidth=2;cctx.strokeRect(W*0.58,18,74,58);
-    cctx.fillStyle='#89a3a8';cctx.globalAlpha=0.35;
-    for(let i=0;i<10;i++){
-      const rx=W*0.59+((i*11+t*0.9)%68), ry=20+((i*13+t*1.6)%52);
-      cctx.fillRect(rx,ry,1,5);
-    }
-    cctx.globalAlpha=1;
-    // Monitor o lámpara nocturna discreta en la mesita
-    cctx.fillStyle='#2a3036';cctx.fillRect(W*0.20,floorY-22,28,22);
-    const beatPulse=Math.sin(t*0.14)>0.65;
-    cctx.fillStyle=beatPulse?'#b49c69':'#638f83';
-    cctx.fillRect(W*0.22,floorY-18,22,8);
-    drawStoryNara(cctx, W*0.42, floorY, 'lookup', 'miedo', 2.6, t);
-  }
-  // ================= ESCENA 13: mirar el andén de frente =================
-  else if(scene === 13){
-    cctx.fillStyle='#13161f';cctx.fillRect(0,0,W,H);
+  // ================= ESCENAS 8 y 9: las 4 emociones en acción =================
+  else if(scene === 8 || scene === 9){
+    const isSet1 = (scene === 8);
+    cctx.fillStyle = isSet1 ? '#17151b' : '#121420';
+    cctx.fillRect(0, 0, W, H);
     drawStoryPlatform(cctx, W, floorY, true);
-    drawStoryStationArch(cctx, W*0.72, floorY, t);
-    // Cuatro brasas de emoción convergen suavemente hacia Nara
-    const cols=['#bd775d','#638f83','#857a99','#b89e61'];
-    for(let i=0;i<4;i++){
-      const a=t*0.025 + i*Math.PI/2;
-      cctx.fillStyle=cols[i];cctx.globalAlpha=0.75;
-      cctx.fillRect(W*0.34+Math.cos(a)*26, floorY-30+Math.sin(a)*12, 4, 4);
-    }
-    cctx.globalAlpha=1;
-    drawStoryNara(cctx, W*0.34, floorY, 'interact', 'calma', 2.8, t);
+    const pair = isSet1
+      ? [{ col:'#d96b52', label:'IRA', em:'ira' }, { col:'#70b8c4', label:'CALMA', em:'calma' }]
+      : [{ col:'#9e84d6', label:'MIEDO', em:'miedo' }, { col:'#e6c268', label:'ALEGRÍA', em:'alegria' }];
+    // División diagonal suave con dos atmósferas
+    cctx.fillStyle = pair[0].col; cctx.globalAlpha = 0.14; cctx.fillRect(0, 14, W/2, floorY - 14);
+    cctx.fillStyle = pair[1].col; cctx.globalAlpha = 0.14; cctx.fillRect(W/2, 14, W/2, floorY - 14);
+    cctx.globalAlpha = 1;
+    // Etiquetas pixel-art limpias
+    cctx.font = '7px Silkscreen'; cctx.textAlign = 'center';
+    cctx.fillStyle = pair[0].col; cctx.fillText(pair[0].label, W*0.26, 30);
+    cctx.fillStyle = pair[1].col; cctx.fillText(pair[1].label, W*0.74, 30);
+    drawStoryNara(cctx, W*0.26, floorY, isSet1 ? 'dash' : 'lookup', pair[0].em, 1.65, t);
+    drawStoryNara(cctx, W*0.74, floorY - (isSet1 ? 4 : 12), isSet1 ? 'float' : 'jump', pair[1].em, 1.65, t);
   }
-  // ================= ESCENA 14: comienzo en marcha =================
+  // ================= ESCENA 10: refugios y habitantes =================
+  else if(scene === 10){
+    cctx.fillStyle = '#141926'; cctx.fillRect(0, 0, W, H);
+    drawStoryPlatform(cctx, W, floorY, true);
+    drawStoryLamp(cctx, 64, floorY, true);
+    drawStoryLamp(cctx, W - 64, floorY, true);
+    drawStoryNara(cctx, W*0.28, floorY, 'walk', 'calma', 1.65, t);
+    if(typeof NPCRework !== 'undefined'){
+      NPCRework.drawNPC(cctx, 'carmen', W*0.56, floorY, -1, t, 'calma', 1.25);
+      NPCRework.drawNPC(cctx, 'lira', W*0.74, floorY, -1, t, 'miedo', 1.25);
+    }
+  }
+  // ================= ESCENA 11: primer paso hacia el arco del Andén Cero =================
   else {
+    cctx.fillStyle = '#121622'; cctx.fillRect(0, 0, W, H);
     drawStoryPlatform(cctx, W, floorY, true);
-    drawStoryStationArch(cctx, W*0.75, floorY, t);
-    drawStoryNara(cctx, W*0.35, floorY, 'victory', 'alegria', 3, t);
-    drawStoryBrother(cctx,W*.53,floorY,'interact',t,2.6);
-    for(let i=0;i<4;i++){
-      const p = (t*0.01 + i*0.25) % 1;
+    drawStoryStationArch(cctx, W*0.76, floorY, t);
+    drawStoryNara(cctx, W*0.32, floorY, 'victory', 'alegria', 1.65, t);
+    drawStoryBrother(cctx, W*0.52, floorY, 'point', t, 1.65);
+    for(let i=0;i<6;i++){
+      const p = (t*0.012 + i*0.17) % 1;
       cctx.globalAlpha = (1-p)*0.7;
-      cctx.fillStyle = '#c2a66a';
-      const fx = W*0.45 + p*W*0.25;
-      const fy = H*0.5 - Math.sin(p*Math.PI)*30;
-      cctx.fillRect(fx, fy, 6, 5);
-      cctx.fillStyle = '#2a1a10';
-      cctx.fillRect(fx+2, fy+2, 2, 1);
+      cctx.fillStyle = i%2 ? '#e6c268' : '#7ec4cf';
+      cctx.fillRect(Math.round(W*0.38 + p*W*0.34), Math.round(floorY - 22 - Math.sin(p*Math.PI)*24), 2, 2);
     }
     cctx.globalAlpha = 1;
   }
 
   cctx.restore();
-  // ---- Etiqueta de escena (esquina sup-izq, pequeña) ----
-  const key = line.speaker + ':' + line.text.slice(0, 18);
-  let shot = STORY_ANIMS[key];
-  if(!shot){
-    for(const k in STORY_ANIMS){
-      const [sp, pre] = k.split(':');
-      if(sp === line.speaker && line.text.indexOf(pre) === 0){ shot = STORY_ANIMS[k]; break; }
-    }
-  }
-  if(shot && shot.label){
-    cctx.fillStyle = 'rgba(232, 221, 196, 0.8)';
-    cctx.font = '9px "Silkscreen",monospace';
+  // ---- Etiqueta de escena (centro superior, discreta) ----
+  const shotLabel = STORY_SHOT_LABELS[line.shot];
+  if(shotLabel){
+    cctx.fillStyle = 'rgba(232, 221, 196, 0.85)';
+    cctx.font = '7px "Silkscreen",monospace';
     cctx.textAlign = 'center';
-    cctx.fillText('· ' + shot.label.toUpperCase() + ' ·', W/2, 12);
+    cctx.fillText('· ' + shotLabel + ' ·', W/2, 10);
   }
-  // Entrada y salida de cada viñeta con cortinilla breve: mantiene la
-  // continuidad visual entre capítulos y evita que las imágenes parezcan
-  // láminas estáticas que se sustituyen de golpe.
-  const transition=Math.max(0,1-Math.max(0,(Game.time-_storySceneStartedAt)-18)/16);
+  // Cortinilla breve entre planos con filete de latón
+  const transition=Math.max(0,1-Math.max(0,(Game.time-_storySceneStartedAt)-14)/14);
   if(transition>0){
     cctx.save();cctx.globalAlpha=transition*.9;cctx.fillStyle='#090c11';
-    const edge=Math.ceil(20*transition);
+    const edge=Math.ceil(18*transition);
     cctx.fillRect(0,0,W,edge);cctx.fillRect(0,H-edge,W,edge);
-    cctx.fillStyle='#b49c69';cctx.fillRect(0,edge,W,1);cctx.fillRect(0,H-edge-1,W,1);
+    cctx.fillStyle='#c9a45c';cctx.fillRect(0,edge,W,1);cctx.fillRect(0,H-edge-1,W,1);
     cctx.restore();
   }
 }
 
-function drawStoryBrother(cctx,x,footY,anim,t,scale=2){
+function drawStoryBrother(cctx,x,footY,pose,t,scale=1.65){
+  if(typeof NPCRework !== 'undefined'){
+    NPCRework.drawNPC(cctx, 'tomas', x, footY, -1, t, 'calma', scale, pose || 'idle');
+    return;
+  }
   if(typeof drawShadowBrother!=='function')return;
-  const brotherAnim=anim==='walk'?'walk':(anim==='vanish'?'vanish':'idle');
+  const brotherAnim=pose==='walk'?'walk':(pose==='vanish'?'vanish':'idle');
   drawShadowBrother(cctx,x-9*scale,footY-30*scale,brotherAnim,t,-1,1,scale,null);
 }
 

@@ -128,6 +128,18 @@ window.addEventListener('keydown', e => {
     return;
   }
 
+  // OUTRO DE JEFE: ESPACIO/ENTER acelera, ESC cierra de forma segura
+  if(Game.state === 'bossOutro'){
+    if(kLegacy === ' ' || kLegacy === 'enter'){
+      e.preventDefault();
+      if(typeof CinematicDirector !== 'undefined') CinematicDirector.advanceBossOutro();
+    } else if(kLegacy === 'escape'){
+      e.preventDefault();
+      if(typeof CinematicDirector !== 'undefined') CinematicDirector.finishBossOutro();
+    }
+    return;
+  }
+
   // v11 — DIÁLOGO CON EL HERMANO: ESPACIO/ENTER avanza, ESC cierra
   if(Game.state === 'dialogue'){
     if(kLegacy === ' ' || kLegacy === 'enter'){
@@ -252,6 +264,7 @@ canvas.addEventListener('click', () => {
   Audio.init(); Audio.resume();
   if(Game.state === 'playing' && typeof triggerBossQTE === 'function' && triggerBossQTE()) return;
   if(Game.state === 'bossIntro' && typeof advanceBossIntro === 'function') advanceBossIntro();
+  else if(Game.state === 'bossOutro' && typeof CinematicDirector !== 'undefined') CinematicDirector.advanceBossOutro();
   else if(Game.state === 'memoryCinematic' && typeof advanceMemoryCinematic === 'function') advanceMemoryCinematic();
 });
 

@@ -89,7 +89,7 @@ const LEVELS = {
     "########################################################################################################################",
     "########################################################################################################################",
     ],
-    intro:[{speaker:"NARA",text:"Esta melodía viene de nuestra cinta vieja… todavía suena un poco gastada, como en casa."},{speaker:"PROYECCIÓN DE TOMÁS",text:"Tomás la puso en tus auriculares en el hospital. Aquí soy solo el eco que viaja con la música."},{speaker:"NARRADOR",text:"Los faroles de El Andén Cero se encienden uno a uno. Cada tramo guarda algo que dolió y algo que vale la pena recordar."}],
+    intro:[{speaker:"NARA",text:"Esta melodía viene de nuestra cinta vieja… la traje al hospital mientras esperamos noticias de Tomás."},{speaker:"PROYECCIÓN DE TOMÁS",text:"No soy el Tomás real allá afuera, Nara. Soy el recuerdo que tu memoria armó mientras suena la música."},{speaker:"NARRADOR",text:"Los faroles de El Andén Cero se encienden uno a uno. Cada tramo guarda algo que dolió y algo que vale la pena recordar."}],
     tip:"Usa Ira (1) y Dash (SHIFT) para romper las barreras frágiles (BB).",
     keepsakeName:'Cinta de casete',
     keepsakeText:'Una cinta de casete con etiqueta escrita a mano: "Para Nara — lado A: nuestras canciones, lado B: lo que no dije". El lado B está en blanco. O tal vez solo parece vacío.'

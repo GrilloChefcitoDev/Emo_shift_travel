@@ -30,6 +30,8 @@ function showOptions(){
   document.getElementById('assistJumpVal').textContent = Math.round(Game.settings.assistJump * 100);
   const tsEl = document.getElementById('textSpeed');
   if(tsEl) tsEl.value = Game.settings.textSpeed || 'normal';
+  const qteEl = document.getElementById('qteMode');
+  if(qteEl) qteEl.value = Game.settings.qteMode || 'normal';
   const softEl = document.getElementById('softenIntense');
   if(softEl) softEl.value = Game.settings.softenIntenseScenes ? 'yes' : 'no';
   const skipEl = document.getElementById('skipSeenCin');
@@ -76,6 +78,8 @@ function bindOptions(){
   });
   const tsSel = document.getElementById('textSpeed');
   if(tsSel) tsSel.addEventListener('change', e => { Game.settings.textSpeed = e.target.value || 'normal'; saveGame(); });
+  const qteSel = document.getElementById('qteMode');
+  if(qteSel) qteSel.addEventListener('change', e => { Game.settings.qteMode = e.target.value || 'normal'; saveGame(); });
   const softSel = document.getElementById('softenIntense');
   if(softSel) softSel.addEventListener('change', e => { Game.settings.softenIntenseScenes = e.target.value === 'yes'; saveGame(); });
   const skipSel = document.getElementById('skipSeenCin');

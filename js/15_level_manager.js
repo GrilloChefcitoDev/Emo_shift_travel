@@ -149,6 +149,12 @@ function loadLevel(key){
   if(Game.currentLevel.isSecret) musicKey = 'secreto';
   if(Game.currentLevel.isBoss) musicKey = Game.currentLevel.isFinal ? 'finalboss' : 'boss';
   Audio.startMusic(musicKey);
+  if(typeof CinematicDirector !== 'undefined'){
+    CinematicDirector.bossOutro = null;
+    CinematicDirector.fragmentMicros = [];
+    CinematicDirector.regionBanner = null;
+    if(!Game.currentLevel.isBoss) CinematicDirector.triggerRegionBanner(key);
+  }
   if(Game.currentLevel.intro && Game.currentLevel.intro.length > 0){
     const introLevelKey = key;
     const sceneByLevel = {

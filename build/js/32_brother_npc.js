@@ -187,8 +187,8 @@ const BROTHER_DIALOGUES = {
   L20: {
     first: [
       {speaker:'PROYECCIÓN DE TOMÁS', text:'Esta sala de espera se parece a tantas tardes en que nos sentábamos sin saber qué iba a pasar en casa.'},
-      {speaker:'NARA', text:'A veces siento culpa por todo lo que otros descargaron sobre nosotros… y hasta por haber cruzado esa calle.'},
-      {speaker:'PROYECCIÓN DE TOMÁS', text:'Escúchame bien, Nara: nada de lo que te hicieron ni el accidente fueron tu culpa. Y nadie puede exigirte que perdones lo que todavía te duele.'},
+      {speaker:'NARA', text:'A veces siento culpa por todo lo que otros descargaron sobre nosotros… y hasta por no haber visto antes cuánto le pesaba todo a Tomás.'},
+      {speaker:'PROYECCIÓN DE TOMÁS', text:'Escúchame bien, Nara: nada de lo que pasó en casa ni la crisis que lo llevó al hospital fueron tu culpa. Y nadie puede exigirte que perdones lo que todavía te duele.'},
     ],
     repeat: [
       {speaker:'PROYECCIÓN DE TOMÁS', text:'Descansa en la banca si lo necesitas. Aquí no hay enemigos; solo gente que sabe lo que es esperar.'},
@@ -529,7 +529,8 @@ function drawBrotherNPC(){
   if(!BrotherNPC.active) return;
   const soul = getCurrentNPCSoul(BrotherNPC.levelKey);
   const sx = BrotherNPC.x - Game.camera.x;
-  const spiritBob = Math.sin(BrotherNPC.animTime * 0.07) * 2;
+  // Tomás mantiene los pies firmemente apoyados en el suelo igual que Nara (respiración en frames idle0/1)
+  const spiritBob = (soul.id === 'tomas') ? 0 : Math.sin(BrotherNPC.animTime * 0.07) * 2;
   const sy = BrotherNPC.y - Game.camera.y - spiritBob;
   const dir = BrotherNPC.facing < 0 ? 'west' : 'east';
 

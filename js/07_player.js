@@ -34,6 +34,8 @@ function makePlayer(){
     runCycle:0,      // ciclo de carrera ligado a la velocidad real
     squash:0,        // aplastamiento al aterrizar (0..1)
     stretch:0,       // estiramiento al saltar (0..1)
+    turnTimer:0,     // ticks breves de pivote al girar en suelo
+    _renderTilt:0,   // inclinación suavizada por velocidad/estado
     trail:[],        // fantasmas (afterimages) del dash
     scarf:null,      // bufanda dinámica (array de puntos)
     // v9.1 — animación de crouch suave (no squash): contador propio
@@ -100,7 +102,7 @@ function resetPlayer(p){
   p.crouching=false; p.lookingUp=false;
   p.interacting=false; p.interactCooldown=0;
   p.hitFlash=0; p.hitFlashColor='#fff5dc'; p.invuln=0; p.hurtTimer=0; p.noCut=0;
-  p.runCycle=0; p.squash=0; p.stretch=0;
+  p.runCycle=0; p.squash=0; p.stretch=0; p.turnTimer=0; p._renderTilt=0;
   p.trail=[]; p.scarf=null;
   p.crouchFrame=0;
   p.springOriginY=null;
@@ -224,7 +226,17 @@ function updatePlayer(p, ctrls){
   const pTag = p.isP2 ? 'p2' : 'p1';
   if(Controls.isPressed(pTag, 'left', keys)) moveDir = -1;
   if(Controls.isPressed(pTag, 'right', keys)) moveDir = 1;
-  if(moveDir !== 0) p.facing = moveDir;
+  if(p.turnTimer > 0) p.turnTimer--;
+  if(moveDir !== 0){
+    if(p.grounded && p.facing !== moveDir && Math.abs(p.vx) > 0.65 && !p.crouching){
+      p.turnTimer = 5;
+      for(let i=0;i<2;i++){
+        spawnParticle(p.x + (moveDir > 0 ? p.w - 2 : 2), p.y + p.h - 1, '#c9b8a0',
+          {spread:0.9, life:12, size:1, gravity:0.06, upward:0.45});
+      }
+    }
+    p.facing = moveDir;
+  }
 
   // P04 — Agacharse con 'down' o 'crouch' a cualquier velocidad terrestre; permite desplazarse lento
   const crouchHeld = Controls.isPressed(pTag, 'down', keys) || Controls.isPressed(pTag, 'crouch', keys);
@@ -587,20 +599,24 @@ function updatePlayer(p, ctrls){
   }
   updateTileInteractions(p);   // v7.0: resortes, cristales, botones, interruptores
 
-  // v4.0: aterrizaje con squash + polvo (intensidad según velocidad de caída)
-  if(!wasGrounded && p.grounded && vyBefore > 4){
-    p.squash = Math.min(1, vyBefore / 11);
-    const n = Math.min(10, Math.ceil(vyBefore * 0.9));
+  // v4.0: aterrizaje con squash + polvo (intensidad proporcional a velocidad de caída)
+  if(!wasGrounded && p.grounded && vyBefore > 2.4){
+    p.squash = Math.min(0.95, Math.max(0.22, (vyBefore - 1.4) / 10));
+    const n = vyBefore > 4 ? Math.min(10, Math.ceil(vyBefore * 0.9)) : 3;
     for(let i=0;i<n;i++){
-      spawnParticle(p.x + p.w/2 + (Math.random()-0.5)*p.w*1.6, p.y + p.h,
-        Math.random() < 0.5 ? info.glow : '#c9b8a0',
-        {spread:1.7, life:16+Math.random()*8, size:2, gravity:0.14, upward:0.5});
+      spawnParticle(p.x + p.w/2 + (Math.random()-0.5)*p.w*1.5, p.y + p.h,
+        Math.random() < 0.45 ? info.glow : '#c9b8a0',
+        {spread:1.5, life:14+Math.random()*8, size:vyBefore > 4 ? 2 : 1, gravity:0.14, upward:0.45});
     }
   }
-  // v4.0: polvo al correr
-  if(p.grounded && Math.abs(p.vx) > 3 && Game.time % 8 === 0){
+  // v4.0: polvo rítmico al correr y frenar en seco
+  const isBrakingGround = p.grounded && Math.abs(p.vx) > 1.7 && ((p.facing < 0 && p.vx > 0.8) || (p.facing > 0 && p.vx < -0.8));
+  if(isBrakingGround && Game.time % 4 === 0){
+    spawnParticle(p.x + (p.vx > 0 ? p.w - 1 : 1), p.y + p.h - 1, '#d8c8b0',
+      {spread:1.1, life:14, size:2, gravity:0.08, upward:0.55});
+  } else if(p.grounded && Math.abs(p.vx) > 2.4 && Game.time % 10 === 0){
     spawnParticle(p.x + (p.vx > 0 ? 2 : p.w - 2), p.y + p.h - 1, '#c9b8a0',
-      {spread:0.8, life:14, size:1, gravity:0.05, upward:0.6});
+      {spread:0.75, life:13, size:1, gravity:0.05, upward:0.5});
   }
   // v4.0: chispas al deslizarse por pared
   if(p.wallSliding && Game.time % 4 === 0){
@@ -776,9 +792,13 @@ function updatePlayer(p, ctrls){
         spawnFloatingText(p.x + p.w/2, p.y - 4, '+1', '#ffd27a',
           {vy:-0.5, life:32, size:10, weight:'bold'});
       }
-      // Logros
+      // Logros y microescena no intrusiva de recogida de fragmento
       if(Game.stats.fragments === 1) unlockAchievement('first_fragment');
-      if(!p.isP2) showToast('FRAGMENTO RECUPERADO', Game.fragmentsCollected >= Game.fragmentsTotal ? 'Has recuperado el último fragmento. La puerta se abre.' : 'Un fragmento de memoria vuelve a ti. Nara se reconstruye.');
+      if(typeof CinematicDirector !== 'undefined'){
+        CinematicDirector.triggerFragmentMicro(f.x, f.y, Game.fragmentsCollected, Game.fragmentsTotal, Game.levelKey);
+      } else if(!p.isP2){
+        showToast('FRAGMENTO RECUPERADO', Game.fragmentsCollected >= Game.fragmentsTotal ? 'Has recuperado el último fragmento. La puerta se abre.' : 'Un fragmento de memoria vuelve a ti. Nara se reconstruye.');
+      }
       // Desbloquear accesorios cada 10 fragmentos
       if(Game.totalFragments % 10 === 0){
         unlockRandomAccessory();
@@ -859,10 +879,15 @@ function updatePlayer(p, ctrls){
   p.animTime++;
   if(p.hurtTimer > 0) p.hurtTimer--;
   if(p.noCut > 0) p.noCut--;
-  // v4.0: acumulador del ciclo de carrera (los pasos siguen la velocidad real)
-  if(p.grounded && Math.abs(p.vx) > 0.4) p.runCycle += Math.abs(p.vx)*0.55;
+  // Cadencia calibrada para ciclo contralateral de 6 frames (walk nítido + run atlético sin borroneo)
+  if(p.grounded && Math.abs(p.vx) > 0.35){
+    const spd = Math.abs(p.vx);
+    p.runCycle += (spd > 2.2) ? (0.55 + spd * 0.24) : Math.max(0.75, spd * 0.55);
+  } else if(p.grounded){
+    p.runCycle = 0;
+  }
   // v4.0: decaimiento de squash/stretch
-  p.squash *= 0.82; p.stretch *= 0.86;
+  p.squash *= 0.80; p.stretch *= 0.85;
   if(p.squash < 0.02) p.squash = 0;
   if(p.stretch < 0.02) p.stretch = 0;
   // Máquina de estados visual única y excluyente (sin colisión entre float / walk / fall)
@@ -881,17 +906,23 @@ function updatePlayer(p, ctrls){
     // Sumergida en agua sin Calma: estado estable 'swim' sin parpadear con walk/idle
     nextState = 'swim';
   }
-  else if(!p.grounded) nextState = p.vy < 0 ? (p.usedDoubleJump ? 'djump' : 'jump') : (p.wallSliding ? 'wall' : 'fall');
+  else if(!p.grounded){
+    if(p.wallSliding) nextState = 'wall';
+    else if(p.vy < -2.2) nextState = p.usedDoubleJump ? 'djump' : 'jump';
+    else if(p.vy <= 1.2) nextState = 'ascend';
+    else nextState = 'fall';
+  }
   else if(p.squash > 0.14) nextState = 'land';
   else if(Math.abs(p.vx) > 1.7 && ((p.facing < 0 && p.vx > 0.8) || (p.facing > 0 && p.vx < -0.8))) nextState = 'brake';
+  else if(p.turnTimer > 0 && Math.abs(p.vx) <= 1.7) nextState = 'turn';
   else if(Math.abs(p.vx) > 2.2) nextState = 'run';
-  else if(Math.abs(p.vx) > 0.4) nextState = 'walk';
+  else if(Math.abs(p.vx) > 0.35) nextState = 'walk';
   else nextState = 'idle';
 
   // No reiniciar el contador de animación si el estado continúa siendo el mismo
   if(nextState !== p.prevVisualState){
     p.prevVisualState = nextState;
-    if(nextState === 'jump' || nextState === 'djump' || nextState === 'land' || nextState === 'hurt'){
+    if(nextState === 'jump' || nextState === 'djump' || nextState === 'land' || nextState === 'hurt' || nextState === 'turn' || nextState === 'brake'){
       p.animTime = 0;
     }
   }

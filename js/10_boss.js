@@ -289,9 +289,15 @@ function startFinalResonance(){
 
 // Cerebro del jefe: mueve según su tipo, avanza ataques, controla colisiones de TODAS sus mecánicas, la invulnerabilidad y las transiciones de fase.
 function updateBoss(){
-  // tras morir: solo deja que proyectiles/ondas se apaguen
+  // tras morir: deja que proyectiles se apaguen y lanza el Outro cinematográfico del jefe
   if(!Boss.alive){
-    if(Boss.defeatTimer>0) Boss.defeatTimer--;
+    if(Boss.defeatTimer>0){
+      Boss.defeatTimer--;
+      if(Boss.defeatTimer === 0 && !Boss._outroPlayed && typeof CinematicDirector !== 'undefined'){
+        Boss._outroPlayed = true;
+        CinematicDirector.startBossOutro(Boss.type, Game.levelKey, Boss.x, Boss.y, Boss.w, Boss.h);
+      }
+    }
     for(let i=Boss.projectiles.length-1;i>=0;i--){
       Boss.projectiles[i].life--;
       if(Boss.projectiles[i].life <= 0) Boss.projectiles.splice(i,1);
@@ -316,12 +322,33 @@ function updateBoss(){
     }
   }
 
-  // QTE de resonancia en quiebre a última fase (breve ventana activa sin bloquear combate largo)
+  // QTE de resonancia en quiebre a última fase de L12 (con accesibilidad y pausa ante pérdida de foco)
   if(Boss.qte && Boss.qte.active){
-    Boss.qte.t++;
-    if(Boss.qte.t >= Boss.qte.maxT){
-      Boss.qte.active = false;
-      Boss.qte.resolved = true;
+    const focusPaused = (typeof CinematicDirector !== 'undefined' && CinematicDirector.isPausedByFocus());
+    if(!focusPaused){
+      Boss.qte.t++;
+      if(Boss.qte.mode === 'auto' && Boss.qte.t >= Math.floor(Boss.qte.maxT * 0.58)){
+        triggerBossQTE(true);
+      } else if(Boss.qte.mode === 'hold'){
+        const interactHeld = (typeof Controls !== 'undefined' && typeof Controls.isPressed === 'function' && Controls.isPressed('p1', 'interact', keys))
+          || (typeof CinematicDirector !== 'undefined' && CinematicDirector._gamepadPrevBtn);
+        if(interactHeld){
+          Boss.qte.holdProgress = (Boss.qte.holdProgress || 0) + 1;
+          if(Boss.qte.holdProgress >= (Boss.qte.holdGoal || 38)){
+            triggerBossQTE(true);
+          }
+        } else if(Boss.qte.holdProgress > 0){
+          Boss.qte.holdProgress = Math.max(0, Boss.qte.holdProgress - 0.5);
+        }
+      }
+      if(Boss.qte && Boss.qte.active && Boss.qte.t >= Boss.qte.maxT){
+        Boss.qte.active = false;
+        Boss.qte.resolved = true;
+        Boss.qte.success = false;
+        Boss.state = 'recover';
+        Boss.stateT = 0;
+        showToast('ECO DISPERSADO', 'La Voz retoma el pulso. Sigue adelante.');
+      }
     }
   }
   if(Boss.qte && Boss.qte.flash > 0) Boss.qte.flash--;
@@ -648,11 +675,17 @@ function updateBoss(){
   }
 }
 
-// Respuesta interactiva al QTE de resonancia del jefe ([E] o clic sobre el aviso)
-function triggerBossQTE(){
+// Respuesta interactiva al QTE de resonancia del jefe (tecla reasignable, mando, clic o asistencia)
+function triggerBossQTE(forceSuccess = false){
   if(!Boss.alive || !Boss.qte || !Boss.qte.active) return false;
+  if(Boss.qte.mode === 'hold' && !forceSuccess){
+    // En modo mantener, un toque inicial suma impulso en lugar de fallar instantáneamente
+    Boss.qte.holdProgress = (Boss.qte.holdProgress || 0) + 10;
+    if(Boss.qte.holdProgress < (Boss.qte.holdGoal || 38)) return true;
+    forceSuccess = true;
+  }
   const k = Boss.qte.t / Boss.qte.maxT;
-  const perfect = k >= Boss.qte.hitStart && k <= Boss.qte.hitEnd;
+  const perfect = forceSuccess || (k >= Boss.qte.hitStart && k <= Boss.qte.hitEnd);
   Boss.qte.active = false;
   Boss.qte.resolved = true;
   Boss.qte.success = perfect;
@@ -705,8 +738,18 @@ function bossPhaseDown(p, maxPh, nextPhase){
       triggerImpactRing(Boss.x+Boss.w/2, Boss.y+Boss.h/2, info.glow, {r0:14, r1:62, life:24, essential:true});
     }
     if(Boss.type === 'final' && Boss.phase === maxPh){
-      Boss.qte = { active:true, t:0, maxT:145, hitStart:0.38, hitEnd:0.76, resolved:false, success:false, flash:0 };
-      if(!p.isP2) showToast('FASE FINAL · RESONANCIA', 'Pulsa [E] cuando el anillo dorado cierre sobre el núcleo.');
+      const qMode = (Game.settings && Game.settings.qteMode) || 'normal';
+      const maxT = qMode === 'extended' || qMode === 'hold' ? 240 : (qMode === 'auto' ? 115 : 165);
+      const hitStart = qMode === 'extended' ? 0.22 : 0.34;
+      const hitEnd = qMode === 'extended' ? 0.88 : 0.78;
+      Boss.qte = { active:true, mode:qMode, t:0, maxT, hitStart, hitEnd, holdProgress:0, holdGoal:38, resolved:false, success:false, flash:0 };
+      const keyLbl = (typeof CinematicDirector !== 'undefined') ? CinematicDirector.getInteractPrompt() : 'E';
+      if(!p.isP2){
+        const msg = qMode === 'hold'
+          ? 'Mantén [' + keyLbl + '] para sincronizar la resonancia.'
+          : (qMode === 'auto' ? 'Sintonizando frecuencia automáticamente…' : 'Pulsa [' + keyLbl + '] cuando el marco dorado cierre sobre el núcleo.');
+        showToast('CLÍMAX · RESONANCIA', msg);
+      }
     } else if(!p.isP2){
       showToast('FASE '+Boss.phase, 'El eco cambia de ritmo y de patrón.');
     }
@@ -718,11 +761,11 @@ function bossPhaseDown(p, maxPh, nextPhase){
     Boss.alive = false;
     Boss.hp = 0;
     Boss.qte = null;
+    Boss._outroPlayed = false;
     Boss.lightningTells = [];
     Boss.state = 'defeat';
-    // Todos los jefes dejan ver su disolución. Antes solo Eco Menor tenía
-    // tiempo de salida y los otros desaparecían en el mismo frame.
-    Boss.defeatTimer = Boss.type === 'final' ? 150 : 100;
+    // Breve disolución en vivo antes de iniciar el Outro cinematográfico del jefe
+    Boss.defeatTimer = Boss.type === 'final' ? 68 : 54;
     Audio.sfx('bossPhase');
     if(Game.settings && Game.settings.shakeAmount > 0){
       Game.camera.shake = Math.max(Game.camera.shake || 0, 20 * Game.settings.shakeAmount);

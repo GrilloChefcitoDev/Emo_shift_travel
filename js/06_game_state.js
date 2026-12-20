@@ -42,7 +42,7 @@ const Game = {
   _completingLevel: false,
   memoryPoints: 0,
   totalFragments: 0,
-  settings: { musicVol:0.5, sfxVol:0.8, shakeAmount:0.8, assistJump:0, showFps:false, reduceFx:false, debugMode:false, textSpeed:'normal', softenIntenseScenes:false, skipSeenCinematics:false },
+  settings: { musicVol:0.5, sfxVol:0.8, shakeAmount:0.8, assistJump:0, showFps:false, reduceFx:false, debugMode:false, textSpeed:'normal', qteMode:'normal', softenIntenseScenes:false, skipSeenCinematics:false },
   accessory: { outfit:'standard', scarf:'default', hat:'none', back:'backpack' },
   unlockedAccessories: { outfit:['standard'], scarf:['default'], hat:['none','cap'], back:['none','backpack'] },
   upgrades: { dashRange:0, doubleJump:0, slowFall:0, revealRadius:0, maxHp:0, cooldown:0 },
@@ -215,6 +215,7 @@ function loadGameSave(){
       if(typeof s.reduceFx === 'boolean') Game.settings.reduceFx = s.reduceFx;
       if(typeof s.debugMode === 'boolean') Game.settings.debugMode = s.debugMode;
       if(['slow','normal','fast'].includes(s.textSpeed)) Game.settings.textSpeed = s.textSpeed;
+      if(['normal','extended','hold','auto'].includes(s.qteMode)) Game.settings.qteMode = s.qteMode;
       if(typeof s.softenIntenseScenes === 'boolean') Game.settings.softenIntenseScenes = s.softenIntenseScenes;
       if(typeof s.skipSeenCinematics === 'boolean') Game.settings.skipSeenCinematics = s.skipSeenCinematics;
     }
@@ -572,7 +573,7 @@ function resetAllProgress(){
   Game.stats = { deaths:0, fragments:0, startTime:0, levelsCompleted:0, bossesDefeated:0 };
   Game.accessory = { outfit:'standard', scarf:'default', hat:'none' };
   Game.unlockedAccessories = { outfit:['standard'], scarf:['default'], hat:['none','cap'] };
-  Game.settings = { musicVol:0.5, sfxVol:0.8, shakeAmount:0.8, assistJump:0, showFps:false, reduceFx:false, debugMode:false, textSpeed:1 };
+  Game.settings = { musicVol:0.5, sfxVol:0.8, shakeAmount:0.8, assistJump:0, showFps:false, reduceFx:false, debugMode:false, textSpeed:'normal', qteMode:'normal', softenIntenseScenes:false, skipSeenCinematics:false };
 }
 
 function recordNarrativeLog(speaker, text, tag){

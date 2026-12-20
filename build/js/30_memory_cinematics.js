@@ -39,7 +39,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#0E1018',
     emotion: 'neutral',
-    text: 'Los auriculares laten en la oscuridad. La cinta que Tomás puso junto a mi cama abre El Andén Cero: un umbral hecho con todo lo que recuerdo y lo que aún no me atrevo a mirar.',
+    text: 'Los auriculares laten en la sala de espera. La cinta vieja que traje al hospital abre El Andén Cero: un umbral hecho con todo lo que recuerdo y lo que aún no me atrevo a mirar.',
     duration: 700,
   },
   L2: {
@@ -143,7 +143,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#181C12',
     emotion: 'alegria',
-    text: 'A lo lejos, entre las nubes, la melodía de la cinta vuelve a sonar nítida. Mientras Tomás espera junto a mi cama en el hospital, todavía puedo elegir volver a escucharlo.',
+    text: 'A lo lejos, entre las nubes, la melodía de la cinta vuelve a sonar nítida. Mientras Tomás recibe atención en el hospital, todavía puedo reunir valor para hablar con él.',
     duration: 700,
   },
   L15: {
@@ -183,7 +183,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'nara',
     bg: '#211517',
     emotion: 'calma',
-    text: 'Un paso a la vez. No tuve la culpa del accidente ni de los silencios de casa; afrontar el pasado no significa cargar sola con todo lo que dolió.',
+    text: 'Un paso a la vez. No tuve la culpa de la crisis ni de los silencios de casa; afrontar el pasado no significa cargar sola con todo lo que dolió.',
     duration: 750,
   },
   L20: {
@@ -191,7 +191,7 @@ const MEMORIES_BY_LEVEL = {
     character: 'shadow',
     bg: '#172127',
     emotion: 'calma',
-    text: 'El pulso regular de un monitor se mezcla con el zumbido de una máquina de café. Afuera, Tomás sostiene mis auriculares y espera sin rendirse.',
+    text: 'El reloj del pasillo se mezcla con el zumbido de una máquina de café. Afuera, espero noticias de Tomás sosteniendo nuestra cinta sin rendirme.',
     duration: 750,
   },
   L21: {
@@ -524,6 +524,14 @@ function showMemoryCinematic(levelKey, callback, awardsMemory){
   _memoryCineLevelKey = levelKey;
   _memoryCineCallback = callback;
   _memoryCineAwardsMemory = !!awardsMemory;
+  // Guardado transaccional inmediato: cerrar la pestaña a mitad de escena nunca borra un recuerdo recuperado.
+  if(_memoryCineAwardsMemory){
+    if(!Game.unlockedMemories) Game.unlockedMemories = {};
+    if(!Game.unlockedMemories[levelKey]){
+      Game.unlockedMemories[levelKey] = true;
+      if(typeof saveGame === 'function') saveGame();
+    }
+  }
   // Evita que el aviso de nivel completado quede encima de la escena.
   if(typeof clearToasts === 'function') clearToasts();
   // Cambiar estado del juego: pausa el mundo durante la escena
@@ -554,6 +562,7 @@ function showMemoryCinematic(levelKey, callback, awardsMemory){
 // Avanza la cinemática de recuerdo un frame. Llamado desde fixedUpdate.
 function updateMemoryCinematic(){
   if(!_memoryCineActive) return;
+  if(typeof CinematicDirector !== 'undefined' && CinematicDirector.isPausedByFocus()) return;
   _memoryCineFrame++;
   // Repintar la escena (el render() de 14_render.js lo dibuja en
   // state 'memoryCinematic')
@@ -647,29 +656,50 @@ function drawMemoryCinematic(){
   drawNara(ctx2,naraX,floorY-26*1.9,listening,t,data.emotion,1,alpha,1.9,Game.accessory,null);
   const sharedMoment = ['L4','L20','L2','L15','L17','L18','L21'].includes(_memoryCineLevelKey);
   if(data.character==='shadow' || sharedMoment){
-    const brotherAnim=beat<.16?'appear':(beat>.48&&beat<.72?'walk':'idle');
-    drawShadowBrother(ctx2,brotherX-12,floorY-45,brotherAnim,t,1,alpha,1.5,null);
+    const tomasPose = beat < .20 ? 'point' : (beat > .32 && beat < .68 ? 'talk' : (beat > .78 ? 'listen' : 'idle'));
+    if(typeof NPCRework !== 'undefined'){
+      ctx2.save();
+      ctx2.globalAlpha = alpha;
+      NPCRework.drawNPC(ctx2, 'tomas', brotherX, floorY, -1, t, data.emotion, 1.9, tomasPose);
+      ctx2.restore();
+    } else if(typeof drawShadowBrother === 'function'){
+      const brotherAnim=beat<.16?'appear':(beat>.48&&beat<.72?'walk':'idle');
+      drawShadowBrother(ctx2,brotherX-12,floorY-45,brotherAnim,t,1,alpha,1.5,null);
+    }
   } else if(data.character==='nara' || data.character==='none'){
     // El recuerdo muestra solo a Nara; no se añade otro personaje por defecto.
   } else {
-    // En los recuerdos de jefe se reutiliza su sprite real, no un círculo
-    // genérico. El personaje del jugador queda fuera de este cambio.
+    // En los recuerdos de jefe se reutiliza su sprite real v2 128x128
     const level = LEVELS[_memoryCineLevelKey];
     const bossType = level && level.bossType;
     if(bossType && typeof BOSS_PX_SPRITES !== 'undefined'){
       const frame = Math.floor(t / 14) % (bossType === 'espejo' ? 5 : 3);
-      const sprite = BOSS_PX_SPRITES.get(bossType, 'west', frame, data.emotion, t%180<120?'idle':'attack');
+      const sprite = BOSS_PX_SPRITES.get(bossType, 'west', frame, data.emotion, t%180<120?'idle':'prepare');
       if(sprite){
         ctx2.save();
-        ctx2.shadowColor = info.glow;
-        ctx2.shadowBlur = 0;
+        ctx2.imageSmoothingEnabled = false;
         ctx2.globalAlpha = alpha * 0.95;
-        const s=2.7;
-        ctx2.drawImage(sprite, W*.68 - sprite.width*s/2,
-          floorY-sprite.height*s, sprite.width*s, sprite.height*s);
+        const dh = 144, dw = Math.round(dh * (sprite.width / Math.max(1, sprite.height)));
+        ctx2.drawImage(sprite, Math.round(W*.68 - dw/2), Math.round(floorY - dh), dw, dh);
         ctx2.restore();
       }
     }
+  }
+
+  // Fase de ensamblaje de fragmentos (0..78): piezas luminosas convergen en un sello de casete
+  if(t < 78){
+    const fk = memoryEase01(t / 68);
+    const fcx = W / 2, fcy = 128;
+    const fCols = ['#e6c268', '#7ec4cf', '#c5a8f0', '#f4e8d0'];
+    ctx2.save();
+    for(let i = 0; i < 6; i++){
+      const a = (i / 6) * Math.PI * 2 + (1 - fk) * 2.2;
+      const dist = (1 - fk) * 84;
+      ctx2.globalAlpha = Math.sin(Math.min(1, t / 78) * Math.PI) * 0.9;
+      ctx2.fillStyle = fCols[i % fCols.length];
+      ctx2.fillRect(Math.round(fcx + Math.cos(a) * dist - 4), Math.round(fcy + Math.sin(a) * dist * 0.55 - 3), 8, 6);
+    }
+    ctx2.restore();
   }
 
   // Título del recuerdo (arriba)
@@ -677,23 +707,25 @@ function drawMemoryCinematic(){
   ctx2.font = '14px Silkscreen';
   ctx2.textAlign = 'center';
   ctx2.textBaseline = 'top';
-  ctx2.fillText('· ' + data.title + ' ·', W/2, 54);
+  ctx2.fillText('· ' + data.title + ' ·', W/2, 48);
   ctx2.font = '9px Silkscreen';
   ctx2.fillStyle = 'rgba(232,221,196,' + (alpha * 0.65) + ')';
-  ctx2.fillText(_memoryCineAwardsMemory ? 'RECUERDO RECUPERADO' : 'ECO DE LA ESTACIÓN', W/2, 74);
+  ctx2.fillText(_memoryCineAwardsMemory ? 'RECUERDO RECONSTRUIDO' : 'ECO DE LA ESTACIÓN', W/2, 68);
 
-  // Texto del recuerdo con máquina de escribir suave
-  const textStart = 95;
-  const textAlpha = t > textStart ? Math.min(1, (t - textStart) / 34) * alpha : 0;
+  // Texto del recuerdo con máquina de escribir respetando velocidad de texto + retrato 96x96
+  const textStart = 88;
+  const textAlpha = t > textStart ? Math.min(1, (t - textStart) / 30) * alpha : 0;
+  const spd = (Game.settings && Game.settings.textSpeed) || 'normal';
+  const memCpf = spd === 'slow' ? 0.72 : (spd === 'fast' ? 2.2 : 1.2);
   if(textAlpha > 0){
-    const revealed = Math.min(data.text.length, Math.max(1, Math.floor((t - textStart) * 1.15)));
+    const revealed = Math.min(data.text.length, Math.max(1, Math.floor((t - textStart) * memCpf)));
     const shown = data.text.slice(0, revealed);
     ctx2.globalAlpha = textAlpha;
     ctx2.fillStyle = '#E8DDC4';
-    ctx2.font = '13px Silkscreen';
-    ctx2.textAlign = 'center';
+    ctx2.font = '12px Silkscreen';
+    ctx2.textAlign = 'left';
     ctx2.textBaseline = 'middle';
-    const maxTextW=Math.min(W*.72,700), words=shown.split(/\s+/), lines=[];
+    const maxTextW=Math.min(W*.62,600), words=shown.split(/\s+/), lines=[];
     let cur='';
     for(const word of words){
       const candidate=cur?cur+' '+word:word;
@@ -709,22 +741,39 @@ function drawMemoryCinematic(){
       else fc=cand;
     }
     if(fc) fullLines.push(fc);
-    const lineH=19, contentW=Math.max(...fullLines.map(line=>ctx2.measureText(line).width));
-    const panelW=Math.min(W*.78,contentW+40), panelH=fullLines.length*lineH+18;
-    const panelX=(W-panelW)/2, panelY=H*.85-panelH/2;
+    const lineH=18, contentW=Math.max(320, ...fullLines.map(line=>ctx2.measureText(line).width));
+    const portSize = 62;
+    const panelW=Math.min(W*.84, contentW + portSize + 52), panelH=Math.max(portSize + 16, fullLines.length*lineH + 22);
+    const panelX=Math.round((W-panelW)/2), panelY=Math.round(H*.85-panelH/2);
     const startY=panelY+panelH/2-(fullLines.length-1)*lineH/2;
-    ctx2.globalAlpha=textAlpha*.90;
+    ctx2.globalAlpha=textAlpha*.92;
     ctx2.fillStyle='#10171b';ctx2.fillRect(panelX,panelY,panelW,panelH);
     ctx2.strokeStyle='#4b545a';ctx2.lineWidth=1;ctx2.strokeRect(panelX,panelY,panelW,panelH);
-    ctx2.fillStyle=info.glow||'#c98263';ctx2.fillRect(panelX,panelY,22,2);
+    ctx2.fillStyle=info.glow||'#c98263';ctx2.fillRect(panelX,panelY,26,2);
+    // Retrato unificado del protagonista del recuerdo
+    if(typeof UnifiedPortraits !== 'undefined'){
+      const pSpeaker = data.character === 'shadow' ? 'PROYECCIÓN DE TOMÁS'
+        : (data.character === 'eco_menor' ? 'ECO MENOR'
+        : (data.character === 'guardian' ? 'GUARDIÁN'
+        : (data.character === 'espejo' ? 'ESPEJO ROTO'
+        : (data.character === 'voz' ? 'LA VOZ' : 'NARA'))));
+      const pk = UnifiedPortraits.resolveKey(pSpeaker, data.text);
+      const pImg = pk ? UnifiedPortraits.getImage(pk) : null;
+      if(pImg){
+        ctx2.imageSmoothingEnabled = false;
+        ctx2.globalAlpha = textAlpha;
+        ctx2.drawImage(pImg, panelX + 10, Math.round(panelY + (panelH - portSize)/2), portSize, portSize);
+      }
+    }
     ctx2.globalAlpha = textAlpha;
+    const textX = panelX + portSize + 24;
     for(let i = 0; i < lines.length; i++){
-      ctx2.fillText(lines[i], W/2, startY + i * lineH + (1-textAlpha)*4);
+      ctx2.fillText(lines[i], textX, startY + i * lineH + (1-textAlpha)*4);
     }
     ctx2.globalAlpha = 1;
   }
 
-  // Barra de progreso inferior y guía de teclas
+  // Barra de progreso inferior y guía de teclas dinámica
   const barW = 160, barX = 18, barY = H - 18;
   ctx2.globalAlpha = alpha * 0.85;
   ctx2.fillStyle = '#222e31';
@@ -737,6 +786,7 @@ function drawMemoryCinematic(){
   ctx2.font = '9px Silkscreen';
   ctx2.textAlign = 'right';
   ctx2.textBaseline = 'bottom';
-  ctx2.fillText('[ESPACIO] AVANZAR · [ESC] SALTAR', W - 18, H - 10);
+  const advKey = (typeof CinematicDirector !== 'undefined') ? CinematicDirector.getAdvancePrompt() : 'ESPACIO';
+  ctx2.fillText('[' + advKey + '] AVANZAR · [ESC] SALTAR', W - 18, H - 10);
   ctx2.globalAlpha = 1;
 }

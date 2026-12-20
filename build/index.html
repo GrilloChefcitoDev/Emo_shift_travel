@@ -193,6 +193,7 @@
       <div class="opt-row"><label for="shakeAmount">Intensidad sacudida<div class="opt-help">Ajusta cuánto tiembla la pantalla en explosiones e impactos (0% = sin sacudida)</div></label><div class="opt-control"><input type="range" id="shakeAmount" min="0" max="150" step="1" value="80"><span class="val" id="shakeAmountVal">80%</span></div></div>
       <div class="opt-row"><label>Asistencia salto<div class="opt-help">Extiende coyote time + buffer (más perdón al saltar)</div></label><div class="opt-control"><input type="range" id="assistJump" min="0" max="100" value="0"><span class="val" id="assistJumpVal">0</span></div></div>
       <div class="opt-row"><label>Velocidad de texto<div class="opt-help">Ritmo de aparición en cinemáticas y diálogos</div></label><div class="opt-control"><select id="textSpeed"><option value="slow">Lento</option><option value="normal">Normal</option><option value="fast">Rápido</option></select></div></div>
+      <div class="opt-row"><label>Accesibilidad QTE (L12)<div class="opt-help">Ajusta el evento del clímax final: ventana amplia, mantener pulsado o asistencia automática</div></label><div class="opt-control"><select id="qteMode"><option value="normal">Estándar</option><option value="extended">Ventana amplia</option><option value="hold">Mantener pulsado</option><option value="auto">Asistencia automática</option></select></div></div>
       <div class="opt-row"><label>Suavizar escenas intensas<div class="opt-help">Atenúa referencias directas en temas sensibles</div></label><div class="opt-control"><select id="softenIntense"><option value="no">No</option><option value="yes">Sí</option></select></div></div>
       <div class="opt-row"><label>Omitir escenas ya vistas<div class="opt-help">Salta automáticamente cinemáticas que ya viste</div></label><div class="opt-control"><select id="skipSeenCin"><option value="no">No</option><option value="yes">Sí</option></select></div></div>
       <div class="opt-row"><label>Mostrar FPS</label><div class="opt-control"><select id="showFps"><option value="no">No</option><option value="yes">Sí</option></select></div></div>
@@ -420,6 +421,7 @@
 <script src="js/43_nara_rework.js"></script>
 <script src="js/44_boss_and_npc_rework.js"></script>
 <script src="js/45_social_world.js"></script>
+<script src="js/46_cinematic_director.js"></script>
 <script src="js/28_boot.js"></script>
 </body>
 </html>

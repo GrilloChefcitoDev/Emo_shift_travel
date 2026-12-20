@@ -1430,35 +1430,68 @@ function drawBoss(){
     }
     ctx.restore();
 
-    // QTE interactivo de resonancia en fase final
+    // QTE interactivo de resonancia en el clímax de L12 (pixel-art casete + tecla/mando dinámico + accesibilidad)
     if(Boss.qte && Boss.qte.active){
-      const k = Boss.qte.t / Boss.qte.maxT;
-      const inSweet = k >= Boss.qte.hitStart && k <= Boss.qte.hitEnd;
-      const sweetR = 34;
-      const curR = 96 - k * 74;
+      const q = Boss.qte;
+      const k = q.t / Math.max(1, q.maxT);
+      const inSweet = (q.mode === 'hold' || q.mode === 'auto') ? true : (k >= q.hitStart && k <= q.hitEnd);
+      const keyLbl = (typeof CinematicDirector !== 'undefined') ? CinematicDirector.getInteractPrompt() : 'E';
+      const qCols = ['#d96b52', '#70b8c4', '#9e84d6', '#e6c268'];
       ctx.save();
-      // Anillo objetivo fijo
-      ctx.strokeStyle = inSweet ? '#d2bd84' : '#718078';
+      ctx.imageSmoothingEnabled = false;
+      // Marco pixel-art armónico que converge sobre La Voz Original (no círculo genérico)
+      const sweetS = 38;
+      const curS = Math.round(92 - k * 66);
+      ctx.strokeStyle = inSweet ? '#e6c268' : '#718078';
       ctx.lineWidth = 2;
-      ctx.globalAlpha = 0.85;
-      ctx.beginPath(); ctx.arc(cx, cy, sweetR, 0, Math.PI*2); ctx.stroke();
-      // Anillo que se contrae
-      ctx.strokeStyle = inSweet ? '#f2ece1' : info.glow;
-      ctx.lineWidth = inSweet ? 3 : 2;
-      ctx.globalAlpha = 0.92;
-      ctx.beginPath(); ctx.arc(cx, cy, Math.max(10, curR), 0, Math.PI*2); ctx.stroke();
-      // Aviso legible al pie de la arena
-      const bw = 274, bh = 28, bx = CFG.VIEW_W/2 - bw/2, by = CFG.VIEW_H - 74;
-      ctx.fillStyle = 'rgba(16,23,27,0.92)';
+      ctx.globalAlpha = 0.9;
+      ctx.strokeRect(Math.round(cx - sweetS), Math.round(cy - sweetS), sweetS * 2, sweetS * 2);
+      // 4 esquinas emocionales del objetivo
+      for(let ci = 0; ci < 4; ci++){
+        const ex = (ci % 2 === 0) ? (cx - sweetS - 3) : (cx + sweetS - 3);
+        const ey = (ci < 2) ? (cy - sweetS - 3) : (cy + sweetS - 3);
+        ctx.fillStyle = qCols[ci];
+        ctx.fillRect(Math.round(ex), Math.round(ey), 6, 6);
+      }
+      if(q.mode !== 'hold'){
+        ctx.strokeStyle = inSweet ? '#fff5dc' : '#c9a45c';
+        ctx.lineWidth = inSweet ? 3 : 2;
+        ctx.strokeRect(Math.round(cx - Math.max(14, curS)), Math.round(cy - Math.max(14, curS)), Math.max(28, curS * 2), Math.max(28, curS * 2));
+      }
+      // Panel inferior pixel-art con forma de onda de casete y barra de carga/ventana
+      const bw = 328, bh = 44, bx = Math.round(CFG.VIEW_W/2 - bw/2), by = CFG.VIEW_H - 86;
+      ctx.fillStyle = 'rgba(11, 16, 23, 0.94)';
       ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeStyle = inSweet ? '#d2bd84' : '#586268';
+      ctx.strokeStyle = inSweet ? '#e6c268' : '#586268';
       ctx.lineWidth = 2;
       ctx.strokeRect(bx, by, bw, bh);
-      ctx.fillStyle = inSweet ? '#d2bd84' : '#f2ece1';
-      ctx.font = 'bold 11px Silkscreen';
-      ctx.textAlign = 'center';
+      // Mini-casete vibrante a la izquierda
+      ctx.fillStyle = '#c9a45c'; ctx.fillRect(bx + 10, by + 12, 22, 16);
+      ctx.fillStyle = '#141824'; ctx.fillRect(bx + 13, by + 16, 6, 6); ctx.fillRect(bx + 23, by + 16, 6, 6);
+      // Barra de ritmo / carga debajo del texto
+      const trX = bx + 42, trY = by + 29, trW = bw - 54, trH = 7;
+      ctx.fillStyle = '#1f2933'; ctx.fillRect(trX, trY, trW, trH);
+      if(q.mode === 'hold'){
+        const fillK = Math.min(1, (q.holdProgress || 0) / Math.max(1, q.holdGoal || 38));
+        ctx.fillStyle = '#70b8c4'; ctx.fillRect(trX, trY, Math.round(trW * fillK), trH);
+        ctx.fillStyle = '#f5e8c8'; ctx.fillRect(trX + Math.round(trW * fillK) - 2, trY - 1, 4, trH + 2);
+      } else {
+        const swX = Math.round(trX + trW * q.hitStart);
+        const swW = Math.max(10, Math.round(trW * (q.hitEnd - q.hitStart)));
+        ctx.fillStyle = '#d9b560'; ctx.fillRect(swX, trY, swW, trH);
+        const curX = Math.round(trX + trW * Math.min(1, k));
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(curX - 2, trY - 2, 4, trH + 4);
+      }
+      ctx.fillStyle = inSweet ? '#f5d98a' : '#f2ece1';
+      ctx.font = 'bold 10px Silkscreen, monospace';
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(inSweet ? '¡AHORA! PULSA [E] · RESONANCIA' : 'PULSA [E] AL CERRAR EL ANILLO', CFG.VIEW_W/2, by + bh/2);
+      const label = q.mode === 'hold'
+        ? `MANTÉN [${keyLbl}] · SINCRONIZANDO CINTA`
+        : (q.mode === 'auto'
+          ? 'RESONANCIA AUTOMÁTICA · SINTONIZANDO...'
+          : (inSweet ? `¡AHORA! PULSA [${keyLbl}] · RESONANCIA` : `PULSA [${keyLbl}] EN LA ZONA DORADA`));
+      ctx.fillText(label, trX, by + 15);
       ctx.restore();
     }
 
@@ -1846,11 +1879,17 @@ function drawPlayer(p){
     const activeFlashColor = (p.hitFlash % 2 === 1 && p.hitFlashSecondaryColor)
       ? p.hitFlashSecondaryColor
       : (p.hitFlashColor || '#fff5dc');
+    const targetTilt = p.state === 'run'   ? Math.max(-0.10, Math.min(0.10, p.vx * 0.024))
+                     : p.state === 'walk'  ? Math.max(-0.04, Math.min(0.04, p.vx * 0.014))
+                     : p.state === 'dash'  ? p.facing * 0.09
+                     : p.state === 'brake' ? -Math.sign(p.vx || p.facing) * 0.08
+                     : (!p.grounded && !p.wallSliding && !p.waterFloating) ? Math.max(-0.07, Math.min(0.07, p.vx * 0.016))
+                     : 0;
+    p._renderTilt = (p._renderTilt || 0) + (targetTilt - (p._renderTilt || 0)) * 0.28;
     const fx = {
       squash: p.squash || 0,
       stretch: p.stretch || 0,
-      tilt: p.state==='run' ? Math.max(-0.12, Math.min(0.12, p.vx*0.028))
-          : (p.state==='dash' ? p.facing*0.08 : 0),
+      tilt: Math.abs(p._renderTilt) < 0.002 ? 0 : p._renderTilt,
       bob: 0,
       hitFlashColor: isHitFlashing ? activeFlashColor : null,
       hitFlashAlpha: isHitFlashing ? Math.min(0.92, 0.48 + (p.hitFlash / 10) * 0.44) : 0,
@@ -1987,6 +2026,23 @@ function render(){
     if(typeof drawBossIntro === 'function') drawBossIntro(ctx, CFG.VIEW_W, CFG.VIEW_H);
     return;
   }
+  // Outro cinematográfico de jefe: el mundo real se dibuja debajo + letterbox/disolución encima
+  if(Game.state === 'bossOutro'){
+    if(Game.currentLevel){
+      drawBackground();
+      if(typeof drawWeatherParticles === 'function') drawWeatherParticles(ctx, Game.camera.x, Game.camera.y, CFG.VIEW_W, CFG.VIEW_H, 'back');
+      drawTrain();
+      drawTiles();
+      drawGroundDecor();
+      drawGuides();
+      drawFragments();
+      for(const p of getActivePlayers()) drawPlayer(p);
+      drawParticles();
+      if(typeof drawWeatherParticles === 'function') drawWeatherParticles(ctx, Game.camera.x, Game.camera.y, CFG.VIEW_W, CFG.VIEW_H, 'front');
+    }
+    if(typeof CinematicDirector !== 'undefined') CinematicDirector.drawBossOutro(ctx, CFG.VIEW_W, CFG.VIEW_H);
+    return;
+  }
   if(!Game.currentLevel) return;
   const shakeX = Game.camera.shake>0 ? (Math.random()-0.5)*Game.camera.shake : 0;
   const shakeY = Game.camera.shake>0 ? (Math.random()-0.5)*Game.camera.shake : 0;
@@ -2056,6 +2112,8 @@ function render(){
       ctx.fillRect(0,0,CFG.VIEW_W,CFG.VIEW_H);
     }
   }
+  // Microescenas narrativas no bloqueantes (fragmentos y banner de región)
+  if(typeof CinematicDirector !== 'undefined') CinematicDirector.drawMicroOverlays(ctx, CFG.VIEW_W, CFG.VIEW_H);
   // v5.0: panel grande de ayuda del farol-guía más cercano
   drawGuidePanels();
   if(Game.settings.showFps){

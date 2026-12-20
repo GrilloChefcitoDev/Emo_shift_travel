@@ -161,6 +161,16 @@ function drawCreditsBackdrop(nowSec){
     ctx.fillStyle='#b89e61';ctx.fillRect(tx+14+c*40,vy-16,22,8);
     ctx.fillStyle='#182226';ctx.fillRect(tx+16+c*40,vy-14,18,4);
   }
+  // Andén lateral con Nara y Recuerdo de Tomás observando pasar el tren
+  const deckY = vy + 24;
+  ctx.fillStyle = '#18212a'; ctx.fillRect(0, deckY, W, H - deckY);
+  ctx.fillStyle = '#c9a45c'; ctx.fillRect(0, deckY, W, 2);
+  if(typeof drawNara === 'function'){
+    drawNara(ctx, 74, deckY - 36, 'idle', Math.floor(nowSec * 60), 'calma', 1, 0.92, 1.35, Game.accessory, null);
+  }
+  if(typeof NPCRework !== 'undefined'){
+    NPCRework.drawNPC(ctx, 'tomas', 132, deckY, -1, Math.floor(nowSec * 60), 'calma', 1.35, 'idle');
+  }
 }
 function showCreditsScreen(){
   hideAllOverlays();
@@ -192,7 +202,7 @@ function showCreditsScreen(){
   _creditsTimer=setInterval(()=>{
     const now=performance.now(),dt=Math.min(80,now-_creditsLastTime);_creditsLastTime=now;
     if(!screen.classList.contains('show')){stopCreditsRoll();return;}
-    if(_creditsPaused||now<_creditsPauseUntil)return;
+    if(_creditsPaused||document.hidden||now<_creditsPauseUntil)return;
     const max=roll.scrollHeight-roll.clientHeight;
     if(roll.scrollTop<max)roll.scrollTop=Math.min(max,roll.scrollTop+dt*0.022*_creditsSpeed);
   },32);

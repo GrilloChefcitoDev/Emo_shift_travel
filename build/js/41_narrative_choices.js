@@ -1,43 +1,43 @@
 /* ============================================================
    EMO-SHIFT TRAVEL — MÓDULO 41: DECISIONES, INTERLUDIOS Y DIARIO
    ------------------------------------------------------------
-   Canon oficial (Sección 1):
-   • Nara queda en coma tras ser atropellada; Tomás acude al hospital,
-     le coloca auriculares y reproduce una cinta musical infantil.
-   • El Andén Cero es un mundo liminal entre vida y muerte habitado
-     por recuerdos, emociones y almas perdidas.
+   Canon oficial confirmado:
+   • Tomás real está vivo y hospitalizado recibiendo atención profesional
+     tras una crisis que puso su vida en peligro; Nara espera noticias.
+   • El Andén Cero es el mundo interior de Nara; la figura que la acompaña
+     es el Recuerdo de Tomás (proyección subjetiva de memoria).
    • Decisiones con consecuencias reales que moldean diálogos y los
      3 finales jugables (A: Regresar, B: Umbral, C: Frecuencia Verdadera).
    ============================================================ */
 "use strict";
 
-// ---- INTERLUDIOS BREVES DEL HOSPITAL (entre actos) ----
+// ---- INTERLUDIOS BREVES DEL HOSPITAL REAL (entre actos) ----
 const HOSPITAL_INTERLUDES = {
   L3: {
     id: 'after_L3',
-    title: 'INTERLUDIO · HABITACIÓN 304',
+    title: 'INTERLUDIO · SALA DE ESPERA',
     lines: [
-      { speaker:'HOSPITAL', text:'El monitor marca un pulso constante. Afuera llueve despacio sobre el estacionamiento.' },
-      { speaker:'TOMÁS', text:'"Oye, Nara… acabo de acomodar los auriculares. La cinta vieja todavía gira, aunque a veces hace ruido."' },
-      { speaker:'TOMÁS', text:'"No sé si puedes oírme allá adentro. Solo quiero que sepas que no me voy a mover de esta silla."' },
+      { speaker:'NARRADOR', text:'Afuera del Andén Cero llueve despacio sobre el estacionamiento del hospital. Nara sostiene el reproductor tibio entre las manos.' },
+      { speaker:'MAMÁ', text:'"La doctora acaba de pasar, hija. Tomás sigue estable y descansando. Tómate este té caliente antes de volver a escuchar tu cinta."' },
+      { speaker:'NARA', text:'"Gracias, mamá. Cuando cierro los ojos siento que todavía tengo muchas cosas pendientes que ordenar antes de entrar a hablar con él."' },
     ],
   },
   L6: {
     id: 'after_L6',
-    title: 'INTERLUDIO · CARA A',
+    title: 'INTERLUDIO · PASILLO DE LA TARDE',
     lines: [
-      { speaker:'HOSPITAL', text:'La lámpara del pasillo parpadea. Tomás apoya la frente en el borde de la cama.' },
-      { speaker:'TOMÁS', text:'"En casa casi nunca hablábamos de lo que dolía. Creí que aguantar en silencio era protegerte."' },
-      { speaker:'TOMÁS', text:'"Si algún día despiertas, no tienes que fingir que todo estuvo bien. Podemos empezar a hablar de verdad."' },
+      { speaker:'NARRADOR', text:'La lámpara del pasillo parpadea suave. Nara apoya la espalda contra la pared fría mientras la cara A de la cinta se detiene con un clic.' },
+      { speaker:'NARA', text:'"En casa casi nunca preguntábamos cómo estaba el otro. Creíamos que aguantar en silencio era protegerse."' },
+      { speaker:'NARA', text:'"Aquí en el hospital nadie me obliga a fingir que todo estuvo bien. Puedo dar la vuelta al casete y seguir buscando mi propia respuesta."' },
     ],
   },
   L9: {
     id: 'after_L9',
     title: 'INTERLUDIO · CARA B DE LA CINTA',
     lines: [
-      { speaker:'HOSPITAL', text:'Tomás da la vuelta al casete. Un clic suave llena la habitación antes de que regrese la melodía.' },
-      { speaker:'TOMÁS', text:'"No puedo caminar esto por ti, hermanita. Solo puedo dejarte la música encendida para que encuentres el camino de vuelta."' },
-      { speaker:'TOMÁS', text:'"Cuando estés lista, aquí sigo."' },
+      { speaker:'NARRADOR', text:'Una enfermera anuncia que el horario de visita abrirá al amanecer. Tomás continúa bajo cuidado profesional, fuera de peligro inmediato.' },
+      { speaker:'NARA', text:'"El Recuerdo de Tomás allá adentro me acompañó cuando tenía miedo, pero no es él. El Tomás real está detrás de esa puerta."' },
+      { speaker:'NARA', text:'"Antes de cruzarla necesito terminar este último tramo y decidir qué quiero llevar conmigo."' },
     ],
   },
 };
@@ -143,7 +143,7 @@ function showContentWarning(onContinue){
     '<div class="choice-shell cw-shell">' +
       '<div class="choice-kicker">AVISO DE CONTENIDO · CUIDADO DEL JUGADOR</div>' +
       '<h1>TEMAS SENSIBLES EN ESTA HISTORIA</h1>' +
-      '<p class="choice-context">EMO-SHIFT TRAVEL aborda con respeto experiencias difíciles como inestabilidad familiar, negligencia, abandono, ausencia parental, robo de confianza y un accidente que deja a Nara en coma. No contiene violencia gráfica ni culpa a la protagonista.</p>' +
+      '<p class="choice-context">EMO-SHIFT TRAVEL aborda con respeto experiencias difíciles como inestabilidad familiar, silencios en casa y la hospitalización de un ser querido tras una crisis grave. No contiene violencia gráfica ni culpa a la protagonista.</p>' +
       '<div class="cw-toggles">' +
         '<label class="cw-toggle"><input type="checkbox" id="cwSoften"' + softChecked + '><span>Suavizar escenas intensas (reduce referencias directas)</span></label>' +
         '<label class="cw-toggle"><input type="checkbox" id="cwSkipSeen"' + skipChecked + '><span>Omitir automáticamente escenas ya vistas</span></label>' +
@@ -285,13 +285,13 @@ function openFinalThresholdDecision(onEndingSelected){
     options: [
       {
         id: 'A',
-        title: 'A · Seguir la cinta y regresar a la vida',
-        desc: 'Despertar en el hospital junto a Tomás y afrontar la reconstrucción paso a paso, aunque todavía haya heridas abiertas.',
+        title: 'A · Volver a la sala de espera con voz propia',
+        desc: 'Salir del Andén Cero hacia el hospital real, visitar al Tomás real y afrontar la reconstrucción paso a paso sin promesas mágicas.',
       },
       {
         id: 'B',
         title: 'B · Permanecer un poco más en el umbral',
-        desc: 'Aceptar que todavía quedan asuntos sin resolver y quedarte en el espacio liminal hasta sentirte lista para cruzar.',
+        desc: 'Aceptar que todavía quedan preguntas y heridas por ordenar y darte una pausa honesta antes de cruzar.',
       },
       {
         id: 'C',
@@ -301,7 +301,7 @@ function openFinalThresholdDecision(onEndingSelected){
           ? 'C · [SECRETO] Sintonizar la Frecuencia Verdadera'
           : 'C · [BLOQUEADO] Sintonizar la Frecuencia Verdadera',
         desc: secretUnlocked
-          ? 'Comprender el sentido completo del Andén Cero, despedirte en paz de las almas perdidas y volver a la vida con una voz propia.'
+          ? 'Reconciliar tus recuerdos sin forzar el perdón, despedirte de la proyección en paz y acompañar al Tomás real con límites claros.'
           : 'Descubre al menos un nivel secreto o dos rutas alternas y escucha a las almas perdidas del andén para abrir este desenlace.',
       },
     ],
@@ -349,19 +349,38 @@ function showJournalScreen(){
   const endings = Game.stats?.endingsSeen || {};
   const endSummary = ['A','B','C'].map(e => '<span class="journal-end-pill' + (endings[e] ? ' seen' : '') + '">FINAL ' + e + (endings[e] ? ' ✓' : ' · —') + '</span>').join('');
 
+  const unlockedMemKeys = Object.keys(Game.unlockedMemories || {}).filter(k => Game.unlockedMemories[k] && typeof MEMORIES_BY_LEVEL !== 'undefined' && MEMORIES_BY_LEVEL[k]);
+  const memReplayHtml = unlockedMemKeys.length
+    ? unlockedMemKeys.map(k => '<button type="button" class="btn small journal-mem-btn" data-mem-key="' + k + '">▶ ' + k + ' · ' + MEMORIES_BY_LEVEL[k].title + '</button>').join(' ')
+    : '<p class="journal-empty">Completa estaciones con todos sus fragmentos para revisitar recuerdos aquí.</p>';
+
   screen.innerHTML =
     '<div class="journal-shell">' +
       '<header class="journal-head">' +
-        '<div><h1>DIARIO DEL ANDÉN</h1><p>Almas encontradas, decisiones tomadas y eco de la cinta</p></div>' +
+        '<div><h1>DIARIO DEL ANDÉN</h1><p>Almas encontradas, recuerdos recuperados y decisiones</p></div>' +
         '<button type="button" class="btn secondary" id="btnBackFromJournal">VOLVER [ESC]</button>' +
       '</header>' +
       '<div class="journal-endings">' + endSummary + '</div>' +
       '<div class="journal-body">' +
         '<section><h3>ALMAS DEL ANDÉN CERO</h3><div class="journal-grid">' + soulsHtml + '</div></section>' +
+        '<section><h3>ARCHIVO DE RECUERDOS (REPETIBLES)</h3><div class="journal-mem-list">' + memReplayHtml + '</div></section>' +
         '<section><h3>DECISIONES REGISTRADAS</h3>' + decHtml + '</section>' +
         '<section><h3>REGISTRO DE CONVERSACIONES</h3>' + logHtml + '</section>' +
       '</div>' +
     '</div>';
+
+  screen.querySelectorAll('.journal-mem-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mk = btn.dataset.memKey;
+      if(mk && typeof showMemoryCinematic === 'function'){
+        screen.classList.remove('show');
+        showMemoryCinematic(mk, () => {
+          Game.state = 'menu';
+          showJournalScreen();
+        }, false);
+      }
+    });
+  });
 
   screen.querySelector('#btnBackFromJournal').addEventListener('click', () => {
     Audio.playUi('back');

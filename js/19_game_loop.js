@@ -88,6 +88,29 @@ function fixedUpdate(){
     updateToast();
     return;
   }
+  // Pausa segura ante pérdida de foco / cambio de pestaña en cinemáticas y QTE
+  if(typeof CinematicDirector !== 'undefined' && CinematicDirector.isPausedByFocus()){
+    if(['memoryCinematic','bossIntro','bossOutro','cinematic','story'].includes(Game.state) || (typeof Boss !== 'undefined' && Boss.qte && Boss.qte.active)){
+      return;
+    }
+  }
+  // Soporte Gamepad ligero para avance de cinemáticas y QTE
+  if(typeof CinematicDirector !== 'undefined'){
+    const gp = CinematicDirector.pollGamepad();
+    if(gp.confirm){
+      if(Game.state === 'bossIntro' && typeof advanceBossIntro === 'function') advanceBossIntro();
+      else if(Game.state === 'bossOutro') CinematicDirector.advanceBossOutro();
+      else if(Game.state === 'memoryCinematic' && typeof advanceMemoryCinematic === 'function') advanceMemoryCinematic();
+      else if(Game.state === 'cinematic' && typeof advanceCinematic === 'function') advanceCinematic();
+      else if(Game.state === 'story' && typeof advanceStoryBeat === 'function') advanceStoryBeat();
+      else if(Game.state === 'playing' && typeof triggerBossQTE === 'function') triggerBossQTE();
+    } else if(gp.skip){
+      if(Game.state === 'bossIntro' && typeof skipBossIntro === 'function') skipBossIntro();
+      else if(Game.state === 'bossOutro') CinematicDirector.finishBossOutro();
+      else if(Game.state === 'memoryCinematic' && typeof skipMemoryCinematic === 'function') skipMemoryCinematic();
+      else if(Game.state === 'cinematic' && typeof closeCinematic === 'function') closeCinematic();
+    }
+  }
   // v9.7 — Cinemática de recuerdo: avanza su frame interno, congela el mundo
   if(Game.state === 'memoryCinematic'){
     updateMemoryCinematic();
@@ -97,6 +120,12 @@ function fixedUpdate(){
   // v11 — Intro de jefe: avanza su tiempo, congela el mundo
   if(Game.state === 'bossIntro'){
     if(typeof updateBossIntro === 'function') updateBossIntro();
+    updateToast();
+    return;
+  }
+  // Outro cinematográfico de jefe: congela combate/IA y anima cierre
+  if(Game.state === 'bossOutro'){
+    if(typeof CinematicDirector !== 'undefined') CinematicDirector.updateBossOutro();
     updateToast();
     return;
   }
@@ -146,6 +175,7 @@ function fixedUpdate(){
     if(typeof updateLoreFragments === 'function'){
       updateLoreFragments();
     }
+    if(typeof CinematicDirector !== 'undefined') CinematicDirector.updateMicros();
     if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD();
     updateComboIndicatorPulse();
   }

@@ -40,23 +40,23 @@ const BOSS_INTROS = {
     title: 'ESPEJO ROTO',
     subtitle: 'El miedo también inventa culpas',
     bg: '#0a141a',
-    accent: '#3a7ca5',
+    accent: '#9e84d6',
     lines: [
-      {speaker:'ESPEJO ROTO', text:'Mírate: la tarde de la lluvia, la avenida, el ruido. ¿Seguro que no fue tu culpa?'},
-      {speaker:'NARA',        text:'Un accidente no es un castigo. Me da miedo volver, sí, pero ya no voy a creer esa mentira.'},
-      {speaker:'ESPEJO ROTO', text:'Veamos si puedes distinguir tus recuerdos reales de las sombras que inventa el miedo.'},
+      {speaker:'ESPEJO ROTO', text:'Mírate: la tarde del aviso del hospital, las puertas cerradas, el silencio. ¿Seguro que no pudiste evitarlo?'},
+      {speaker:'NARA',        text:'La crisis de Tomás no fue mi culpa ni es un castigo. Me da miedo entrar a esa habitación, pero no voy a creer esa mentira.'},
+      {speaker:'ESPEJO ROTO', text:'Veamos si distingues tus recuerdos reales de las sombras que inventa el miedo.'},
     ],
     duration: 400,
   },
   final: {
     title: 'LA VOZ ORIGINAL',
-    subtitle: 'La frontera entre quedarse y volver',
+    subtitle: 'La frontera entre callar y volver',
     bg: '#1a0a14',
-    accent: '#d2492a',
+    accent: '#e0b868',
     lines: [
-      {speaker:'LA VOZ', text:'Aquí nada duele como afuera. Si regresas, volverán las preguntas sin respuesta y el peso del pasado.'},
-      {speaker:'NARA',   text:'Pero afuera también está Tomás, nuestra música y todo lo que todavía no he vivido.'},
-      {speaker:'LA VOZ', text:'Entonces enfrenta tus cuatro emociones juntas… y decide tú misma qué camino cruzas.'},
+      {speaker:'LA VOZ', text:'Aquí nada exige responder. Si regresas afuera, volverán la sala de espera, las preguntas sin respuesta y el peso del pasado.'},
+      {speaker:'NARA',   text:'Pero afuera también está Tomás, nuestra música y el derecho de decir lo que siento con mi propia voz.'},
+      {speaker:'LA VOZ', text:'Entonces enfrenta tus cuatro emociones juntas… y demuestra que puedes decidir por ti misma.'},
     ],
     duration: 460,
   },
@@ -66,6 +66,7 @@ let _bossIntroActive = false;
 let _bossIntroT = 0;
 let _bossIntroData = null;
 let _bossIntroLevelKey = null;
+let _bossIntroShort = false;
 
 function startBossIntro(){
   if(!Game.currentLevel || !Game.currentLevel.isBoss) return;
@@ -74,14 +75,24 @@ function startBossIntro(){
   const data = BOSS_INTROS[bt];
   if(!data) return;
   const lk = Game.levelKey;
-  if(Game.bossIntroSeen && Game.bossIntroSeen[lk]) return;
+  const alreadySeen = !!(Game.bossIntroSeen && Game.bossIntroSeen[lk]);
   _bossIntroActive = true;
   _bossIntroT = 0;
-  const lineFrames=data.lines.map(line=>Math.max(132,Math.min(270,42+line.text.split(/\s+/).length*17)));
-  _bossIntroData = {...data,lineFrames,duration:72+lineFrames.reduce((sum,n)=>sum+n,0)};
+  _bossIntroShort = alreadySeen;
   _bossIntroLevelKey = lk;
+  if(alreadySeen){
+    // Versión corta de reintento (~1.45s): título + postura del jefe sin repetir diálogo largo
+    _bossIntroData = { ...data, lineFrames: [], lines: [], duration: 86 };
+  } else {
+    const spd = (Game.settings && Game.settings.textSpeed) || 'normal';
+    const spdMul = spd === 'slow' ? 1.3 : (spd === 'fast' ? 0.72 : 1);
+    const lineFrames = data.lines.map(line => Math.max(115, Math.min(270, Math.round((44 + line.text.split(/\s+/).length * 16) * spdMul))));
+    _bossIntroData = { ...data, lineFrames, duration: 76 + lineFrames.reduce((sum, n) => sum + n, 0) };
+  }
   Game._prevState = Game.state;
   Game.state = 'bossIntro';
+  if(typeof clearToasts === 'function') clearToasts();
+  if(typeof CinematicDirector !== 'undefined') CinematicDirector.regionBanner = null;
   Audio.sfx('bossArrival');
 }
 
@@ -89,6 +100,7 @@ function isBossIntroActive(){ return _bossIntroActive; }
 
 function updateBossIntro(){
   if(!_bossIntroActive) return;
+  if(typeof CinematicDirector !== 'undefined' && CinematicDirector.isPausedByFocus()) return;
   _bossIntroT++;
   if(_bossIntroT >= _bossIntroData.duration) finishBossIntro();
 }
@@ -96,6 +108,7 @@ function updateBossIntro(){
 function finishBossIntro(){
   if(!_bossIntroActive) return;
   _bossIntroActive = false;
+  _bossIntroShort = false;
   if(!Game.bossIntroSeen) Game.bossIntroSeen = {};
   Game.bossIntroSeen[_bossIntroLevelKey] = true;
   saveGame();
@@ -111,6 +124,7 @@ function skipBossIntro(){
 
 function advanceBossIntro(){
   if(!_bossIntroActive || !_bossIntroData) return;
+  if(_bossIntroShort){ finishBossIntro(); Audio.sfx('menu'); return; }
   const d = _bossIntroData;
   const textStart = 46;
   if(_bossIntroT < textStart){
@@ -236,24 +250,78 @@ function drawBossIntro(c2, VW, VH){
   c2.fillStyle='#d2c6aa';c2.fillRect(VW*.69,floorY-44,34,38);c2.fillStyle='#8d6451';c2.fillRect(VW*.70,floorY-35,22,2);c2.fillRect(VW*.70,floorY-27,18,2);
   c2.fillStyle='#9a7b5a';c2.fillRect(VW*.78,floorY-16,18,11);c2.fillStyle='#d0b995';c2.fillRect(VW*.78-2,floorY-19,22,3);
 
-  // Nara y el jefe ocupan el mismo plano; sus cambios de pose siguen la voz.
-  const naraX=VW*.30 + (sceneLine.speaker==='NARA' ? Math.sin(beatProgress*Math.PI)*10 : 0);
-  const naraAnim=sceneLine.speaker==='NARA'?'interact':(beatProgress>.58?'idle':'lookup');
+  // Versión corta de reintento: solo tarjeta dramática + postura del jefe sobre la arena real
+  if(_bossIntroShort){
+    const k = t / Math.max(1, total);
+    const barH = Math.round(40 * Math.min(1, t / 14) * Math.min(1, (total - t) / 14));
+    c2.save();
+    c2.fillStyle = 'rgba(10, 14, 20, 0.56)';
+    c2.fillRect(0, 0, VW, VH);
+    c2.fillStyle = '#090c12';
+    c2.fillRect(0, 0, VW, barH);
+    c2.fillRect(0, VH - barH, VW, barH);
+    c2.fillStyle = d.accent;
+    c2.fillRect(0, barH, VW, 2);
+    c2.fillRect(0, VH - barH - 2, VW, 2);
+    const typeS = (Game.currentLevel && Game.currentLevel.bossType) || 'menor';
+    const sprS = typeof BOSS_PX_SPRITES !== 'undefined' ? BOSS_PX_SPRITES.get(typeS, 'west', 0, 'ira', k > 0.35 ? 'prepare' : 'idle') : null;
+    if(sprS){
+      c2.imageSmoothingEnabled = false;
+      const sh = 148, sw = 148;
+      c2.drawImage(sprS, Math.round(VW * 0.72 - sw / 2), Math.round(VH * 0.54 - sh / 2), sw, sh);
+    }
+    c2.textAlign = 'center'; c2.textBaseline = 'middle';
+    c2.font = 'bold 26px Silkscreen'; c2.fillStyle = '#090d10'; c2.fillText(d.title, VW/2 + 2, VH*0.44 + 2);
+    c2.fillStyle = d.accent; c2.fillText(d.title, VW/2, VH*0.44);
+    c2.font = '11px Silkscreen'; c2.fillStyle = '#e8ddc4'; c2.fillText(d.subtitle + '  ·  REINTENTO', VW/2, VH*0.52);
+    c2.restore();
+    return;
+  }
+
+  // Nara y el jefe ocupan el mismo plano; revelación diferenciada por jefe (silueta -> entrada -> pose).
+  const revealK = Math.min(1, t / 36);
+  const easeRev = revealK * revealK * (3 - 2 * revealK);
+  const isNaraTurn = sceneLine && sceneLine.speaker === 'NARA';
+  const naraX = VW*.30 + (isNaraTurn ? Math.sin(beatProgress*Math.PI)*10 : 0);
+  const naraAnim = isNaraTurn ? 'talk' : (revealK < 1 ? 'lookup' : (beatProgress>.58 ? 'idle' : 'lookup'));
   if(typeof drawNara==='function')drawNara(c2,naraX,floorY-74,naraAnim,t,'neutral',1,1,2.2,Game.accessory,null);
+  const bossMotion = revealK < 0.85 ? 'idle' : (sceneLineIdx === 2 && beatProgress > 0.45 ? 'attack' : (isNaraTurn ? 'idle' : 'prepare'));
   const introSprite=typeof BOSS_PX_SPRITES!=='undefined'
-    ? BOSS_PX_SPRITES.get(type,'west',Math.floor(t*.08)%5,d.accent,sceneLine.speaker==='NARA'?'prepare':'intro') : null;
+    ? BOSS_PX_SPRITES.get(type,'west',Math.floor(t*.08)%5,d.accent,bossMotion) : null;
   c2.globalAlpha=alpha;
   if(introSprite){
-    const sh=VH*.32,sw=sh*introSprite.width/introSprite.height;
-    const targetX=sceneLineIdx===0?VW*.80:(sceneLineIdx===1?VW*.59:VW*.72);
+    c2.imageSmoothingEnabled = false;
+    const sh=VH*.34,sw=sh*introSprite.width/introSprite.height;
+    const targetX=sceneLineIdx===0?VW*.78:(sceneLineIdx===1?VW*.64:VW*.72);
     const approach=sceneLineIdx===1?Math.sin(beatProgress*Math.PI):Math.min(1,beatProgress*2);
-    const bossX=VW*.80+(targetX-VW*.80)*approach;
+    let bossX=VW*.78+(targetX-VW*.78)*approach;
+    let bossY=floorY-sh;
+    // Entrada física característica de cada jefe durante los primeros 36 ticks
+    if(type==='guardian'){
+      bossY = floorY - sh - (1 - easeRev) * 95;
+      if(t === 34 && typeof Audio !== 'undefined') Audio.sfx('bossPhase');
+    } else if(type==='menor'){
+      bossY = floorY - sh - 18 - (1 - easeRev) * 42 + Math.round(Math.sin(t*0.09)*3);
+    } else if(type==='espejo'){
+      bossX += (1 - easeRev) * 40;
+      c2.globalAlpha = alpha * (0.25 + 0.75 * easeRev);
+    } else if(type==='final'){
+      // 4 haces emocionales que se abren al revelarse La Voz Original
+      if(revealK < 1){
+        const rCols=['#d96b52','#70b8c4','#9e84d6','#e6c268'];
+        for(let i=0;i<4;i++){
+          c2.fillStyle=rCols[i]; c2.globalAlpha=alpha*(1-revealK)*0.45;
+          c2.fillRect(Math.round(bossX - 42 + i*26), 0, 8, floorY);
+        }
+        c2.globalAlpha = alpha * (0.3 + 0.7 * easeRev);
+      }
+    }
     if(beatProgress>.68 && sceneLineIdx===0){
       c2.globalAlpha=alpha*(1-beatProgress)*.7;c2.strokeStyle=d.accent;c2.lineWidth=3;
       c2.beginPath();c2.moveTo(bossX-sw*.36,floorY-sh*.58);c2.lineTo(naraX+VW*.055,floorY-sh*.36);c2.stroke();
       c2.globalAlpha=alpha;
     }
-    c2.drawImage(introSprite,bossX-sw/2,floorY-sh,sw,sh);
+    c2.drawImage(introSprite,Math.round(bossX-sw/2),Math.round(bossY),Math.round(sw),Math.round(sh));
   } else {
     const spriteKey={menor:'b_eco',guardian:'b_guardian',espejo:'b_espejo',final:'b_final'}[type];
     if(typeof SpriteEngine!=='undefined'&&SpriteEngine.drawWorldAnchored)
@@ -361,6 +429,7 @@ function drawBossIntro(c2, VW, VH){
   c2.font = '10px Silkscreen';
   c2.fillStyle = '#e8ddc4';
   c2.globalAlpha = alpha * (0.65 + Math.sin(t*0.1)*0.2);
-  c2.fillText('[ESPACIO] AVANZAR · [ESC] SALTAR', VW - 14, VH - 10);
+  const advLbl = (typeof CinematicDirector !== 'undefined') ? CinematicDirector.getAdvancePrompt() : 'ESPACIO';
+  c2.fillText('[' + advLbl + '] AVANZAR · [ESC] SALTAR', VW - 14, VH - 10);
   c2.restore();
 }
