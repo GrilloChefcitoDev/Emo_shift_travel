@@ -179,7 +179,7 @@ function updatePlayer(p, ctrls){
     if(p.deathTimer<=0) respawnPlayer(p);
     return;
   }
-  if(!p.active) return;
+  if(!p.active || !Game.currentLevel || !Game.currentLevel.data) return;
   if(p.hazardTimer > 0){
     p.hazardTimer--;
     if(p.hitFlash > 0) p.hitFlash--;
@@ -922,7 +922,7 @@ function updatePlayer(p, ctrls){
   // No reiniciar el contador de animación si el estado continúa siendo el mismo
   if(nextState !== p.prevVisualState){
     p.prevVisualState = nextState;
-    if(nextState === 'jump' || nextState === 'djump' || nextState === 'land' || nextState === 'hurt' || nextState === 'turn' || nextState === 'brake'){
+    if(nextState === 'jump' || nextState === 'djump' || nextState === 'land' || nextState === 'hurt' || nextState === 'turn' || nextState === 'brake' || nextState === 'dash'){
       p.animTime = 0;
     }
   }
@@ -1201,6 +1201,7 @@ function triggerHitFlash(p, color, duration, secondaryColor){
 // Activa vibración háptica en dispositivos móviles vía browser Vibration API.
 function triggerHaptic(kindOrPattern){
   if(typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false;
+  if(navigator.userActivation && !navigator.userActivation.hasBeenActive) return false;
   const presets = {
     damage: [45, 25, 70],
     fatal: [90, 35, 110],

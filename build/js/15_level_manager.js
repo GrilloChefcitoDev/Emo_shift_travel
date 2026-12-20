@@ -37,6 +37,7 @@ function loadLevel(key){
     return {...sign,worldX:x*CFG.TILE+CFG.TILE/2,groundY};
   });
   Game._completingLevel = false;
+  Game.exitAnim = null;
   Game.levelTime = 0;
   Game.fragmentsCollected = 0;
   Game.fragmentsTotal = 0;

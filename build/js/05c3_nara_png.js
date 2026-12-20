@@ -377,22 +377,19 @@ const NARA_PNG = {
 // ============================================================
 const _originalDrawNaraRLE = drawNaraRLE;   // alias seguro (no recursivo)
 
-function drawNara(ctx, x, y, state, frame, emotion, facing, alpha, scale, accessory, fx){
-  // Si el motor PNG está listo Y la imagen específica del frame
-  // pedido está cargada, la usa. Si no, cae al motor RLE original
-  // (que pinta aunque sea con colores genéricos — mejor que nada).
+function drawNaraPNG(ctx, x, y, state, frame, emotion, facing, alpha, scale, accessory, fx){
+  const safeEm = (typeof PALETTES !== 'undefined' && PALETTES[emotion]) ? emotion : 'ira';
   if(NARA_PNG.loaded){
-    const ok = NARA_PNG.tryDraw(ctx, x, y, state, frame, emotion, facing,
+    const ok = NARA_PNG.tryDraw(ctx, x, y, state, frame, safeEm, facing,
                                 alpha == null ? 1 : alpha,
                                 scale == null ? 1 : scale,
                                 accessory, fx);
     if(ok) return;
   }
-  // Fallback: motor RLE original (mientras cargan los PNGs, o si la
-  // imagen específica del frame aún no está disponible).
-  // v9.3: usa drawNaraRLE (alias seguro) en vez de drawNara.
-  return _originalDrawNaraRLE(ctx, x, y, state, frame, emotion, facing, alpha, scale, accessory, fx);
+  return _originalDrawNaraRLE(ctx, x, y, state, frame, safeEm, facing, alpha, scale, accessory, fx);
 }
+window.drawNaraPNG = drawNaraPNG;
+window.drawNara = drawNaraPNG;
 
 // Arranca la precarga de PNGs inmediatamente
 NARA_PNG.preload();

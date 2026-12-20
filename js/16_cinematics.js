@@ -296,11 +296,12 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
   }
   // Familia en un mismo plano; las poses cambian con quién sostiene la voz.
   const naraEmotion=speakerId==='NARA'?'miedo':'ira';
-  if(typeof drawNara==='function'){
+  const naraDrawFn = (typeof drawNaraCinematic === 'function') ? drawNaraCinematic : (typeof drawNara === 'function' ? drawNara : null);
+  if(naraDrawFn){
     const isNaraSpeaking = speakerId === 'NARA';
     const naraCinemaScale = 2.15;
     const naraY = Math.round(floor - 26 * naraCinemaScale);
-    drawNara(cctx, isNaraSpeaking ? 250 : 226, naraY, isNaraSpeaking ? 'talk' : 'idle', t, naraEmotion, 1, 1, naraCinemaScale, Game.accessory, null);
+    naraDrawFn(cctx, isNaraSpeaking ? 250 : 226, naraY, isNaraSpeaking ? 'talk' : 'idle', t, naraEmotion, 1, 1, naraCinemaScale, Game.accessory, null);
     if(memoryBrotherPresent && !inHospitalScene && !bossType){
       if(typeof NPCRework !== 'undefined'){
         const isTomasSpk = /TOMÁS|TOMAS|HERMANO/.test(speakerId);
@@ -382,7 +383,7 @@ function closeCinematic(){
     if(typeof saveGame === 'function') saveGame();
   }
   document.getElementById('cinematic').classList.remove('show');
-  Game.state = 'playing';
+  Game.state = (Game.currentLevel && Game.currentLevel.data) ? 'playing' : 'menu';
   Game.stats.startTime = Date.now();
   const cb = cinemaCallback;
   cinemaCallback = null;
@@ -754,7 +755,7 @@ function drawStoryVignette(line){
       cctx.fillRect((i*23)%W, H-20 - p*70, 2, 2);
     }
     cctx.globalAlpha = 1;
-    drawStoryNara(cctx, W*0.30, floorY, 'lookup', 'neutral', 3, t);
+    drawStoryNara(cctx, W*0.30, floorY, 'lookup', 'calma', 1.85, t);
     // La llegada del tren mueve polvo y enciende el panel de destino.
     drawStoryArrivalTrain(cctx,W,H,t);
   }
@@ -893,12 +894,17 @@ function drawStoryLamp(cctx, x, floorY, lit){
   }
 }
 
-// Nara en escena (wrapper de drawNara con anclaje a pies)
+// Nara en escena (wrapper aislado de drawNaraCinematic con anclaje exacto a pies)
 function drawStoryNara(cctx, x, footY, anim, emotion, scale, t){
-  if(typeof drawNara !== 'function' || typeof NARA_HITBOX_H === 'undefined') return;
-  const hitH = NARA_HITBOX_H * scale;
-  const hitW = (typeof NARA_HITBOX_W !== 'undefined' ? NARA_HITBOX_W : 18) * scale;
-  drawNara(cctx, x - hitW/2, footY - hitH, anim, t, emotion, 1, 1, scale, Game.accessory, null);
+  const fn = (typeof drawNaraCinematic === 'function') ? drawNaraCinematic : (typeof drawNara === 'function' ? drawNara : null);
+  if(!fn) return;
+  const baseH = (typeof NARA_HITBOX_H !== 'undefined') ? NARA_HITBOX_H : 26;
+  const baseW = (typeof NARA_HITBOX_W !== 'undefined') ? NARA_HITBOX_W : 18;
+  const sc = (Number.isFinite(scale) && scale > 0.05) ? scale : 1.65;
+  const hitH = baseH * sc;
+  const hitW = baseW * sc;
+  const safeEm = (emotion && emotion !== 'neutral') ? emotion : 'ira';
+  fn(cctx, x - hitW/2, footY - hitH, anim || 'idle', t || 0, safeEm, 1, 1, sc, Game.accessory, null);
 }
 
 // Partículas del cielo (nieve/ceniza)

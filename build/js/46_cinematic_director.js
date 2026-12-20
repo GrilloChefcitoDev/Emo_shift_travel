@@ -116,7 +116,16 @@ const CinematicDirector = {
   // ---------------- MICROESCENA DE RECOGIDA DE FRAGMENTO ----------------
   triggerFragmentMicro(worldX, worldY, collected, total, levelKey) {
     const isLast = total > 0 && collected >= total;
-    const col = isLast ? '#f5d98a' : '#8ed6dc';
+    const lvl = (typeof LEVELS !== 'undefined' && LEVELS[levelKey]) || null;
+    const em = (lvl && lvl.emotion) || (typeof Player !== 'undefined' && Player.emotion) || 'ira';
+    const motifMap = {
+      ira:     { col: '#e69464', alt: '#f5d98a', style: 'ember' },
+      calma:   { col: '#8ed6dc', alt: '#d8f2f5', style: 'ripple' },
+      miedo:   { col: '#b89ee6', alt: '#ece2ff', style: 'shard' },
+      alegria: { col: '#e6c86e', alt: '#fff5cc', style: 'breeze' },
+    };
+    const mSpec = motifMap[em] || motifMap.calma;
+    const col = isLast ? '#f5d98a' : mSpec.col;
     const ribbons = [];
     const n = (typeof Game !== 'undefined' && Game.settings && Game.settings.reduceFx) ? 3 : 6;
     for (let i = 0; i < n; i++) {
@@ -125,7 +134,7 @@ const CinematicDirector = {
         ox: Math.cos(a) * 14,
         oy: Math.sin(a) * 10 - 10,
         phase: i * 0.9,
-        col: i % 2 === 0 ? col : '#f4e8d0',
+        col: i % 2 === 0 ? col : mSpec.alt,
       });
     }
     this.fragmentMicros.push({
@@ -137,6 +146,8 @@ const CinematicDirector = {
       total,
       isLast,
       levelKey,
+      motif: mSpec.style,
+      accent: col,
       ribbons,
       label: isLast
         ? 'ÚLTIMO FRAGMENTO · LA PUERTA RESUENA'
@@ -150,16 +161,19 @@ const CinematicDirector = {
     if (typeof LEVELS === 'undefined' || !LEVELS[levelKey]) return;
     const lvl = LEVELS[levelKey];
     const emInfo = (typeof EMOTION_INFO !== 'undefined' && EMOTION_INFO[lvl.emotion]) || { glow: '#d2bd84' };
+    const isPrism = lvl.isSecret || lvl.isFinal || /^L(12|2[1-4])$/.test(levelKey);
+    const motif = isPrism ? 'prism' : (lvl.emotion || 'ira');
     const chapterTag = lvl.isSecret
       ? 'RECUERDO OCULTO · ' + levelKey
       : (lvl.isBoss ? 'UMBRAL DE GUARDIÁN · ' + levelKey : 'ESTACIÓN · ' + levelKey);
     this.regionBanner = {
       t: 0,
-      maxT: 162,
+      maxT: 150,
       chapter: chapterTag,
       title: String(lvl.name || levelKey).toUpperCase(),
       subtitle: lvl.subtitle || '',
       accent: emInfo.glow || '#d2bd84',
+      motif,
     };
   },
 
@@ -365,32 +379,67 @@ const CinematicDirector = {
       c2.restore();
     }
 
-    // 2. Banner de llegada a estación / región (estilo sobrio analógico-liminal)
+    // 2. Banner de llegada a estación / región con motivo visual propio de cada una de las 5 regiones
     if (this.regionBanner && this.fragmentMicros.length === 0) {
       const b = this.regionBanner;
-      const a = Math.min(1, b.t / 22) * Math.min(1, (b.maxT - b.t) / 30);
+      const a = Math.min(1, b.t / 22) * Math.min(1, (b.maxT - b.t) / 28);
       if (a > 0.02) {
         c2.save();
         c2.globalAlpha = a;
         const cx = W / 2, topY = 76;
-        const lineW = Math.round(190 * Math.min(1, b.t / 28));
-        c2.fillStyle = 'rgba(10, 14, 22, 0.72)';
-        c2.fillRect(cx - 190, topY - 22, 380, 62);
-        c2.fillStyle = b.accent;
-        c2.fillRect(cx - lineW / 2, topY - 22, lineW, 2);
-        c2.fillRect(cx - lineW / 2, topY + 38, lineW, 2);
+        const lineW = Math.round(210 * Math.min(1, b.t / 28));
+        c2.fillStyle = 'rgba(10, 14, 22, 0.78)';
+        c2.fillRect(cx - 196, topY - 24, 392, 66);
+        if (b.motif === 'prism') {
+          const cols = ['#d96b52', '#70b8c4', '#9e84d6', '#e6c268'];
+          const seg = Math.max(8, Math.floor(lineW / 4));
+          for (let i = 0; i < 4; i++) {
+            c2.fillStyle = cols[i];
+            c2.fillRect(cx - seg * 2 + i * seg, topY - 24, seg, 2);
+            c2.fillRect(cx - seg * 2 + i * seg, topY + 40, seg, 2);
+          }
+        } else {
+          c2.fillStyle = b.accent;
+          c2.fillRect(cx - lineW / 2, topY - 24, lineW, 2);
+          c2.fillRect(cx - lineW / 2, topY + 40, lineW, 2);
+        }
+        // Detalle ambiental sutil específico de la región (sin ruido excesivo)
+        if (!(Game.settings && Game.settings.reduceFx)) {
+          if (b.motif === 'calma') {
+            c2.fillStyle = '#8ed6dc';
+            for (let i = 0; i < 5; i++) {
+              const rx = cx - 160 + ((i * 78 + b.t * 1.1) % 320);
+              c2.fillRect(Math.round(rx), topY + 35, 16, 1);
+            }
+          } else if (b.motif === 'miedo') {
+            c2.fillStyle = '#b89ee6';
+            const glintX = cx - 170 + ((b.t * 4) % 340);
+            c2.fillRect(Math.round(glintX), topY - 20, 2, 56);
+          } else if (b.motif === 'alegria') {
+            c2.fillStyle = '#f2d984';
+            for (let i = 0; i < 4; i++) {
+              const px = cx - 150 + ((i * 90 + b.t * 1.4) % 300);
+              const py = topY - 12 + Math.round(Math.sin(b.t * 0.09 + i) * 14);
+              c2.fillRect(Math.round(px), py, 3, 2);
+            }
+          } else if (b.motif === 'ira') {
+            c2.fillStyle = '#e5a468';
+            c2.fillRect(cx - 178, topY + 8, 12, 2);
+            c2.fillRect(cx + 166, topY + 8, 12, 2);
+          }
+        }
         c2.textAlign = 'center';
         c2.textBaseline = 'middle';
         c2.font = '9px Silkscreen, monospace';
         c2.fillStyle = b.accent;
-        c2.fillText(b.chapter, cx, topY - 9);
+        c2.fillText(b.chapter, cx, topY - 10);
         c2.font = 'bold 17px Silkscreen, monospace';
         c2.fillStyle = '#f4ecd8';
         c2.fillText(b.title, cx, topY + 10);
         if (b.subtitle) {
           c2.font = '10px Silkscreen, monospace';
           c2.fillStyle = '#c4baa6';
-          c2.fillText(b.subtitle, cx, topY + 27);
+          c2.fillText(b.subtitle, cx, topY + 28);
         }
         c2.restore();
       }

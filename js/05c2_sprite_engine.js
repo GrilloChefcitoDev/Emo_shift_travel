@@ -265,10 +265,9 @@ function drawNaraRLE(ctx, x, y, state, frame, emotion, facing, alpha, scale, acc
   return SpriteEngine.drawNara(ctx, x, y, state, frame, emotion, facing, alpha, scale, accessory, fx);
 }
 
-// Nombre público usado por el juego cuando NO se activa el motor PNG.
-// Si 05c3_nara_png.js está cargado, esa versión reemplaza esta.
-function drawNara(ctx, x, y, state, frame, emotion, facing, alpha, scale, accessory, fx){
-  return drawNaraRLE(ctx, x, y, state, frame, emotion, facing, alpha, scale, accessory, fx);
+// Enlace inicial seguro: 05c3_nara_png.js y 43_nara_rework.js registran el despachador final en window.drawNara
+if(typeof window !== 'undefined' && typeof window.drawNara !== 'function'){
+  window.drawNara = drawNaraRLE;
 }
 
 // ------------------------------------------------------------

@@ -28,7 +28,8 @@ const UnifiedPortraits = {
     if (this.loaded) return;
     const load = (key) => {
       const img = new Image();
-      img.src = `assets/portraits/${key}.png`;
+      const v = key.startsWith('npc_tomas') ? '?v=3.1' : '';
+      img.src = `assets/portraits/${key}.png${v}`;
       this.cache[key] = img;
     };
     this._NARA_EXPS.forEach(e => load('nara_' + e));
@@ -221,7 +222,7 @@ const NPCRework = {
     if (this._loaded) return;
     for (const id of this._ids) {
       const sh = new Image();
-      sh.src = `assets/char/npcs_v2/${id}.png`;
+      sh.src = `assets/char/npcs_v2/${id}.png${id === 'tomas' ? '?v=3.1' : ''}`;
       this._v2Sheets[id] = sh;
       if (id !== 'tomas') {
         this._cache[`${id}|east`] = sh;

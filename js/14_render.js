@@ -1895,7 +1895,8 @@ function drawPlayer(p){
       hitFlashAlpha: isHitFlashing ? Math.min(0.92, 0.48 + (p.hitFlash / 10) * 0.44) : 0,
     };
     const animFrame = (p.state==='run' || p.state==='walk') ? p.runCycle
-                    : (p.state==='crouch' ? p.crouchFrame : p.animTime);
+                    : (p.state==='dash' ? (p.dashElapsed || p.animTime)
+                    : (p.state==='crouch' ? p.crouchFrame : p.animTime));
     // v7.0 — secuencia de salida: el jugador se encoge y desvanece al ser
     // absorbido por la puerta (fases 'absorb'/'fade' de Game.exitAnim).
     let drawAlpha = alpha, drawScale = 1;

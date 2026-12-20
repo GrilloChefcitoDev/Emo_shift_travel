@@ -284,7 +284,9 @@ function drawBossIntro(c2, VW, VH){
   const isNaraTurn = sceneLine && sceneLine.speaker === 'NARA';
   const naraX = VW*.30 + (isNaraTurn ? Math.sin(beatProgress*Math.PI)*10 : 0);
   const naraAnim = isNaraTurn ? 'talk' : (revealK < 1 ? 'lookup' : (beatProgress>.58 ? 'idle' : 'lookup'));
-  if(typeof drawNara==='function')drawNara(c2,naraX,floorY-74,naraAnim,t,'neutral',1,1,2.2,Game.accessory,null);
+  const naraIntroFn = (typeof drawNaraCinematic === 'function') ? drawNaraCinematic : (typeof drawNara === 'function' ? drawNara : null);
+  const naraIntroScale = 2.2;
+  if(naraIntroFn) naraIntroFn(c2, naraX, floorY - 26 * naraIntroScale, naraAnim, t, 'ira', 1, alpha, naraIntroScale, Game.accessory, null);
   const bossMotion = revealK < 0.85 ? 'idle' : (sceneLineIdx === 2 && beatProgress > 0.45 ? 'attack' : (isNaraTurn ? 'idle' : 'prepare'));
   const introSprite=typeof BOSS_PX_SPRITES!=='undefined'
     ? BOSS_PX_SPRITES.get(type,'west',Math.floor(t*.08)%5,d.accent,bossMotion) : null;

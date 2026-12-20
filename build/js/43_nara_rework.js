@@ -38,8 +38,9 @@ const NARA_V2_ASSETS = {
       img.src = pfx + src;
       return img;
     };
-    this.sheet = load('assets/char/nara_v2/nara_master_sheet.png');
-    this.portrait = load('assets/char/nara_v2/nara_portrait.png');
+    const ver = '?v=3.1';
+    this.sheet = load('assets/char/nara_v2/nara_master_sheet.png' + ver);
+    this.portrait = load('assets/char/nara_v2/nara_portrait.png' + ver);
     for (const id of this.ACC_IDS) {
       this.acc[id] = load(`assets/char/nara_v2/accessories/${id}.png`);
     }
@@ -133,21 +134,26 @@ const NaraRework = {
     ];
   },
 
-  // Resuelve qué frame del atlas corresponde a (state, frameTime)
+  // Resuelve qué frame del atlas corresponde a (state, frameTime) de forma segura (sin NaN ni índices fuera de rango)
   resolveFrame(state, frameTime) {
     const atlas = this.getAtlas();
-    if (!atlas) return null;
+    if (!atlas || !atlas.animations || !atlas.frames) return null;
+    const rawState = (typeof state === 'string' && state) ? state : 'idle';
     // Estados de agua dedicados: 'float' (flotación serena en Calma) y 'swim' (sumergida)
-    const mappedState = (state === 'float') ? 'idle' : (state === 'swim' ? 'fall' : state);
+    const mappedState = (rawState === 'float') ? 'idle' : (rawState === 'swim' ? 'fall' : rawState);
     const anim = atlas.animations[mappedState] || atlas.animations.idle;
+    if (!anim || !Array.isArray(anim.frames) || anim.frames.length === 0) return null;
     const list = anim.frames;
-    const rawIdx = Math.floor((frameTime || 0) * (anim.fps || 6) / 60);
+    const safeTime = Number.isFinite(frameTime) ? Math.max(0, frameTime) : 0;
+    const safeFps = Number.isFinite(anim.fps) && anim.fps > 0 ? anim.fps : 6;
+    const rawIdx = Math.floor(safeTime * safeFps / 60);
     const idx = anim.loop
       ? ((rawIdx % list.length) + list.length) % list.length
       : Math.max(0, Math.min(list.length - 1, rawIdx));
     const name = list[idx];
     const meta = atlas.frames[name] || atlas.frames.idle_0;
-    return { name, meta, anim, idx };
+    if (!meta) return null;
+    return { name: atlas.frames[name] ? name : 'idle_0', meta, anim, idx };
   },
 
   // Dibuja detalles estructurales reales de silueta por atuendo dentro de la celda 64x64
@@ -225,7 +231,15 @@ const NaraRework = {
 
   // Genera y cachea el frame 64x64 con tinte semántico 4-tonos de emoción, atuendo y bufanda
   getStyledFrame(frameName, meta, emotion, acc) {
-    if (!NARA_V2_ASSETS.isReady(NARA_V2_ASSETS.sheet)) return null;
+    const sh = NARA_V2_ASSETS.sheet;
+    if (!NARA_V2_ASSETS.isReady(sh) || !meta) return null;
+    // Guardia crítica anti-desaparición: nunca recortar fuera de los límites reales de la hoja
+    if (meta.x < 0 || meta.y < 0 || meta.x + meta.w > sh.naturalWidth || meta.y + meta.h > sh.naturalHeight) {
+      if (typeof window !== 'undefined' && window.DEBUG_NARA) {
+        console.warn('[NaraRework] Frame fuera de rango en spritesheet:', frameName, meta, sh.naturalWidth, sh.naturalHeight);
+      }
+      return null;
+    }
     const em = this._HAIR_RAMPS[emotion] ? emotion : 'ira';
     const outfitId = (acc && acc.outfit && acc.outfit !== 'standard') ? acc.outfit : 'standard';
     const scarfId = (acc && acc.scarf && acc.scarf !== 'default') ? acc.scarf : 'default';
@@ -236,7 +250,7 @@ const NaraRework = {
     cv.width = meta.w; cv.height = meta.h;
     const cc = cv.getContext('2d', { willReadFrequently: true });
     cc.imageSmoothingEnabled = false;
-    cc.drawImage(NARA_V2_ASSETS.sheet, meta.x, meta.y, meta.w, meta.h, 0, 0, meta.w, meta.h);
+    cc.drawImage(sh, meta.x, meta.y, meta.w, meta.h, 0, 0, meta.w, meta.h);
 
     // Si es Ira + standard + default, solo aplicamos un matiz sutil de emoción si no es ira
     const needsPixelPass = (em !== 'ira') || (outfitId !== 'standard') || (scarfId !== 'default');
@@ -417,34 +431,56 @@ const NaraRework = {
   },
 
   // Renderizado maestro multicapa: TODO dentro de una única transformación raíz anclada en (cx, footY)
+  _lastValidFrame: null,
+
   draw(ctx2, x, y, state, frame, emotion = 'ira', facing = 1, alpha = 1, scale = 1, acc = null, fx = null) {
+    if (!ctx2 || !Number.isFinite(x) || !Number.isFinite(y)) return false;
     if (!NARA_V2_ASSETS.loaded) NARA_V2_ASSETS.preload();
     const atlas = this.getAtlas();
+    const safeEmotion = this._HAIR_RAMPS[emotion] ? emotion : 'ira';
+    const safeAlpha = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1;
+    const safeScale = (Number.isFinite(scale) && scale > 0.01) ? scale : 1;
+    const safeFacing = (facing < 0) ? -1 : 1;
+
     if (!atlas || !NARA_V2_ASSETS.isReady(NARA_V2_ASSETS.sheet)) {
       if (typeof NARA_PNG !== 'undefined' && typeof NARA_PNG._origTryDraw === 'function') {
-        return NARA_PNG._origTryDraw(ctx2, x, y, state, frame, emotion, facing, alpha, scale, acc, fx);
+        return NARA_PNG._origTryDraw(ctx2, x, y, state || 'idle', frame || 0, safeEmotion, safeFacing, safeAlpha, safeScale, acc, fx);
       }
       return false;
     }
 
-    const res = this.resolveFrame(state || 'idle', frame || 0);
-    if (!res) return false;
+    let res = this.resolveFrame(state || 'idle', frame || 0);
+    let styled = res ? this.getStyledFrame(res.name, res.meta, safeEmotion, acc) : null;
+    // Fallback seguro anti-desaparición: intentar idle_0 o último frame válido
+    if (!styled && atlas.frames && atlas.frames.idle_0) {
+      if (typeof window !== 'undefined' && window.DEBUG_NARA) {
+        console.warn('[NaraRework] Fallback a idle_0 para estado:', state, 'frame:', frame);
+      }
+      res = { name: 'idle_0', meta: atlas.frames.idle_0, anim: atlas.animations.idle, idx: 0 };
+      styled = this.getStyledFrame('idle_0', res.meta, safeEmotion, acc);
+    }
+    if (!styled && this._lastValidFrame) {
+      res = this._lastValidFrame.res;
+      styled = this._lastValidFrame.styled;
+    }
+    if (!styled || !res) return false;
+    this._lastValidFrame = { res, styled };
     const { name: frameName, meta } = res;
-    const styled = this.getStyledFrame(frameName, meta, emotion, acc);
-    if (!styled) return false;
 
     const hitW = (typeof NARA_HITBOX_W !== 'undefined') ? NARA_HITBOX_W : 18;
     const standH = (typeof NARA_HITBOX_H !== 'undefined') ? NARA_HITBOX_H : 26;
     const crouchH = (typeof CFG !== 'undefined' && CFG.CROUCH_H) ? CFG.CROUCH_H : 16;
     const hitH = (state === 'crouch') ? crouchH : standH;
 
-    const sc = scale || 1;
+    const sc = safeScale;
     const drawScale = atlas.drawScale * sc;
     const cx = Math.round(x + (hitW * sc) / 2);
     const footY = Math.round(y + hitH * sc);
 
     ctx2.save();
-    ctx2.globalAlpha *= (alpha == null ? 1 : alpha);
+    ctx2.globalCompositeOperation = 'source-over';
+    ctx2.filter = 'none';
+    ctx2.globalAlpha *= safeAlpha;
     ctx2.imageSmoothingEnabled = false;
 
     // 1. Transformación raíz ÚNICA anclada exactamente en los pies (cx, footY)
@@ -466,7 +502,7 @@ const NaraRework = {
       ctx2.scale(sx2, sy2);
       if (fx.bob) ctx2.translate(0, -fx.bob * drawScale);
     }
-    if (facing < 0) ctx2.scale(-1, 1);
+    if (safeFacing < 0) ctx2.scale(-1, 1);
     ctx2.scale(drawScale, drawScale);
     ctx2.translate(-atlas.root.x, -atlas.root.y);
 
@@ -519,7 +555,7 @@ const NaraRework = {
   },
 };
 
-// Iniciar precarga y enlazar directamente a NARA_PNG.tryDraw
+// Iniciar precarga y exponer contrato explícito sin sobrescrituras silenciosas
 NARA_V2_ASSETS.preload();
 if (typeof NARA_PNG !== 'undefined') {
   if (!NARA_PNG._origTryDraw) {
@@ -530,6 +566,38 @@ if (typeof NARA_PNG !== 'undefined') {
   };
 }
 
+function getNaraAnimationFrame(state, frameTime) {
+  return NaraRework.resolveFrame(state || 'idle', frameTime || 0);
+}
+
+function drawNaraGameplay(ctx2, x, y, state, frame, emotion = 'ira', facing = 1, alpha = 1, scale = 1, acc = null, fx = null) {
+  const ok = NaraRework.draw(ctx2, x, y, state || 'idle', frame || 0, emotion, facing, alpha, scale, acc, fx);
+  if (ok) return true;
+  if (typeof drawNaraRLE === 'function') {
+    const safeEm = (typeof PALETTES !== 'undefined' && PALETTES[emotion]) ? emotion : 'ira';
+    drawNaraRLE(ctx2, x, y, state || 'idle', frame || 0, safeEm, facing, alpha == null ? 1 : alpha, scale == null ? 1 : scale, acc, fx);
+    return true;
+  }
+  return false;
+}
+
+function drawNaraCinematic(ctx2, x, y, pose = 'idle', frame = 0, emotion = 'ira', facing = 1, alpha = 1, scale = 1, acc = null, fx = null) {
+  if (!ctx2) return false;
+  const safeEm = NaraRework._HAIR_RAMPS[emotion] ? emotion : 'ira';
+  const safeAlpha = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1;
+  ctx2.save();
+  ctx2.globalAlpha = 1;
+  ctx2.globalCompositeOperation = 'source-over';
+  ctx2.filter = 'none';
+  const ok = drawNaraGameplay(ctx2, x, y, pose || 'idle', frame || 0, safeEm, facing, safeAlpha, scale, acc, fx);
+  ctx2.restore();
+  return ok;
+}
+
+window.getNaraAnimationFrame = getNaraAnimationFrame;
+window.drawNaraGameplay = drawNaraGameplay;
+window.drawNaraCinematic = drawNaraCinematic;
+window.drawNara = drawNaraGameplay;
 window.NaraRework = NaraRework;
 window.NARA_V2_ASSETS = NARA_V2_ASSETS;
 window.NARA_ACC_PNG = NARA_ACC_PNG;

@@ -222,7 +222,8 @@ const SocialWorld = {
 
   update() {
     if (!this.activeZone) return;
-    if (this.bannerTimer > 0) this.bannerTimer--;
+    const regionBannerBusy = (typeof CinematicDirector !== 'undefined' && !!CinematicDirector.regionBanner);
+    if (this.bannerTimer > 0 && !regionBannerBusy) this.bannerTimer--;
     if (this.restCooldown > 0) this.restCooldown--;
     for (const npc of this.npcs) {
       npc.animTime++;
@@ -365,8 +366,9 @@ const SocialWorld = {
     }
     ctx.restore();
 
-    // 4. Rótulo discreto de entrada a Refugio (se desvanece solo)
-    if (this.bannerTimer > 0 && Game.state === 'playing') {
+    // 4. Rótulo discreto de entrada a Refugio (espera a que termine el banner de región para no solaparse)
+    const regionBannerBusy = (typeof CinematicDirector !== 'undefined' && !!CinematicDirector.regionBanner);
+    if (this.bannerTimer > 0 && Game.state === 'playing' && !regionBannerBusy) {
       const a = Math.min(1, this.bannerTimer / 30, (170 - this.bannerTimer) / 20);
       if (a > 0.02) {
         ctx.save();

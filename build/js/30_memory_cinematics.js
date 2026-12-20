@@ -653,7 +653,9 @@ function drawMemoryCinematic(){
   // drawNara recibe la esquina del hitbox conceptual: alinea sus pies con
   // el suelo del andén sin alterar el modelo ni la animación del jugador.
   drawMemoryStoryBeat(ctx2,W,H,floorY,t,sceneKey,alpha);
-  drawNara(ctx2,naraX,floorY-26*1.9,listening,t,data.emotion,1,alpha,1.9,Game.accessory,null);
+  const naraMemFn = (typeof drawNaraCinematic === 'function') ? drawNaraCinematic : drawNara;
+  const memEm = (data.emotion && data.emotion !== 'neutral') ? data.emotion : 'calma';
+  naraMemFn(ctx2,naraX,floorY-26*1.9,listening,t,memEm,1,alpha,1.9,Game.accessory,null);
   const sharedMoment = ['L4','L20','L2','L15','L17','L18','L21'].includes(_memoryCineLevelKey);
   if(data.character==='shadow' || sharedMoment){
     const tomasPose = beat < .20 ? 'point' : (beat > .32 && beat < .68 ? 'talk' : (beat > .78 ? 'listen' : 'idle'));
