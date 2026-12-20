@@ -324,9 +324,14 @@ function showJournalScreen(){
   }
   const soulsHtml = Object.entries(SOUL_PROFILES).map(([id, s]) => {
     const met = Boolean(Game.soulsMet && Game.soulsMet[id]) || (id === 'tomas' && Object.keys(Game.brotherTalked || {}).length > 0);
+    const portHtml = met
+      ? '<img class="journal-portrait" src="assets/portraits/npc_' + id + '.png" alt="">'
+      : '<div class="journal-portrait locked-port">?</div>';
     return '<div class="journal-card' + (met ? ' met' : ' locked') + '">' +
+      '<div class="journal-card-head">' + portHtml + '<div class="journal-card-meta">' +
       '<strong>' + (met ? s.name : '??? · Alma por encontrar') + '</strong>' +
       '<small>' + (met ? s.role : 'Explora los andenes y habla con [E]') + '</small>' +
+      '</div></div>' +
       '<p>' + (met ? s.desc : 'Aún no has escuchado su historia en el Andén Cero.') + '</p>' +
     '</div>';
   }).join('');

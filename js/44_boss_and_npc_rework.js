@@ -1,28 +1,86 @@
 /* ============================================================
-   EMO-SHIFT TRAVEL — MÓDULO 44: SPRITES PNG DE JEFES Y 7 NPCS
+   EMO-SHIFT TRAVEL — MÓDULO 44: UNIFICACIÓN GLOBAL DE JEFES,
+   7 NPCS (64x64 ANIMADOS) Y 19 RETRATOS EXPRESIVOS (96x96)
    ------------------------------------------------------------
-   Unifica TODOS los personajes y bosses con arte pixel-art PNG
-   coherente de 16 bits (contornos oscuros, sombreado orgánico):
-     • Bosses 1, 2 y 4 (Eco Menor, Guardián, La Voz Original):
-       usan sus animaciones PNG reales (assets/bosses/) con idle
-       animado real (corrigiendo el antiguo congelamiento).
-     • Boss 3 (Espejo Roto):
-       usa su nuevo sprite PNG pixel-art dedicado
-       (assets/bosses/espejo/espejo_roto.png) con animación suave
-       de levitación, inclinación en ataque y destello al impacto.
-     • Proyección de Tomás:
-       usa los sprites PNG originales 48x48 del hermano
-       (assets/char/brother/idle_*.png) con aura cálida de memoria.
-     • Don Aurelio, Lira, El Maquinista, Doña Carmen, Mateo y Beto:
-       usan sus 6 spritesheets PNG pixel-art 48x48 únicos en
-       assets/char/npcs/<id>_{east,west}.png, perfectamente
-       proporcionados junto a Nara y Tomás.
+   Alinea TODO el reparto al estándar aprobado de Nara v2:
+     • 7 NPCs (Proyección de Tomás, Don Aurelio, Lira, Maquinista,
+       Doña Carmen, Mateo, Beto) en spritesheets 128x64 (2 frames
+       idle 64x64, root=32,58, drawScale=0.85 -> misma densidad de
+       píxel exacta que Nara v2, contorno #141824, bisel cálido).
+     • 19 retratos pixel-art 96x96 en assets/portraits/ (8
+       expresiones de Nara + 7 NPCs + 4 Bosses) con detección
+       automática de expresión para diálogos, cinemáticas y Diario.
+     • 4 Jefes con animaciones reales y destellos pixel-art nítidos.
    ============================================================ */
 "use strict";
 
+const UnifiedPortraits = {
+  _NARA_EXPS: ['neutral','alegre','triste','enfadado','asustado','sorprendido','determinado','confundido'],
+  _NPCS: ['tomas','relojero','lira','maquinista','carmen','mateo','beto'],
+  _BOSSES: ['menor','guardian','espejo','final'],
+  cache: {},
+  loaded: false,
+
+  preload() {
+    if (this.loaded) return;
+    const load = (key) => {
+      const img = new Image();
+      img.src = `assets/portraits/${key}.png`;
+      this.cache[key] = img;
+    };
+    this._NARA_EXPS.forEach(e => load('nara_' + e));
+    this._NPCS.forEach(n => load('npc_' + n));
+    this._BOSSES.forEach(b => load('boss_' + b));
+    this.loaded = true;
+  },
+
+  detectNaraExpression(text, explicitExp) {
+    if (explicitExp && this._NARA_EXPS.includes(explicitExp)) return explicitExp;
+    const t = String(text || '').toLowerCase();
+    if (/¡|wow|qué\?!|no puede ser|espera!/.test(t)) return 'sorprendido';
+    if (/rabia|basta|no te dejaré|enfad|furio|romp/.test(t)) return 'enfadado';
+    if (/miedo|asusta|tiembl|oscur|sombra|escond/.test(t)) return 'asustado';
+    if (/trist|llor|extrañ|dolor|perd|solo|sola|herid/.test(t)) return 'triste';
+    if (/gracias|feliz|aleg|sonr|qué bien|juntos|bonito|recuerdo/.test(t)) return 'alegre';
+    if (/\?/.test(t)) return 'confundido';
+    if (/seguir|adelante|puedo|decid|eleg|voy a|cinta/.test(t)) return 'determinado';
+    return 'neutral';
+  },
+
+  resolveKey(speaker, text = '', explicitExp = null) {
+    const sp = String(speaker || '').toUpperCase();
+    if (!sp || sp === 'NARRADOR' || sp === 'SISTEMA') return null;
+    if (sp.includes('NARA')) return 'nara_' + this.detectNaraExpression(text, explicitExp);
+    if (sp.includes('TOMÁS') || sp.includes('TOMAS') || sp.includes('HERMANO')) return 'npc_tomas';
+    if (sp.includes('AURELIO') || sp.includes('RELOJERO')) return 'npc_relojero';
+    if (sp.includes('LIRA')) return 'npc_lira';
+    if (sp.includes('MAQUINISTA')) return 'npc_maquinista';
+    if (sp.includes('CARMEN')) return 'npc_carmen';
+    if (sp.includes('MATEO')) return 'npc_mateo';
+    if (sp.includes('BETO')) return 'npc_beto';
+    if (sp.includes('ECO MENOR')) return 'boss_menor';
+    if (sp.includes('GUARDIÁN') || sp.includes('GUARDIAN')) return 'boss_guardian';
+    if (sp.includes('ESPEJO')) return 'boss_espejo';
+    if (sp.includes('VOZ')) return 'boss_final';
+    return null;
+  },
+
+  getURL(speaker, text = '', explicitExp = null) {
+    if (!this.loaded) this.preload();
+    const key = this.resolveKey(speaker, text, explicitExp);
+    return key ? `assets/portraits/${key}.png` : null;
+  },
+
+  getImage(key) {
+    if (!this.loaded) this.preload();
+    const img = this.cache[key];
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  },
+};
+UnifiedPortraits.preload();
+
 const BossRework = {
   _espejoImg: null,
-  _espejoCanvasCache: {},
 
   preload() {
     if (this._espejoImg) return;
@@ -91,20 +149,24 @@ if (typeof BOSS_PX_SPRITES !== 'undefined') {
 }
 
 // ============================================================
-// 7 PERSONAJES NPC CON SPRITES PNG PIXEL ART REALES (48x48)
+// 7 PERSONAJES NPC UNIFICADOS AL ESTÁNDAR NARA v2 (64x64 · 2 FRAMES)
 // ============================================================
 const NPCRework = {
-  _ids: ['relojero', 'lira', 'maquinista', 'carmen', 'mateo', 'beto'],
+  _ids: ['tomas', 'relojero', 'lira', 'maquinista', 'carmen', 'mateo', 'beto'],
+  _v2Sheets: {},
   _cache: {},
   _loaded: false,
 
   preload() {
     if (this._loaded) return;
     for (const id of this._ids) {
-      for (const dir of ['east', 'west']) {
-        const img = new Image();
-        this._cache[`${id}|${dir}`] = img;
-        img.src = `assets/char/npcs/${id}_${dir}.png`;
+      const sh = new Image();
+      sh.src = `assets/char/npcs_v2/${id}.png`;
+      this._v2Sheets[id] = sh;
+      // Compatibilidad con claves legacy de QA (relojero..beto)
+      if (id !== 'tomas') {
+        this._cache[`${id}|east`] = sh;
+        this._cache[`${id}|west`] = sh;
       }
     }
     this._loaded = true;
@@ -112,61 +174,51 @@ const NPCRework = {
 
   getNPCImage(id, dir) {
     if (!this._loaded) this.preload();
-    const img = this._cache[`${id}|${dir}`];
+    const img = this._v2Sheets[id];
     if (img && img.complete && img.naturalWidth > 0) return img;
     return null;
   },
 
   drawNPC(ctx2, id, footCenterX, footY, facing = 1, t = 0, emotion = 'ira', scaleMul = 1) {
-    const dir = facing < 0 ? 'west' : 'east';
-    const s = Number(scaleMul) || 1;
-    const drawW = Math.round(48 * s);
-    const drawH = Math.round(48 * s);
-    const breathe = Math.sin(t * 0.07) * 0.8 * s;
+    if (!this._loaded) this.preload();
+    const sheet = this.getNPCImage(id);
+    const s = 0.85 * (Number(scaleMul) || 1); // Misma densidad exacta 64x64 @ 0.85x que Nara v2!
+    const cell = 64, rootX = 32, rootY = 58;
+    const frameIdx = (Math.floor((t || 0) * 0.045) % 2);
 
     ctx2.save();
     ctx2.imageSmoothingEnabled = false;
 
     if (id === 'tomas') {
-      // PROYECCIÓN DE TOMÁS: sprites PNG reales del hermano + brillo cálido de memoria
-      const fi = (typeof BROTHER_PNG !== 'undefined') ? (Math.floor(t * BROTHER_PNG.fps) % BROTHER_PNG.frames) : 0;
-      const img = (typeof BROTHER_PNG !== 'undefined') ? BROTHER_PNG.getImage(dir, fi) : null;
-      const shimmer = 0.88 + Math.sin(t * 0.08) * 0.09;
-      ctx2.globalAlpha = shimmer;
-      if (img) {
-        ctx2.drawImage(img, Math.round(footCenterX - drawW / 2), Math.round(footY - drawH + 2 * s - breathe), drawW, drawH);
-      } else if (typeof drawShadowBrother === 'function') {
-        drawShadowBrother(ctx2, footCenterX - 9 * s, footY - 30 * s, 'idle', t, facing, shimmer, s, null);
-      }
-      // Motas tibias de memoria alrededor de la proyección
-      ctx2.globalAlpha = 0.65;
-      const my = Math.sin(t * 0.09) * 4 * s;
-      ctx2.fillStyle = '#f0d79a';
-      ctx2.fillRect(Math.round(footCenterX - 15 * s), Math.round(footY - 26 * s + my), Math.max(2, Math.round(2 * s)), Math.max(2, Math.round(2 * s)));
-      ctx2.fillStyle = '#7ec4cf';
-      ctx2.fillRect(Math.round(footCenterX + 13 * s), Math.round(footY - 20 * s - my), Math.max(2, Math.round(2 * s)), Math.max(2, Math.round(2 * s)));
-      ctx2.restore();
-      return;
+      // Proyección de Tomás: cálida y nítida, con motas pixel-art de memoria (sin halos borrosos)
+      ctx2.globalAlpha *= (0.90 + Math.sin(t * 0.07) * 0.06);
     }
 
-    const img = this.getNPCImage(id, dir);
-    if (img) {
-      // Resplandor cálido suave en el farol de Lira y la linterna del Maquinista
+    if (sheet) {
+      ctx2.translate(Math.round(footCenterX), Math.round(footY));
+      if (facing < 0) ctx2.scale(-1, 1);
+      ctx2.scale(s, s);
+      ctx2.translate(-rootX, -rootY);
+      ctx2.drawImage(sheet, frameIdx * cell, 0, cell, cell, 0, 0, cell, cell);
+
+      // Destellos pixel-art nítidos (1-2px) en farol de Lira / linterna del Maquinista / motas de Tomás
       if (id === 'lira' || id === 'maquinista') {
-        const lx = footCenterX + (facing < 0 ? -9 : 9) * s;
-        const ly = footY - 14 * s;
-        ctx2.globalAlpha = 0.16 + Math.sin(t * 0.1) * 0.05;
-        ctx2.fillStyle = id === 'lira' ? '#f5d47a' : '#e07a5f';
-        ctx2.beginPath();
-        ctx2.arc(lx, ly, 12 * s, 0, Math.PI * 2);
-        ctx2.fill();
-        ctx2.globalAlpha = 1;
+        const blink = Math.floor(t * 0.14) % 2;
+        ctx2.fillStyle = id === 'lira' ? '#fff4c4' : '#f4a384';
+        ctx2.fillRect(42 + blink, 38, 2, 1);
+        ctx2.fillRect(44, 36 - blink, 1, 2);
+      } else if (id === 'tomas') {
+        const my = Math.round(Math.sin(t * 0.08) * 3);
+        ctx2.fillStyle = '#f7e5a8';
+        ctx2.fillRect(15, 22 + my, 2, 2);
+        ctx2.fillStyle = '#96cfc8';
+        ctx2.fillRect(47, 30 - my, 2, 2);
       }
-      ctx2.drawImage(img, Math.round(footCenterX - drawW / 2), Math.round(footY - drawH + 2 * s - breathe), drawW, drawH);
     } else if (typeof BROTHER_PNG !== 'undefined') {
-      // Fallback limpio mientras carga la imagen
+      const dir = facing < 0 ? 'west' : 'east';
       const fallback = BROTHER_PNG.getImage(dir, 0);
-      if (fallback) ctx2.drawImage(fallback, Math.round(footCenterX - drawW / 2), Math.round(footY - drawH + 2 * s), drawW, drawH);
+      const dw = Math.round(48 * (Number(scaleMul) || 1));
+      if (fallback) ctx2.drawImage(fallback, Math.round(footCenterX - dw / 2), Math.round(footY - dw + 2), dw, dw);
     }
 
     ctx2.restore();
@@ -174,5 +226,6 @@ const NPCRework = {
 };
 NPCRework.preload();
 
+window.UnifiedPortraits = UnifiedPortraits;
 window.BossRework = BossRework;
 window.NPCRework = NPCRework;

@@ -91,6 +91,20 @@ function renderCinematicFrame(){
     cinemaShownChars = -1;
     const spEl = document.querySelector('#cinemaText .speaker');
     if(spEl) spEl.textContent = line.speaker + '  ·  ' + (cinemaIndex + 1) + '/' + cinemaQueue.length;
+    const cBox = document.getElementById('cinemaText');
+    if(cBox){
+      let cPort = document.getElementById('cinemaPortrait');
+      if(!cPort){
+        cPort = document.createElement('img');
+        cPort.id = 'cinemaPortrait';
+        cPort.className = 'cinema-portrait';
+        cPort.alt = '';
+        cBox.insertBefore(cPort, cBox.firstChild);
+      }
+      const pUrl = (typeof UnifiedPortraits !== 'undefined') ? UnifiedPortraits.getURL(line.speaker, line.text, line.expression) : null;
+      if(pUrl){ cPort.src = pUrl; cPort.style.display = 'block'; }
+      else { cPort.style.display = 'none'; }
+    }
   }
   const cctx = cv.getContext('2d');
   cctx.imageSmoothingEnabled = false;
@@ -136,10 +150,10 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
   else if(cinemaEnding==='C')sceneKind='home';
   cctx.clearRect(0,0,W,H);
   const palette={
-    hospital:['#17242a','#26343a','#34434a'],station:['#121923','#202a30','#354044'],
-    mirror:['#111a21','#202b32','#34434b'],bus:['#17201f','#28342f','#40514a'],
-    home:['#211b19','#302823','#49392f'],water:['#101d23','#1d3035','#30454a'],
-    garden:['#151e1a','#243129','#384638'],archive:['#181a22','#292b33','#40434a']
+    hospital:['#0e1722','#182736','#24384a'],station:['#0d141d','#162231','#233447'],
+    mirror:['#0f1522','#192336','#27354c'],bus:['#0f191d','#192b30','#284145'],
+    home:['#191418','#261f24','#3b2f34'],water:['#0d1922','#162b38','#224152'],
+    garden:['#101918','#1a2a26','#294037'],archive:['#121622','#1d2234','#2d344a']
   }[sceneKind];
   cctx.fillStyle=palette[0];cctx.fillRect(0,0,W,H);
   cctx.fillStyle=palette[1];cctx.fillRect(0,22,W,174);
@@ -286,7 +300,7 @@ function drawCinemaPortrait(cctx, speaker, t=Game.time, line=null, index=cinemaI
     drawNara(cctx, isNaraSpeaking ? 250 : 226, naraY, isNaraSpeaking ? 'talk' : 'idle', t, naraEmotion, 1, 1, naraCinemaScale, Game.accessory, null);
     if(memoryBrotherPresent && !inHospitalScene && !bossType){
       if(typeof NPCRework !== 'undefined'){
-        NPCRework.drawNPC(cctx, 'tomas', 452, floor, -1, t, naraEmotion, 2.85);
+        NPCRework.drawNPC(cctx, 'tomas', 452, floor, -1, t, naraEmotion, 2.15);
       } else if(typeof drawShadowBrother==='function'){
         drawShadowBrother(cctx,438-9*2.5,floor-30*2.5,'idle',t,-1,1,2.5,null);
       }

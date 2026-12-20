@@ -485,7 +485,7 @@ function closeBrotherDialogue(){
   if(txt) txt.textContent = '';
 }
 
-// Muestra la línea actual en el subtítulo del HUD.
+// Muestra la línea actual en el subtítulo del HUD con retrato pixel-art unificado 96x96.
 function showNextDialogueLine(){
   if(!Game.dialogueQueue || Game.dialogueIndex >= Game.dialogueQueue.length) return;
   const line = Game.dialogueQueue[Game.dialogueIndex];
@@ -494,7 +494,24 @@ function showNextDialogueLine(){
   const sub = document.getElementById('subBar');
   if(spk) spk.textContent = line.speaker;
   if(txt) txt.textContent = line.text;
-  if(sub) sub.classList.add('show');
+  if(sub){
+    let port = document.getElementById('subPortrait');
+    if(!port){
+      port = document.createElement('img');
+      port.id = 'subPortrait';
+      port.className = 'dialogue-portrait';
+      port.alt = '';
+      sub.insertBefore(port, sub.firstChild);
+    }
+    const pUrl = (typeof UnifiedPortraits !== 'undefined') ? UnifiedPortraits.getURL(line.speaker, line.text, line.expression) : null;
+    if(pUrl){
+      port.src = pUrl;
+      port.style.display = 'block';
+    } else {
+      port.style.display = 'none';
+    }
+    sub.classList.add('show');
+  }
 }
 
 // Update por frame: animación + cooldowns + mirar a Nara (sin secuestrar controles aleatoriamente).
@@ -516,25 +533,13 @@ function drawBrotherNPC(){
   const sy = BrotherNPC.y - Game.camera.y - spiritBob;
   const dir = BrotherNPC.facing < 0 ? 'west' : 'east';
 
-  // Sombra suave bajo los pies
+  // Sombra de contacto pixel-art limpia bajo los pies (sin óvalos borrosos)
   ctx.save();
-  ctx.globalAlpha = 0.34;
-  ctx.fillStyle = '#000';
-  ctx.beginPath();
-  ctx.ellipse(sx + BrotherNPC.w/2, sy + BrotherNPC.h, 16, 4, 0, 0, Math.PI*2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = 'rgba(13,20,29,0.52)';
+  ctx.fillRect(Math.round(sx + BrotherNPC.w/2 - 9), Math.round(sy + BrotherNPC.h - 1), 18, 2);
 
-  // Aura identificable por alma (Eco de Tomás, Don Aurelio, Lira, El Maquinista)
-  const aura = 0.14 + Math.sin(Game.time*0.06)*0.05;
-  ctx.globalAlpha = aura;
-  ctx.fillStyle = soul.aura;
-  ctx.beginPath();
-  ctx.ellipse(sx + BrotherNPC.w/2, sy + BrotherNPC.h/2, 24, 34, 0, 0, Math.PI*2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-
-  // Sprite pixel-art único por personaje (NPCRework — sin recolorar al hermano)
+  // Sprite pixel-art 64x64 unificado al estándar Nara v2
   const footY = sy + BrotherNPC.h;
   const cxNpc = sx + BrotherNPC.w / 2;
   if(typeof NPCRework !== 'undefined'){

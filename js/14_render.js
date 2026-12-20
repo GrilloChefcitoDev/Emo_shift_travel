@@ -52,11 +52,11 @@ function cityRand(seed, salt){
 // Distritos con lectura propia, construidos con bloques discretos para conservar pixel-art.
 function cityDistrict(world){
   const districts = {
-    1:{wall:'#4d3d40',wall2:'#362f33',roof:'#80675b',lit:'#cfad79',cool:'#82999a',plant:'#71805d',motif:'station'},
-    2:{wall:'#3f5657',wall2:'#34494d',roof:'#789087',lit:'#d1b67c',cool:'#8bb0a6',plant:'#81936a',motif:'canal'},
-    3:{wall:'#51444e',wall2:'#413945',roof:'#8a6960',lit:'#ceb17d',cool:'#98a4a0',plant:'#697b64',motif:'archive'},
-    4:{wall:'#4c5547',wall2:'#3b473e',roof:'#938364',lit:'#d7bd83',cool:'#a0b1a0',plant:'#82976c',motif:'rooftop'},
-    5:{wall:'#504b5a',wall2:'#403e4b',roof:'#887c91',lit:'#d2bb89',cool:'#9aa9ad',plant:'#76856e',motif:'memory'}
+    1:{wall:'#2a3748',wall2:'#1b2533',roof:'#53687e',lit:'#e6c273',cool:'#7ec4cf',plant:'#638764',motif:'station'},
+    2:{wall:'#243c45',wall2:'#182a33',roof:'#4c727a',lit:'#e6c273',cool:'#84bda8',plant:'#548c7e',motif:'canal'},
+    3:{wall:'#2e2b42',wall2:'#1e1c2e',roof:'#5a5373',lit:'#e2c484',cool:'#b8a6d6',plant:'#5c7d78',motif:'archive'},
+    4:{wall:'#383640',wall2:'#25242e',roof:'#6c6466',lit:'#f0d48a',cool:'#8fb8b0',plant:'#7a8f5c',motif:'rooftop'},
+    5:{wall:'#272c42',wall2:'#191d30',roof:'#525b7a',lit:'#e6c273',cool:'#96cfc8',plant:'#547d7a',motif:'memory'}
   };
   return districts[world] || districts[1];
 }
@@ -334,20 +334,24 @@ function drawTile(t, sx, sy, tx, ty, em, info, st){
     // v5.0: suelo pixel-art (tierra + piedras + césped) -> 09_world_art.js
     drawGroundTile(sx, sy, tx, ty, tilePal());
   } else if(t==='B' && st && !st.broken){
-    ctx.fillStyle = '#4a2a1a';
+    // Barrera frágil biselada estilo Nara v2 (contorno #141824 + grietas de brasa)
+    ctx.fillStyle = '#141824';
     ctx.fillRect(sx, sy, CFG.TILE, CFG.TILE);
-    ctx.fillStyle = '#6a3a2a';
-    ctx.fillRect(sx+2, sy+2, CFG.TILE-4, CFG.TILE-4);
-    ctx.strokeStyle = '#1a0a0a';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(sx+4, sy+2); ctx.lineTo(sx+CFG.TILE/2, sy+CFG.TILE/2); ctx.lineTo(sx+CFG.TILE-6, sy+CFG.TILE-2);
-    ctx.moveTo(sx+CFG.TILE/2, sy+2); ctx.lineTo(sx+CFG.TILE/2-4, sy+CFG.TILE/2);
-    ctx.stroke();
+    ctx.fillStyle = '#5c362e';
+    ctx.fillRect(sx + 1, sy + 1, CFG.TILE - 2, CFG.TILE - 2);
+    ctx.fillStyle = '#854e3e';
+    ctx.fillRect(sx + 1, sy + 1, CFG.TILE - 2, 2);
+    ctx.fillRect(sx + 1, sy + 1, 2, CFG.TILE - 2);
+    ctx.fillStyle = '#3b2120';
+    ctx.fillRect(sx + 2, sy + CFG.TILE - 3, CFG.TILE - 3, 2);
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(sx + 6, sy + 4, 2, 7); ctx.fillRect(sx + 8, sy + 10, 6, 2);
+    ctx.fillRect(sx + 14, sy + 12, 2, 7); ctx.fillRect(sx + 16, sy + 18, 6, 2);
     if(em==='ira'){
-      ctx.fillStyle = '#c78c6c';
-      ctx.globalAlpha = 0.6 + Math.sin(Game.time*0.1+tx)*0.3;
-      ctx.fillRect(sx+CFG.TILE/2-1, sy+CFG.TILE/2-1, 2, 2);
+      ctx.fillStyle = '#f4a384';
+      ctx.globalAlpha = 0.65 + Math.sin(Game.time * 0.14 + tx) * 0.3;
+      ctx.fillRect(sx + 9, sy + 10, 4, 2);
+      ctx.fillRect(sx + 14, sy + 14, 2, 3);
       ctx.globalAlpha = 1;
     }
   } else if(t==='W'){
@@ -495,28 +499,30 @@ function drawTile(t, sx, sy, tx, ty, em, info, st){
       ctx.globalAlpha = 1;
     }
   } else if(t==='X'){
-    // base metálica de advertencia
-    ctx.fillStyle = '#2a2030';
-    ctx.fillRect(sx, sy+CFG.TILE-4, CFG.TILE, 4);
-    ctx.fillStyle = '#b4a06a';
-    ctx.globalAlpha = 0.5;
-    for(let i=0;i<4;i++) ctx.fillRect(sx+i*7, sy+CFG.TILE-4, 3, 1);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = '#5a4a6a';
-    for(let i=0;i<4;i++){
-      ctx.beginPath();
-      ctx.moveTo(sx+i*7+1, sy+CFG.TILE-4);
-      ctx.lineTo(sx+i*7+4, sy+CFG.TILE-14);
-      ctx.lineTo(sx+i*7+7, sy+CFG.TILE-4);
-      ctx.closePath(); ctx.fill();
+    // Pinchos metálicos biselados Terraria x Voxel 2D (contorno #141824 + filo brillante)
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(sx, sy + CFG.TILE - 5, CFG.TILE, 5);
+    ctx.fillStyle = '#334052';
+    ctx.fillRect(sx + 1, sy + CFG.TILE - 4, CFG.TILE - 2, 3);
+    ctx.fillStyle = '#e6c273';
+    for(let i = 0; i < 4; i++) ctx.fillRect(sx + i * 7 + 1, sy + CFG.TILE - 4, 3, 1);
+    for(let i = 0; i < 4; i++){
+      const px = sx + i * 7;
+      // Contorno oscuro
+      ctx.fillStyle = '#141824';
+      ctx.fillRect(px + 1, sy + CFG.TILE - 9, 6, 4);
+      ctx.fillRect(px + 2, sy + CFG.TILE - 12, 4, 3);
+      ctx.fillRect(px + 3, sy + CFG.TILE - 14, 2, 2);
+      // Faceta sombra derecha
+      ctx.fillStyle = '#53627a';
+      ctx.fillRect(px + 4, sy + CFG.TILE - 11, 2, 6);
+      // Faceta iluminada izquierda
+      ctx.fillStyle = '#a4b5c9';
+      ctx.fillRect(px + 2, sy + CFG.TILE - 11, 2, 6);
+      // Punta luminosa de peligro
+      ctx.fillStyle = '#f5ebd6';
+      ctx.fillRect(px + 3, sy + CFG.TILE - 13, 1, 2);
     }
-    ctx.fillStyle = '#9a8ac4';
-    for(let i=0;i<4;i++) ctx.fillRect(sx+i*7+3, sy+CFG.TILE-12, 1, 6);
-    // destello en las puntas
-    ctx.fillStyle = '#f4e8d0';
-    ctx.globalAlpha = 0.8;
-    for(let i=0;i<4;i++) ctx.fillRect(sx+i*7+3, sy+CFG.TILE-13, 1, 1);
-    ctx.globalAlpha = 1;
   } else if(t==='C'){
     // v9.0 — Punto de control = FAROL de andén (sprite WORLD_DATA a 1.4x).
     // Apagado (checkpoint0): vidrio gris. Encendido (checkpoint1): guarda progreso.
@@ -1895,33 +1901,32 @@ function drawPlayer(p){
       if(A.phase === 'absorb'){ drawScale = Math.max(0.06, 1 - A.k); drawAlpha = alpha * Math.max(0.1, 1 - A.k); }
       else if(A.phase === 'fade'){ drawAlpha = alpha * Math.max(0, 1 - A.k); }
     }
+    // Wall-slide: orientar a Nara mirando hacia afuera del muro con mano y bota al ras (sin clipping)
+    const wallActive = (p.state === 'wall' && p.wallDir);
+    const renderFacing = wallActive ? -p.wallDir : p.facing;
+    const renderX = wallActive ? (sx - p.wallDir * 2) : sx;
     // v5.0: P2 tiene look propio (azul); el hitFlash nítido pixel-art vive dentro de NaraRework.draw
-    drawNara(ctx, sx, sy, p.state, animFrame, p.emotion, p.facing,
+    drawNara(ctx, renderX, sy, p.state, animFrame, p.emotion, renderFacing,
       isHitFlashing ? Math.max(0.88, drawAlpha) : drawAlpha, drawScale,
       p.isP2 ? P2_LOOK : Game.accessory, fx);
     // El pelo base sigue teñido por la emoción activa. El mechón/silueta
     // gráfica extra solo aparece durante el pulso de activación.
     const pulse=emotionPulseAlpha(p);
     if(pulse>0)drawNaraHairOverlay(ctx, p, sx, sy, drawAlpha*pulse, drawScale, fx);
-    // Destello pixel-art del brillo de impacto sobre Nara
+    // Destello pixel-art nítido del brillo de impacto sobre Nara (sin círculo borroso)
     if(p.hitFlash > 0){
       const hitK = Math.min(1, p.hitFlash / 10);
       const flashCol = p.hitFlashColor || '#fff5dc';
       const hcx = Math.round(sx + p.w * 0.5);
       const hcy = Math.round(sy + p.h * 0.45);
-      const arm = Math.round(10 + (1 - hitK) * 10);
+      const arm = Math.round(8 + (1 - hitK) * 9);
       ctx.save();
-      ctx.globalAlpha = 0.35 * hitK;
-      ctx.fillStyle = flashCol;
-      ctx.beginPath();
-      ctx.arc(hcx, hcy, Math.round(11 + (1 - hitK) * 7), 0, Math.PI * 2);
-      ctx.fill();
       ctx.globalAlpha = 0.85 * hitK;
       ctx.fillStyle = '#fff5dc';
       ctx.fillRect(hcx - arm, hcy - 1, arm * 2, 2);
       ctx.fillRect(hcx - 1, hcy - arm, 2, arm * 2);
       ctx.fillStyle = flashCol;
-      ctx.fillRect(hcx - 3, hcy - 3, 6, 6);
+      ctx.fillRect(hcx - 2, hcy - 2, 4, 4);
       ctx.restore();
     }
     // Tomás (Recuerdo): tableau (1 frame, p.tomásTableau) tiene prioridad;

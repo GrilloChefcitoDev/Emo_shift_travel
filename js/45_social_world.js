@@ -327,23 +327,15 @@ const SocialWorld = {
       }
     }
 
-    // 2. Habitantes sociales con sprites únicos (NPCRework)
+    // 2. Habitantes sociales con sprites 64x64 unificados al estándar Nara v2 (sin halos ovalados)
     for (const npc of this.npcs) {
       const sx = npc.x - camX;
       const sy = npc.y - camY;
       if (sx < -60 || sx > CFG.VIEW_W + 60) continue;
       ctx.save();
-      ctx.globalAlpha = 0.28;
-      ctx.fillStyle = '#090d14';
-      ctx.beginPath();
-      ctx.ellipse(sx + npc.w / 2, sy + npc.h, 13, 3.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 0.12;
-      ctx.fillStyle = npc.aura;
-      ctx.beginPath();
-      ctx.ellipse(sx + npc.w / 2, sy + npc.h / 2, 20, 28, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = 'rgba(13,20,29,0.52)';
+      ctx.fillRect(Math.round(sx + npc.w / 2 - 9), Math.round(sy + npc.h - 1), 18, 2);
       if (typeof NPCRework !== 'undefined') {
         NPCRework.drawNPC(ctx, npc.id, sx + npc.w / 2, sy + npc.h, npc.facing, npc.animTime, Player.emotion);
       }

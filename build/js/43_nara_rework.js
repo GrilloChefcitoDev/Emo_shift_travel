@@ -329,16 +329,20 @@ const NaraRework = {
     ctx2.translate(Math.round(ax), Math.round(ay));
     if (rot) ctx2.rotate(rot);
 
-    // Resplandor sutil en objetos luminosos (aureola, farol, poción, escudo)
+    // Destellos pixel-art nítidos (1-2px) en objetos luminosos — cero círculos borrosos ctx.arc
     if (id === 'halo' || id === 'lantern' || id === 'potion' || id === 'shield') {
-      const glowCol = id === 'lantern' ? 'rgba(245,193,86,0.24)'
-                    : id === 'potion'  ? 'rgba(82,184,168,0.26)'
-                    : id === 'shield'  ? 'rgba(155,134,204,0.22)'
-                    : 'rgba(247,226,160,0.22)';
-      ctx2.fillStyle = glowCol;
-      ctx2.beginPath();
-      ctx2.arc(0, (id === 'lantern' ? 6 : 0), id === 'lantern' ? 9 : 8, 0, Math.PI * 2);
-      ctx2.fill();
+      const t = Math.floor((frameTime || 0) * 0.16);
+      const glintCol = id === 'lantern' ? '#fff3c4'
+                     : id === 'potion'  ? '#aef5e8'
+                     : id === 'shield'  ? '#e2d6ff'
+                     : '#fff5cc';
+      ctx2.fillStyle = glintCol;
+      const gx = (t % 2 === 0) ? -spec.pivotX - 1 : spec.w - spec.pivotX;
+      const gy = (id === 'lantern') ? 4 : -spec.pivotY + ((t % 3) - 1);
+      ctx2.fillRect(Math.round(gx), Math.round(gy), 1, 1);
+      if (id === 'halo') {
+        ctx2.fillRect(Math.round(-gx * 0.7), Math.round(-spec.pivotY - 1), 2, 1);
+      }
     }
 
     ctx2.drawImage(img, -spec.pivotX, -spec.pivotY, spec.w, spec.h);

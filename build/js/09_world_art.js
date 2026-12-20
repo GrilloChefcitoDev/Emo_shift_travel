@@ -36,11 +36,11 @@ const SCENE_PALETTE_BASE = {
 // acentos reconocibles, pero ya no hace que todos los mundos compartan el
 // mismo cielo y la misma silueta ambiental.
 const WORLD_SCENE_PALETTE = {
-  1:{ skyTop:'#1b1719', skyBot:'#211d1c', parallaxFar:'#302326', parallaxMid:'#28201f' }, // barrio y andenes
-  2:{ skyTop:'#142228', skyBot:'#17272c', parallaxFar:'#20343a', parallaxMid:'#1b2d32' }, // agua y cavernas
-  3:{ skyTop:'#191b26', skyBot:'#1b2029', parallaxFar:'#292a37', parallaxMid:'#222631' }, // ecos y archivos
-  4:{ skyTop:'#24231f', skyBot:'#28271f', parallaxFar:'#35342a', parallaxMid:'#2b2c25' }, // altura y viento
-  5:{ skyTop:'#191d29', skyBot:'#1c222d', parallaxFar:'#28303c', parallaxMid:'#222a34' }  // rutas secretas
+  1:{ skyTop:'#0d141d', skyBot:'#15202e', parallaxFar:'#1c293a', parallaxMid:'#172230' }, // estación y barrio (índigo-pizarra cálido)
+  2:{ skyTop:'#0d1a24', skyBot:'#142632', parallaxFar:'#1b3440', parallaxMid:'#162b35' }, // canales y vapor
+  3:{ skyTop:'#121424', skyBot:'#1b1e32', parallaxFar:'#252840', parallaxMid:'#1e2135' }, // archivos y espejos
+  4:{ skyTop:'#181a24', skyBot:'#23242e', parallaxFar:'#2f3038', parallaxMid:'#262730' }, // azoteas y viento
+  5:{ skyTop:'#0f1322', skyBot:'#171d32', parallaxFar:'#212944', parallaxMid:'#1a2238' }  // umbral y rutas secretas
 };
 
 // drawBackground consulta SCENE_PALETTE por emoción. El getter conserva ese
@@ -78,11 +78,11 @@ const TILE_PAL = {
 // de tile, con cambios moderados de piedra, tierra y vegetación.
 // v13.29 — Part 2: identidades de mundo más marcadas, mejor cohesión visual.
 const WORLD_TILE_PAL = {
-  1:{ dirt:'#5c4640',dirtD:'#382d2a',dirtL:'#785f55',stone:'#928274',stoneL:'#b2a08a',stoneD:'#5c4a46',grass:'#74805c',grassD:'#4a5a44',grassL:'#9aa078',flower:'#bc8880',mushroom:'#a25f4c' },
-  2:{ dirt:'#465a5c',dirtD:'#2c3a3f',dirtL:'#627276',stone:'#809294',stoneL:'#a2afa9',stoneD:'#52686c',grass:'#648074',grassD:'#445e58',grassL:'#8ea290',flower:'#b49e90',mushroom:'#8c6b56' },
-  3:{ dirt:'#504858',dirtD:'#342f3c',dirtL:'#6a6072',stone:'#867f8d',stoneL:'#a8a0a8',stoneD:'#5c5464',grass:'#667a70',grassD:'#465a56',grassL:'#90a08a',flower:'#b08c98',mushroom:'#906456' },
-  4:{ dirt:'#605246',dirtD:'#3e352e',dirtL:'#766654',stone:'#988870',stoneL:'#b6a284',stoneD:'#685c4e',grass:'#768260',grassD:'#52624a',grassL:'#9ea078',flower:'#be987e',mushroom:'#9e6a4c' },
-  5:{ dirt:'#464a58',dirtD:'#2e323c',dirtL:'#606674',stone:'#848a94',stoneL:'#a6a8ac',stoneD:'#565c68',grass:'#647a74',grassD:'#425a58',grassL:'#8ca096',flower:'#a48a98',mushroom:'#866658' }
+  1:{ dirt:'#4a3f46',dirtD:'#27222c',dirtL:'#6b5a5f',stone:'#7c7884',stoneL:'#a4a0aa',stoneD:'#454350',grass:'#638764',grassD:'#365242',grassL:'#90b57c',flower:'#e09282',mushroom:'#c76c54',trim:'#e6c273' },
+  2:{ dirt:'#364c56',dirtD:'#1e2d36',dirtL:'#526e78',stone:'#6e8994',stoneL:'#98b4bd',stoneD:'#3a515c',grass:'#548c7e',grassD:'#2d5752',grassL:'#84bda8',flower:'#d8b896',mushroom:'#9c7862',trim:'#7ec4cf' },
+  3:{ dirt:'#433e54',dirtD:'#252233',dirtL:'#625b78',stone:'#7c768f',stoneL:'#a6a0ba',stoneD:'#48445c',grass:'#5c7d78',grassD:'#344f50',grassL:'#88aba0',flower:'#c998b2',mushroom:'#a06e64',trim:'#b8a6d6' },
+  4:{ dirt:'#594a44',dirtD:'#322828',dirtL:'#7d675c',stone:'#948578',stoneL:'#bda996',stoneD:'#594e48',grass:'#7a8f5c',grassD:'#485c3a',grassL:'#a8be7a',flower:'#e6ad7a',mushroom:'#b87654',trim:'#e8dc8e' },
+  5:{ dirt:'#373c50',dirtD:'#1e2232',dirtL:'#545c76',stone:'#727a94',stoneL:'#9ea6bf',stoneD:'#3e445c',grass:'#547d7a',grassD:'#2c4c50',grassL:'#82b0a8',flower:'#c29ec4',mushroom:'#96707a',trim:'#e6c273' }
 };
 
 // Devuelve la paleta de suelo actual, mezclando la emoción anterior
@@ -119,137 +119,133 @@ function tileRand(a, b, c){
 }
 
 // ============================================================
-// 2) SUELO — bloque de tierra estilo pixel-art (tile 28x28) v13.29
-// Estructura: tierra con motas + piedras redondeadas incrustadas (3 tonos),
-// césped arriba si está expuesto (6 briznas, borde coherente),
-// bordes laterales/inferior con líneas de luz interior para transición suave.
+// 2) SUELO UNIFICADO TERRARIA x VOXEL 2D (tile 28x28)
+// - Corrige el antiguo bug de ctx.clearRect (agujeros en el terreno).
+// - Mampostería biselada 4-tonos con luz arriba-izquierda, oclusión
+//   de contacto bajo el césped y contorno nítido #141824 en bordes.
 // ============================================================
 function drawGroundTile(sx, sy, tx, ty, P){
   const T = CFG.TILE;
-  // --- cuerpo de tierra ---
+  const world = Game.currentLevel?.world || 1;
+  const above = tileAt(tx, ty-1), below = tileAt(tx, ty+1);
+  const leftT = tileAt(tx-1, ty), rightT = tileAt(tx+1, ty);
+  const exposedTop   = !(above==='#' || above==='B');
+  const exposedBot   = !(below==='#' || below==='B');
+  const exposedLeft  = !(leftT==='#' || leftT==='B');
+  const exposedRight = !(rightT==='#' || rightT==='B');
+
+  // 1) Base sólida de tierra/mampostería (jamás clearRect)
   ctx.fillStyle = P.dirt;
   ctx.fillRect(sx, sy, T, T);
-  // motas oscuras/claras (2x2 px, deterministas, muy sutiles)
-  for(let i=0;i<4;i++){
-    const rx = Math.floor(tileRand(tx,ty,i)* (T-4));
-    const ry = Math.floor(tileRand(tx,ty,i+50)* (T-4));
-    ctx.fillStyle = (i%2===0) ? P.dirtD : P.dirtL;
-    ctx.globalAlpha = 0.3;
-    ctx.fillRect(sx+rx, sy+ry, 2, 2);
+
+  // 2) Bloques biselados de mampostería 2D-Voxel (2 hiladas con luz superior-izquierda)
+  const jx1 = (tx % 2 === 0) ? 10 : 18;
+  const jx2 = (tx % 2 === 0) ? 20 : 8;
+  // Mortero oscuro
+  ctx.fillStyle = P.dirtD;
+  ctx.fillRect(sx, sy + 13, T, 1);
+  ctx.fillRect(sx, sy + 26, T, 1);
+  ctx.fillRect(sx + jx1, sy + 1, 1, 12);
+  ctx.fillRect(sx + jx2, sy + 14, 1, 12);
+  // Bisel superior claro en cada bloque (volumen facetado)
+  ctx.fillStyle = P.dirtL;
+  ctx.globalAlpha = 0.52;
+  ctx.fillRect(sx + 1, sy + 14, jx2 - 2, 1);
+  ctx.fillRect(sx + jx2 + 1, sy + 14, T - jx2 - 2, 1);
+  if(!exposedTop){
+    ctx.fillRect(sx + 1, sy + 1, jx1 - 2, 1);
+    ctx.fillRect(sx + jx1 + 1, sy + 1, T - jx1 - 2, 1);
   }
   ctx.globalAlpha = 1;
-  // --- juntas de roca (estilo "Tile Map 1": bloques con mortero oscuro) ---
-  // Dos hileras de bloques por tile; la junta vertical se alterna como
-  // en una pared de ladrillos. Sutil, para no ensuciar la lectura.
-  ctx.globalAlpha = 0.34;
-  ctx.fillStyle = P.dirtD;
-  ctx.fillRect(sx, sy+9, T, 1);
-  ctx.fillRect(sx, sy+19, T, 1);
-  const jx1 = (tx%2===0) ? 7 : 20;             // junta vertical fila 1
-  const jx2 = (tx%2===0) ? 20 : 7;             // junta vertical fila 2
-  ctx.fillRect(sx+jx1, sy, 1, 9);
-  ctx.fillRect(sx+jx2, sy+10, 1, 9);
-  ctx.globalAlpha = 1;
-  // --- piedras redondeadas incrustadas (0-2 por tile) v13.29: forma orgánica 3-tonos ---
-  const nStones = Math.floor(tileRand(tx,ty,7)*3);   // 0, 1 o 2
-  for(let i=0;i<nStones;i++){
-    const sw = 5 + Math.floor(tileRand(tx,ty,i*3+1)*4);   // ancho 5-8
-    const sh = 4 + Math.floor(tileRand(tx,ty,i*3+2)*3);   // alto 4-6
-    const px = sx + 2 + Math.floor(tileRand(tx,ty,i*3+3)*(T-sw-4));
-    const py = sy + 6 + Math.floor(tileRand(tx,ty,i*3+4)*(T-sh-10));
-    // sombra proyectada (desplazada 1px)
+
+  // 3) Piedras incrustadas 3-tonos con contorno nítido (sin clearRect!)
+  const nStones = tileRand(tx, ty, 7) > 0.35 ? 1 : 0;
+  if(nStones){
+    const sw = 6 + Math.floor(tileRand(tx, ty, 11) * 4);
+    const sh = 4 + Math.floor(tileRand(tx, ty, 12) * 3);
+    const px = sx + 3 + Math.floor(tileRand(tx, ty, 13) * (T - sw - 6));
+    const py = sy + (exposedTop ? 12 : 6) + Math.floor(tileRand(tx, ty, 14) * Math.max(2, T - sh - (exposedTop ? 15 : 9)));
+    // Sombra de engaste inferior-derecha
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(px + 1, py + sh, sw - 2, 1);
+    ctx.fillRect(px + sw, py + 1, 1, sh - 1);
+    // Cuerpo de piedra biselado (sin esquinas huecas transparentes)
     ctx.fillStyle = P.stoneD;
-    ctx.fillRect(px+1, py+1, sw, sh);
-    // cuerpo principal (rectángulo redondeado visual: esquinas recortadas 1px)
+    ctx.fillRect(px + 1, py, sw - 2, sh);
+    ctx.fillRect(px, py + 1, sw, sh - 2);
     ctx.fillStyle = P.stone;
-    ctx.fillRect(px+1, py, sw-2, sh);       // centro
-    ctx.fillRect(px, py+1, sw, sh-2);       // centro vertical
-    // recorte esquinas (simula redondeo 1px)
-    ctx.clearRect(px, py, 1, 1);
-    ctx.clearRect(px+sw-1, py, 1, 1);
-    ctx.clearRect(px, py+sh-1, 1, 1);
-    ctx.clearRect(px+sw-1, py+sh-1, 1, 1);
-    // brillo superior (luz cenital)
+    ctx.fillRect(px + 1, py + 1, sw - 2, sh - 2);
+    // Faceta superior-izquierda iluminada
     ctx.fillStyle = P.stoneL;
-    ctx.fillRect(px+1, py, Math.max(2,sw-4), 1);
-    ctx.fillRect(px+1, py+1, 1, 1);
-    // brillo lateral izquierdo (luz lateral)
-    ctx.fillStyle = P.stoneL;
-    ctx.globalAlpha = 0.6;
-    ctx.fillRect(px, py+1, 1, sh-2);
+    ctx.fillRect(px + 1, py + 1, Math.max(2, sw - 3), 1);
+    ctx.fillRect(px + 1, py + 1, 1, Math.max(1, sh - 3));
+  }
+
+  // Detalle sutil por bioma (remache de latón en M1, veta dorada en M5)
+  if(world === 1 && !exposedTop && tileRand(tx, ty, 88) > 0.78){
+    ctx.fillStyle = '#141824'; ctx.fillRect(sx + 4, sy + 16, 3, 3);
+    ctx.fillStyle = P.trim || '#e6c273'; ctx.fillRect(sx + 5, sy + 17, 1, 1);
+  } else if(world === 5 && tileRand(tx, ty, 89) > 0.76){
+    ctx.fillStyle = '#e6c273'; ctx.globalAlpha = 0.65;
+    ctx.fillRect(sx + 6, sy + 17, 4, 1); ctx.fillRect(sx + 9, sy + 18, 3, 1);
     ctx.globalAlpha = 1;
   }
-  // --- césped (solo si la cara superior está expuesta) v13.29: 6 briznas + borde coherente ---
-  const above = tileAt(tx, ty-1);
-  const exposedTop = !(above==='#' || above==='B');
+
+  // 4) Césped / musgo en capas (solo si la cara superior está expuesta)
   if(exposedTop){
-    const gh = 8;
-    ctx.fillStyle = P.grass;
-    ctx.fillRect(sx, sy, T, gh);
-    // franja oscura de transición tierra-césped (2px)
+    const gh = 7;
+    // Oclusión oscura justo debajo del césped sobre la piedra
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(sx, sy + gh, T, 2);
+    // Base del césped
     ctx.fillStyle = P.grassD;
-    ctx.fillRect(sx, sy+gh-2, T, 2);
-    // muescas del borde inferior del césped (irregular, estilo pixel)
-    for(let x=0;x<T;x+=4){
-      const dip = Math.floor(tileRand(tx,ty,x+99)*3);
-      ctx.fillStyle = P.grass;
-      ctx.fillRect(sx+x, sy+gh-2, 2, dip);
-    }
-    // brillos del césped (briznas claras) — 6 en vez de 5, distribución más uniforme
+    ctx.fillRect(sx, sy + 1, T, gh - 1);
+    ctx.fillStyle = P.grass;
+    ctx.fillRect(sx, sy + 1, T, gh - 3);
+    // Bisel superior iluminado (luz cenital)
     ctx.fillStyle = P.grassL;
-    for(let i=0;i<6;i++){
-      const bx = Math.floor(tileRand(tx,ty,i+200)* (T-2));
-      const by = Math.floor(tileRand(tx,ty,i+250)* 3);
-      ctx.fillRect(sx+bx, sy+by, 1, 2);
+    ctx.fillRect(sx, sy + 1, T, 2);
+    // Contorno superior #141824
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(sx, sy, T, 1);
+    // Mechones colgantes irregulares sobre el borde de piedra
+    for(let x = 1; x < T - 2; x += 4){
+      const dip = 1 + Math.floor(tileRand(tx, ty, x + 99) * 3);
+      ctx.fillStyle = '#141824';
+      ctx.fillRect(sx + x, sy + gh, 3, dip + 1);
+      ctx.fillStyle = (x % 8 === 1) ? P.grass : P.grassD;
+      ctx.fillRect(sx + x, sy + gh - 1, 2, dip);
     }
-    // briznas que sobresalen por encima del tile — 4 en vez de 3
-    for(let i=0;i<4;i++){
-      const bx = Math.floor(tileRand(tx,ty,i+300)* (T-2));
-      if(tileRand(tx,ty,i+310) > 0.3){
+    // Briznas nítidas sobresaliendo arriba
+    for(let i = 0; i < 4; i++){
+      const bx = 2 + Math.floor(tileRand(tx, ty, i + 300) * (T - 4));
+      if(tileRand(tx, ty, i + 310) > 0.35){
         ctx.fillStyle = P.grassL;
-        ctx.fillRect(sx+bx, sy-2, 1, 2);
+        ctx.fillRect(sx + bx, sy - 2, 1, 2);
       }
     }
-    // línea de luz interior superior (1px) para separar visualmente del tile de arriba
-    ctx.fillStyle = P.grassL;
-    ctx.globalAlpha = 0.4;
-    ctx.fillRect(sx, sy, T, 1);
+  }
+
+  // 5) Bordes laterales e inferior expuestos con contorno #141824 y bisel 2D-Voxel
+  if(exposedLeft){
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(sx, sy, 1, T);
+    ctx.fillStyle = P.dirtL;
+    ctx.globalAlpha = 0.6;
+    ctx.fillRect(sx + 1, sy + (exposedTop ? 8 : 1), 1, T - (exposedTop ? 9 : 2));
     ctx.globalAlpha = 1;
   }
-  // --- bordes laterales e inferior expuestos v13.29: transición suave con luz interior ---
-  const leftT = tileAt(tx-1, ty), rightT = tileAt(tx+1, ty), below = tileAt(tx, ty+1);
-  if(!(leftT==='#' || leftT==='B')){
+  if(exposedRight){
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(sx + T - 1, sy, 1, T);
     ctx.fillStyle = P.dirtD;
-    ctx.fillRect(sx, sy, 2, T);
-    // línea de luz interior (1px) a la derecha del borde oscuro
-    ctx.fillStyle = P.dirtL;
-    ctx.globalAlpha = 0.35;
-    ctx.fillRect(sx+2, sy, 1, T);
-    ctx.globalAlpha = 1;
+    ctx.fillRect(sx + T - 2, sy + (exposedTop ? 8 : 1), 1, T - (exposedTop ? 9 : 2));
   }
-  if(!(rightT==='#' || rightT==='B')){
+  if(exposedBot){
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(sx, sy + T - 1, T, 1);
     ctx.fillStyle = P.dirtD;
-    ctx.fillRect(sx+T-2, sy, 2, T);
-    // línea de luz interior (1px) a la izquierda del borde oscuro
-    ctx.fillStyle = P.dirtL;
-    ctx.globalAlpha = 0.35;
-    ctx.fillRect(sx+T-3, sy, 1, T);
-    ctx.globalAlpha = 1;
-  }
-  if(!(below==='#' || below==='B')){
-    ctx.fillStyle = P.dirtD;
-    ctx.fillRect(sx, sy+T-3, T, 3);
-    // raicillas colgando
-    ctx.fillStyle = P.dirtD;
-    for(let i=0;i<3;i++){
-      const rx = 3+Math.floor(tileRand(tx,ty,i+400)*(T-8));
-      ctx.fillRect(sx+rx, sy+T-3, 1, 2+Math.floor(tileRand(tx,ty,i+450)*2));
-    }
-    // línea de luz interior superior (1px) sobre el borde inferior
-    ctx.fillStyle = P.dirtL;
-    ctx.globalAlpha = 0.3;
-    ctx.fillRect(sx, sy+T-3, T, 1);
-    ctx.globalAlpha = 1;
+    ctx.fillRect(sx + 1, sy + T - 3, T - 2, 2);
   }
 }
 

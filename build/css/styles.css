@@ -16,17 +16,17 @@
    resto de la hoja las referencia.
    ============================================================ */
 :root{
-  /* v13.19 — Paleta viva y atmosférica con profundidad de gradiente. */
-  --bg-void:#0d1218; --bg-deep:#182030; --bg-panel:#222e38; --bg-panel-2:#303c45;
-  --border:#4a5862; --border-2:#6b7981; --border-bright:#9aa8b0;
-  --fg:#f0e8d8; --fg-dim:#d4cfae; --muted:#9a9d8a;
-  --accent:#e09a72; --accent-2:#b89bc4; --accent-bright:#f0aa82;
-  --pink:#aa8991; --teal:#7dabb0; --yellow:#e1c77a;
-  --ira:#E0684A; --ira-light:#F59A75; --ira-glow:#F0B57A; --ira-dark:#4B2822;
-  --calma:#6FB3A9; --calma-light:#ACD8CB; --calma-glow:#ACD8CB; --calma-dark:#25434b;
-  --miedo:#9C8AC4; --miedo-light:#CCAED8; --miedo-glow:#CCAED8; --miedo-dark:#39334a;
-  --alegria:#C9B86E; --alegria-light:#E8DC8E; --alegria-glow:#FCE5A0; --alegria-dark:#495a43;
-  --gold:#e8ce92; --gold-dark:#92784e;
+  /* Unificación Artística Global — Paleta Maestra de Nara v2 (Terraria x Voxel 2D) */
+  --bg-void:#0d141d; --bg-deep:#131d29; --bg-panel:#182534; --bg-panel-2:#223347;
+  --border:#3d5164; --border-2:#647c92; --border-bright:#96b0c4;
+  --fg:#f5ebd6; --fg-dim:#d8c8a8; --muted:#93a3b0;
+  --accent:#d8765c; --accent-2:#9683bd; --accent-bright:#f4a384;
+  --pink:#d8928e; --teal:#62a8a0; --yellow:#e6c273;
+  --ira:#D8765C; --ira-light:#F4A384; --ira-glow:#F5C18A; --ira-dark:#522326;
+  --calma:#5FA69E; --calma-light:#96CFC8; --calma-glow:#96CFC8; --calma-dark:#1C3C45;
+  --miedo:#9683BD; --miedo-light:#CABBE3; --miedo-glow:#CABBE3; --miedo-dark:#33294D;
+  --alegria:#B8B863; --alegria-light:#E8E096; --alegria-glow:#F7E5A8; --alegria-dark:#3D4526;
+  --gold:#e6c273; --gold-dark:#8c6b32;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden}
@@ -61,36 +61,130 @@ canvas{display:block; image-rendering:pixelated; image-rendering:crisp-edges; ba
 #tooSmallNotice h2{color:var(--accent); font-size:14px; letter-spacing:4px; margin-bottom:8px;}
 #tooSmallNotice p{color:var(--fg-dim); font-size:11px; line-height:1.6; max-width:340px;}
 
-/* ---------- OVERLAYS (pantallas) ---------- */
+/* ---------- OVERLAYS (pantallas unificadas al tono índigo-pizarra + latón de Nara v2) ---------- */
 .overlay{
   position:absolute;inset:0; display:none;flex-direction:column;align-items:center;justify-content:center;
-  background:rgba(20,27,34,.98);
+  background:rgba(13,20,29,.97);
   z-index:10;padding:20px;text-align:center;font-family:'Silkscreen','Courier New',monospace;
   overflow-y:auto;
 }
-.overlay.show{display:flex;animation:fadeIn .3s ease}
+.overlay.show{display:flex;animation:fadeIn .26s ease}
 @keyframes fadeIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
-.overlay h1{font-size:32px;letter-spacing:8px;color:var(--fg);margin-bottom:4px;font-weight:normal;}
-.overlay h2{font-size:12px;color:var(--accent);letter-spacing:4px;margin-bottom:20px;font-weight:normal;}
+.overlay h1{font-size:32px;letter-spacing:8px;color:var(--fg);margin-bottom:4px;font-weight:normal;text-shadow:2px 2px 0 #0a0f17;}
+.overlay h2{font-size:12px;color:var(--gold);letter-spacing:4px;margin-bottom:20px;font-weight:normal;}
 .overlay h3{font-size:14px;color:var(--fg);letter-spacing:2px;margin-bottom:8px;font-weight:normal;}
 .overlay p{font-size:12px;color:var(--fg-dim);line-height:1.7;max-width:580px;margin-bottom:14px;letter-spacing:1px;}
 
-/* ---------- BOTONES ---------- */
+/* ---------- BOTONES BISELADOS PIXEL ART (ESTÁNDAR NARA v2) ---------- */
 .btn{
-  background:rgba(199,132,99,.055);
-  color:var(--fg);border:1px solid var(--border-2);
+  background:var(--bg-panel);
+  color:var(--fg);border:2px solid var(--border);
+  box-shadow:inset 0 2px 0 rgba(245,235,214,.08), inset 0 -2px 0 #0d141d, 0 2px 0 #0a0f17;
   padding:10px 32px;font-family:inherit;font-size:12px;letter-spacing:3px;cursor:pointer;
-  margin:4px;min-width:220px;transition:all .15s;position:relative;
+  margin:4px;min-width:220px;transition:all .14s;position:relative;
 }
 .btn::before{
-  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
-  background:var(--border-bright);transition:all .15s;
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--gold);opacity:.65;transition:all .14s;
 }
 .btn:hover,.btn.focused{
-  background:var(--accent);color:#0c1418;border-color:var(--accent);
-  box-shadow:0 0 18px rgba(189,128,103,.18);transform:translateY(-1px);
+  background:var(--accent);color:#0d141d;border-color:var(--gold);
+  box-shadow:inset 0 2px 0 rgba(255,250,240,.35), 0 3px 0 #0a0f17;transform:translateY(-1px);
 }
-.btn:hover::before,.btn.focused::before{background:#0c1418}
+.btn:hover::before,.btn.focused::before{background:#0d141d;opacity:1}
+
+/* ---------- RETRATOS PIXEL ART UNIFICADOS (96x96) EN DIÁLOGO, CINEMÁTICAS Y DIARIO ---------- */
+#subBar{
+  display:none;
+  grid-template-columns:auto 1fr;
+  grid-template-rows:auto auto;
+  column-gap:14px;
+  row-gap:3px;
+  align-items:center;
+  text-align:left;
+  padding:10px 16px !important;
+  background:rgba(15,24,35,.96) !important;
+  border:2px solid var(--gold) !important;
+  box-shadow:inset 0 2px 0 rgba(247,229,168,.18), 0 6px 0 rgba(10,15,23,.85);
+}
+#subBar.show{display:grid !important;}
+#subBar .dialogue-portrait{
+  grid-column:1; grid-row:1 / 3;
+  width:60px;height:60px;
+  image-rendering:pixelated;
+  border:2px solid var(--gold);
+  background:#0d141d;
+  box-shadow:0 2px 0 #0a0f17;
+}
+#subBar #subSpeaker{grid-column:2; grid-row:1; color:var(--gold); font-size:10px; letter-spacing:2px;}
+#subBar #subText{grid-column:2; grid-row:2; color:var(--fg); font-size:11px; line-height:1.5;}
+
+#cinemaText{
+  display:grid !important;
+  grid-template-columns:auto 1fr;
+  grid-template-rows:auto auto;
+  column-gap:16px;
+  row-gap:4px;
+  align-items:center;
+  text-align:left !important;
+  padding:12px 18px !important;
+  background:rgba(15,24,35,.96) !important;
+  border:2px solid var(--gold) !important;
+  box-shadow:inset 0 2px 0 rgba(247,229,168,.14), 0 4px 0 #0a0f17;
+}
+#cinemaText .cinema-portrait{
+  grid-column:1; grid-row:1 / 3;
+  width:68px;height:68px;
+  image-rendering:pixelated;
+  border:2px solid var(--gold);
+  background:#0d141d;
+}
+#cinemaText .speaker{grid-column:2; grid-row:1; display:block; color:var(--gold); font-size:10px; letter-spacing:2px;}
+#cinemaText .dialogue{grid-column:2; grid-row:2; display:block; color:var(--fg); line-height:1.55;}
+
+/* Unificación tonal global de menús v19, HUD, paneles y tarjetas */
+.menu-v19 .btn-v19{
+  background:var(--bg-panel) !important;
+  border:2px solid var(--border) !important;
+  color:var(--fg) !important;
+  box-shadow:inset 0 2px 0 rgba(245,235,214,.08), inset 0 -2px 0 #0d141d, 0 2px 0 #0a0f17 !important;
+}
+.menu-v19 .btn-v19:hover,
+.menu-v19 .btn-v19.focused{
+  background:var(--accent) !important;
+  border-color:var(--gold) !important;
+  color:#0d141d !important;
+}
+.menu-v19 .btn-play-primary{
+  background:linear-gradient(180deg, #e08266 0%, #c8644c 100%) !important;
+  border-color:var(--gold) !important;
+  color:#0d141d !important;
+}
+#hud .emotion-bar,
+#hud .level-name,
+#hud .fragments,
+#hud .heart-stars{
+  background:rgba(15,24,35,.92) !important;
+  border:2px solid var(--border) !important;
+  box-shadow:inset 0 1px 0 rgba(247,229,168,.12), 0 2px 0 rgba(10,15,23,.8);
+}
+#hud .emotion-slot.active{
+  border-color:var(--gold) !important;
+  box-shadow:inset 0 1px 0 rgba(255,250,240,.35) !important;
+}
+.journal-card-head{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.journal-portrait{
+  width:52px;height:52px;flex:0 0 52px;
+  image-rendering:pixelated;
+  border:2px solid var(--gold-dark);
+  background:#0d141d;
+}
+.journal-portrait.locked-port{
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:var(--muted);border-style:dashed;
+}
+.journal-card-meta strong{display:block;}
+.journal-card-meta small{display:block;color:var(--gold);}
 .btn.danger:hover{background:var(--ira);color:var(--fg);border-color:var(--ira);box-shadow:0 0 16px rgba(169,99,77,.20)}
 .btn.gold:hover{background:var(--gold);color:#1a1408;border-color:var(--gold);box-shadow:0 0 16px rgba(194,166,106,.18)}
 .btn.secondary{font-size:10px;padding:7px 20px;min-width:140px;letter-spacing:2px}
