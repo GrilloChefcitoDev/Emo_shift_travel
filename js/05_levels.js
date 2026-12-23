@@ -517,7 +517,7 @@ const LEVELS = {
     keepsakeName:'Llavero sin llaves',
     keepsakeText:'Un llavero de cuero con tres anillas vacías. Tomás quitó las llaves "para que no pesaran". Nara lo encontró en el bolsillo de su chaqueta años después.'
   },
-  S2: {  name:"VACÍO ETERNO", subtitle:"Quedarse un momento", emotion:'alegria', music:'alegria', world:1, isSecret:true,
+  S2: {  name:"VACÍO ETERNO", subtitle:"Quedarse un momento", emotion:'alegria', music:'alegria', world:5, isSecret:true,
     data:[
     "........................................................................................................................",
     "........................................................................................................................",
@@ -543,7 +543,7 @@ const LEVELS = {
     keepsakeName:'Piedra del río',
     keepsakeText:'Una piedra lisa, perfecta para saltar en el agua. Tomás la encontró y la guardó: "Esta no se hunde, rebota". Nara nunca logró que rebotara más de tres veces.'
   },
-  S3: {  name:"ANDÉN NEGATIVO", subtitle:"Lo que espera bajo la estación", emotion:'miedo', music:'miedo', world:1, isSecret:true,
+  S3: {  name:"ANDÉN NEGATIVO", subtitle:"Lo que espera bajo la estación", emotion:'miedo', music:'miedo', world:3, isSecret:true,
     data:[
     "........................................................................................................................",
     "........................................................................................................................",
@@ -567,7 +567,7 @@ const LEVELS = {
     intro:[{speaker:"NARA",text:"Hay otro andén debajo de este. ¿Cuánto más dejamos sin mirar?"},{speaker:"PROYECCIÓN DE TOMÁS",text:"No tienes que bajar si no quieres."},{speaker:"NARA",text:"Lo sé. Esta vez quiero ver qué hay."}],
     tip:"Miedo (3) revela las plataformas H. El botón (O) abre la compuerta final (G)."
   },
-  S4: {  name:"LA ÚLTIMA CINTA", subtitle:"Una cinta sin final escrito", emotion:'ira', music:'ira', world:1, isSecret:true,
+  S4: {  name:"LA ÚLTIMA CINTA", subtitle:"Una cinta sin final escrito", emotion:'ira', music:'ira', world:2, isSecret:true,
     data:[
     "........................................................................................................................",
     "........................................................................................................................",
@@ -1131,23 +1131,28 @@ function rebuildLevelRoute(key,level,index){
   }
   for(let x=14;x<110&&windLeft>0;x+=6){const y=Math.max(4,surfaceAt(x)-4);if(rows[y][x]==='.'){put(x,y,'^');windLeft--;}}
 
-  // R es un recuerdo opcional: queda sobre una repisa lateral alcanzable.
-  if(count('R')&&shelfPlan.length){
+  // R es un recuerdo opcional: se coloca en una repisa elevada alcanzable cuando el nivel define keepsakeName o R.
+  if((count('R') || (!boss && level.keepsakeName)) && shelfPlan.length){
     const shelf=shelfPlan[Math.min(design.keepsakeShelf||0,shelfPlan.length-1)];
     const sx=shelf[0],safeY=Math.max(7,Math.min(shelf[1],surfaceAt(sx)-3));
     const rx=sx+Math.min(Math.max(1,design.keepsakeOffset||1),shelf[2]-2),ry=safeY-1;
-    if(rows[ry]?.[rx]==='.'&&rows[safeY]?.[rx]==='#')put(rx,ry,'R');
+    if(rows[ry]?.[rx]==='.'&&rows[safeY]?.[rx]==='#'){put(rx,ry,'R');reservedXs.push(rx);}
   }
 
   // Compuerta (G) y Botón (O): la compuerta forma un arco cerrado de piso a
-  // techo en x~103-105 y su pulsador O queda garantizado antes (x~84-94).
+  // techo en x~103-105 con paso libre garantizado de 2 tiles a ambos lados (sin softlock).
   const gCount=count('G');
   if(!boss && gCount>0){
     let gx=104;
     while(gx>95 && (!isSolidFloor(gx) || !isSolidFloor(gx-1) || !isSolidFloor(gx+1) || surfaceAt(gx)!==surfaceAt(gx-1))) gx--;
-    const gy=surfaceAt(gx);
+    const gy=Math.min(surfaceAt(gx), surfaceAt(gx-1), surfaceAt(gx+1));
+    // Asegurar piso plano continuo bajo gx-1, gx, gx+1 y corredor despejado a ambos lados
+    for(let cx=gx-1; cx<=gx+1; cx++){
+      for(let yy=gy; yy<rows.length; yy++) put(cx,yy,'#');
+      put(cx,gy-1,'.'); put(cx,gy-2,'.');
+    }
     for(let yy=0;yy<=gy-3;yy++) put(gx,yy,'#');
-    put(gx-1,gy-3,'#');put(gx+1,gy-3,'#');
+    put(gx-1,gy-3,'.');put(gx+1,gy-3,'#');
     put(gx,gy-2,'G');put(gx,gy-1,'G');
     reservedXs.push(gx-1,gx,gx+1);
     let oPlaced=reserve('O',88,1,3);

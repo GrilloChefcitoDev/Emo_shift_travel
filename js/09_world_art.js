@@ -181,13 +181,37 @@ function drawGroundTile(sx, sy, tx, ty, P){
     ctx.fillRect(px + 1, py + 1, 1, Math.max(1, sh - 3));
   }
 
-  // Detalle sutil por bioma (remache de latón en M1, veta dorada en M5)
-  if(world === 1 && !exposedTop && tileRand(tx, ty, 88) > 0.78){
+  // Identidad arquitectónica y de materiales por región (5 biomas diferenciados)
+  if(world === 1 && !exposedTop && tileRand(tx, ty, 88) > 0.72){
+    // W1 Andén Cero: placas remachadas de latón de estación
     ctx.fillStyle = '#141824'; ctx.fillRect(sx + 4, sy + 16, 3, 3);
     ctx.fillStyle = P.trim || '#e6c273'; ctx.fillRect(sx + 5, sy + 17, 1, 1);
-  } else if(world === 5 && tileRand(tx, ty, 89) > 0.76){
-    ctx.fillStyle = '#e6c273'; ctx.globalAlpha = 0.65;
-    ctx.fillRect(sx + 6, sy + 17, 4, 1); ctx.fillRect(sx + 9, sy + 18, 3, 1);
+  } else if(world === 2 && !exposedTop && tileRand(tx, ty, 85) > 0.68){
+    // W2 Estación Marea: filtraciones aguamarina y pernos de tubería
+    ctx.fillStyle = '#7ec4cf'; ctx.globalAlpha = 0.45;
+    ctx.fillRect(sx + 7, sy + 12, 1, 7); ctx.fillRect(sx + 8, sy + 16, 1, 4);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#141824'; ctx.fillRect(sx + 19, sy + 16, 3, 3);
+    ctx.fillStyle = '#a8d8e0'; ctx.fillRect(sx + 20, sy + 17, 1, 1);
+  } else if(world === 3 && !exposedTop && tileRand(tx, ty, 86) > 0.68){
+    // W3 Archivos / Espejos: veta conductiva lavanda-plata con destello vertical
+    ctx.fillStyle = '#b8a6d6'; ctx.globalAlpha = 0.50;
+    ctx.fillRect(sx + 5, sy + 15, 7, 1); ctx.fillRect(sx + 12, sy + 15, 1, 5);
+    ctx.fillStyle = '#ece6f8'; ctx.fillRect(sx + 6, sy + 15, 2, 1);
+    ctx.globalAlpha = 1;
+  } else if(world === 4 && !exposedTop && tileRand(tx, ty, 87) > 0.70){
+    // W4 Alturas / Jardines: moldura cálida de terraza soleada
+    ctx.fillStyle = '#e8dc8e'; ctx.globalAlpha = 0.42;
+    ctx.fillRect(sx + 3, sy + 15, 9, 1);
+    ctx.fillStyle = '#7a8f5c'; ctx.fillRect(sx + 16, sy + 14, 3, 2);
+    ctx.globalAlpha = 1;
+  } else if(world === 5 && tileRand(tx, ty, 89) > 0.66){
+    // W5 Raíces del Prisma: vetas kintsugi doradas y micro-cristales prismáticos
+    ctx.fillStyle = '#e6c273'; ctx.globalAlpha = 0.72;
+    ctx.fillRect(sx + 6, sy + 17, 5, 1); ctx.fillRect(sx + 10, sy + 18, 3, 1);
+    const pCols = ['#d96b52','#70b8c4','#9e84d6','#e6c268'];
+    ctx.fillStyle = pCols[(tx + ty) & 3];
+    ctx.fillRect(sx + 18, sy + 16, 2, 2);
     ctx.globalAlpha = 1;
   }
 
