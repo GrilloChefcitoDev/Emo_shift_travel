@@ -38,7 +38,7 @@ const NARA_V2_ASSETS = {
       img.src = pfx + src;
       return img;
     };
-    const ver = '?v=3.2';
+    const ver = '?v=3.3';
     this.sheet = load('assets/char/nara_v2/nara_master_sheet.png' + ver);
     this.portrait = load('assets/char/nara_v2/nara_portrait.png' + ver);
     for (const id of this.ACC_IDS) {

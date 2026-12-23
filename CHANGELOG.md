@@ -1,5 +1,10 @@
 # CHANGELOG — EMO-SHIFT TRAVEL
 
+## v13.26.1 (23 de diciembre de 2026 — ajuste de tarjeta de créditos)
+
+- Se retira de la pantalla de créditos (`#creditsScreen` en `index.html`) únicamente la tarjeta visible `RECURSOS DE TERCEROS / JASON KOTTKE — SILKSCREEN`.
+- Se conservan intactos todos los demás créditos, la tipografía `Silkscreen` cargada por la interfaz y el aviso oficial de copyright + licencia SIL OFL 1.1 en `assets/fonts/OFL-Silkscreen.txt` (incluido en `./build` y en el paquete de distribución).
+
 ## v13.26 (29 de noviembre de 2026 — mapa de aventura y campaña conectada)
 
 - El mapa cambia de lista de tarjetas a recorrido serpenteante por zonas, con caminos dibujados desde el grafo real, navegación por flechas/Tab/Enter y secretos junto a su ancla al desbloquearse.

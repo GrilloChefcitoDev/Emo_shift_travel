@@ -457,22 +457,78 @@ function shiftCell(srcCv, dx = 0, dy = 0) {
   return cv;
 }
 
-// Build crisp contralateral opposite walk/run frame (near arm swinging FORWARD — ZERO stuck arm!)
-function buildContralateralOppositeFrame(baseCv, mode = 'walk', dyBody = 0, phase = 'peak') {
+// Compress upper body down 1px while keeping boots firmly planted on FOOT_Y = 58 (zero floor-sinking!)
+function makeGroundedAbsorbFrame(baseCv) {
   const cv = document.createElement('canvas');
   cv.width = CELL; cv.height = CELL;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(baseCv, 0, dyBody);
+  // Lower legs & boots (y: 46..63) stay 100% locked on ground line FOOT_Y = 58
+  ctx.drawImage(baseCv, 0, 46, CELL, CELL - 46, 0, 46, CELL, CELL - 46);
+  // Head & torso (y: 0..46) settle 1px downward cleanly into the stride
+  ctx.drawImage(baseCv, 0, 0, CELL, 47, 0, 1, CELL, 47);
+  return keepMainComponent64(cv);
+}
 
+// Athletic forward-leaning passing frame for RUN (prevents upright "compressed pole" snap between run_1 and run_2!)
+function makeRunPassingFrame(basePassCv, swapLegDepth = false) {
+  const cv = document.createElement('canvas');
+  cv.width = CELL; cv.height = CELL;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = false;
+  // Lower legs (y: 45..63) stay grounded on FOOT_Y = 58
+  ctx.drawImage(basePassCv, 0, 45, CELL, CELL - 45, 0, 45, CELL, CELL - 45);
+  // Torso & arms (y: 30..45) lean +1px forward
+  ctx.drawImage(basePassCv, 0, 30, CELL, 16, 1, 30, CELL, 16);
+  // Head & hair (y: 0..30) lean +2px forward and +1px down for cohesive running momentum
+  ctx.drawImage(basePassCv, 0, 0, CELL, 31, 2, 1, CELL, 31);
+  if (swapLegDepth) {
+    const id = ctx.getImageData(0, 0, CELL, CELL);
+    const d = id.data;
+    for (let y = 45; y <= 58; y++) {
+      for (let x = 18; x <= 44; x++) {
+        const i = (y * CELL + x) * 4;
+        if (d[i + 3] < 128) continue;
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (r + g + b < 100) continue;
+        if (x >= ROOT_X) {
+          d[i] = Math.max(24, Math.round(r * 0.85));
+          d[i + 1] = Math.max(28, Math.round(g * 0.87));
+          d[i + 2] = Math.max(38, Math.round(b * 0.90));
+        } else {
+          d[i] = Math.min(242, Math.round(r * 1.12 + 5));
+          d[i + 1] = Math.min(242, Math.round(g * 1.10 + 4));
+          d[i + 2] = Math.min(242, Math.round(b * 1.08 + 3));
+        }
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+  }
+  return keepMainComponent64(cv);
+}
+
+// Build crisp contralateral opposite walk/run frame (clean 1px outline, ZERO double-hand artifact, ZERO floor-sinking!)
+function buildContralateralOppositeFrame(baseCv, mode = 'walk', absorbDown = false, phase = 'peak') {
+  const cv = document.createElement('canvas');
+  cv.width = CELL; cv.height = CELL;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = false;
+  if (absorbDown) {
+    ctx.drawImage(baseCv, 0, 46, CELL, CELL - 46, 0, 46, CELL, CELL - 46);
+    ctx.drawImage(baseCv, 0, 0, CELL, 47, 0, 1, CELL, 47);
+  } else {
+    ctx.drawImage(baseCv, 0, 0);
+  }
+
+  const dyBody = absorbDown ? 1 : 0;
   const id = ctx.getImageData(0, 0, CELL, CELL);
   const d = id.data;
   const isRun = (mode === 'run');
   const y0 = 33 + dyBody, y1 = 46 + dyBody;
 
-  // 1) Erase the stuck trailing near arm/hand on the rear-left side (x: 15..27) while protecting scarf & torso
+  // 1) Erase the trailing near arm/hand on the rear-left side (x: 15..26) while protecting scarf, torso & bag strap
   for (let y = y0; y <= y1; y++) {
-    for (let x = 15; x <= 27; x++) {
+    for (let x = 15; x <= 26; x++) {
       if (y < 0 || y >= CELL) continue;
       const p = (y * CELL + x) * 4;
       if (d[p + 3] < 128) continue;
@@ -481,24 +537,26 @@ function buildContralateralOppositeFrame(baseCv, mode = 'walk', dyBody = 0, phas
       if (isScarf) continue;
       const isSkin = (r > 180 && g > 125 && b > 90 && r > g && g > b);
       const isDarkOutline = (r < 48 && g < 54 && b < 72);
-      const isJacketArm = (b > r + 4 && g > r && x <= 26);
+      const isJacketArm = (b > r + 4 && g > r && x <= 25);
       const isBagStrap = (r > 105 && g > 65 && b < 80 && x >= 24 && y >= 41 + dyBody);
       if (isBagStrap) continue;
-      if (isSkin || isJacketArm || (isDarkOutline && x <= 25)) {
+      if (isSkin || isJacketArm || (isDarkOutline && x <= 24)) {
         d[p + 3] = 0;
       }
     }
   }
 
-  // 2) Cleanly trim the far front outstretched hand (x: 39..47, y: 36..44) since the FAR arm is now swinging back
-  for (let y = 36 + dyBody; y <= 44 + dyBody; y++) {
-    for (let x = 39; x <= 47; x++) {
+  // 2) Cleanly trim the far front outstretched hand across FULL height (y: 29..45) — fixes double-hand on run_4!
+  for (let y = 29 + dyBody; y <= 45 + dyBody; y++) {
+    for (let x = 39; x <= 49; x++) {
       if (y < 0 || y >= CELL) continue;
       const p = (y * CELL + x) * 4;
       if (d[p + 3] < 128) continue;
       const r = d[p], g = d[p + 1], b = d[p + 2];
       const isScarf = (r > 135 && r > g * 1.38 && r > b * 1.38);
       if (isScarf) continue;
+      // Protect face/hair pixels in upper zone (y <= 31 and x <= 40)
+      if (y <= 31 + dyBody && x <= 40) continue;
       d[p + 3] = 0;
     }
   }
@@ -521,84 +579,104 @@ function buildContralateralOppositeFrame(baseCv, mode = 'walk', dyBody = 0, phas
   }
   ctx.putImageData(id2, 0, 0);
 
-  // 4) Paint far arm swinging cleanly BACK behind hip (subtle depth shadow behind torso)
-  const backHandX = isRun ? 22 : 23;
+  // 4) Paint far arm swinging subtly BACK behind hip (clean compact 3x4 pixel silhouette)
+  const backHandX = isRun ? 23 : 24;
   const backHandY = (isRun ? 41 : 42) + dyBody;
   ctx.fillStyle = '#141824';
-  ctx.fillRect(backHandX - 1, backHandY - 1, 5, 5);
+  ctx.fillRect(backHandX - 1, backHandY - 1, 4, 4);
   ctx.fillStyle = '#2d4759';
-  ctx.fillRect(backHandX, backHandY - 1, 3, 2);
+  ctx.fillRect(backHandX, backHandY - 1, 2, 2);
   ctx.fillStyle = '#cfa082';
-  ctx.fillRect(backHandX, backHandY + 1, 3, 2);
+  ctx.fillRect(backHandX, backHandY + 1, 2, 2);
 
-  // 5) Paint the NEAR arm solidly swinging FORWARD across Nara's torso/front!
-  const shX = 29, shY = 34 + dyBody;
+  // 5) Paint the NEAR arm swinging FORWARD with authentic slim Terraria-style pixel shading (NO heavy 5px black blob!)
+  const shX = 30, shY = 34 + dyBody;
   let elX, elY, hdX, hdY;
   if (isRun) {
     if (phase === 'peak') {
-      elX = 32; elY = 40 + dyBody;
-      hdX = 39; hdY = 37 + dyBody;
+      elX = 33; elY = 39 + dyBody;
+      hdX = 39; hdY = 36 + dyBody;
     } else {
-      elX = 31; elY = 40 + dyBody;
-      hdX = 37; hdY = 39 + dyBody;
+      elX = 32; elY = 39 + dyBody;
+      hdX = 38; hdY = 37 + dyBody;
     }
   } else {
     if (phase === 'peak') {
-      elX = 33; elY = 39 + dyBody;
-      hdX = 38; hdY = 41 + dyBody;
+      elX = 32; elY = 39 + dyBody;
+      hdX = 37; hdY = 41 + dyBody;
     } else {
-      elX = 32; elY = 40 + dyBody;
-      hdX = 35; hdY = 42 + dyBody;
+      elX = 32; elY = 39 + dyBody;
+      hdX = 35; hdY = 41 + dyBody;
     }
   }
 
-  function paintLimb(ax, ay, bx, by, thick) {
+  // Paint onto a mini layer so we apply a clean 1px outline ONLY around the outer arm contour
+  const armCv = document.createElement('canvas');
+  armCv.width = CELL; armCv.height = CELL;
+  const ac = armCv.getContext('2d', { willReadFrequently: true });
+  ac.imageSmoothingEnabled = false;
+
+  function drawArmSeg(ax, ay, bx, by) {
     const steps = Math.max(Math.abs(bx - ax), Math.abs(by - ay), 1) * 3;
-    const pts = [];
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      pts.push([Math.round(ax + (bx - ax) * t), Math.round(ay + (by - ay) * t)]);
+      const px = Math.round(ax + (bx - ax) * t);
+      const py = Math.round(ay + (by - ay) * t);
+      ac.fillStyle = '#2b4c5e';
+      ac.fillRect(px - 1, py, 3, 2);
+      ac.fillStyle = '#47728a';
+      ac.fillRect(px - 1, py - 1, 2, 1);
     }
-    ctx.fillStyle = '#141824';
-    for (const [px, py] of pts) ctx.fillRect(px - 2, py - 2, thick + 2, thick + 2);
-    ctx.fillStyle = '#33586d';
-    for (const [px, py] of pts) ctx.fillRect(px - 1, py - 1, thick, thick);
-    ctx.fillStyle = '#4e7c94';
-    for (const [px, py] of pts) ctx.fillRect(px - 1, py - 1, Math.max(1, thick - 1), 1);
-    ctx.fillStyle = '#73a4ba';
-    ctx.fillRect(ax - 1, ay - 1, 2, 1);
   }
+  drawArmSeg(shX, shY, elX, elY);
+  drawArmSeg(elX, elY, hdX, hdY);
+  // Highlight on shoulder & forearm
+  ac.fillStyle = '#6d9cb3';
+  ac.fillRect(shX - 1, shY - 1, 2, 1);
+  // Crisp compact hand (3x3)
+  ac.fillStyle = '#f2c7a4';
+  ac.fillRect(hdX, hdY - 1, 2, 2);
+  ac.fillStyle = '#d69f7e';
+  ac.fillRect(hdX, hdY + 1, 2, 1);
 
-  paintLimb(shX, shY, elX, elY, 3);
-  paintLimb(elX, elY, hdX, hdY, 3);
-
-  ctx.fillStyle = '#141824';
-  ctx.fillRect(hdX - 1, hdY - 2, 5, 5);
-  ctx.fillStyle = '#f2c7a4';
-  ctx.fillRect(hdX, hdY - 1, 3, 2);
-  ctx.fillStyle = '#d69f7e';
-  ctx.fillRect(hdX, hdY + 1, 3, 1);
+  // Add subtle 1px border ONLY on bottom/outer edges of armCv (keeps torso clean & un-crowded)
+  const aid = ac.getImageData(0, 0, CELL, CELL);
+  const ad = aid.data;
+  const edgePts = [];
+  for (let y = 1; y < CELL - 1; y++) {
+    for (let x = 1; x < CELL - 1; x++) {
+      const i = (y * CELL + x) * 4;
+      if (ad[i + 3] > 0) continue;
+      const up = ad[((y - 1) * CELL + x) * 4 + 3] > 128;
+      const left = ad[(y * CELL + x - 1) * 4 + 3] > 128;
+      const right = ad[(y * CELL + x + 1) * 4 + 3] > 128;
+      // Emphasize lower & front silhouette edge without heavy top-outline clutter over torso
+      if (up || (left && x >= hdX) || (right && x <= shX - 1)) {
+        edgePts.push(i);
+      }
+    }
+  }
+  for (const i of edgePts) {
+    ad[i] = 22; ad[i + 1] = 28; ad[i + 2] = 42; ad[i + 3] = 255;
+  }
+  ac.putImageData(aid, 0, 0);
+  ctx.drawImage(armCv, 0, 0);
 
   // 6) Classic 16-bit near/far LEG depth-shading swap (keeps all boot toes pointing forward!):
-  //    On the opposite stride (walk_3/4, run_3/4), the front-reaching leg becomes the FAR leg (slightly cooler/darker)
-  //    and the back-pushing leg becomes the NEAR leg (slightly brighter), reading cleanly as alternating L/R strides!
   const legId = ctx.getImageData(0, 0, CELL, CELL);
   const ld = legId.data;
-  const yLegTop = 45 + dyBody, yLegBot = Math.min(CELL - 1, 59 + dyBody);
+  const yLegTop = 45 + dyBody, yLegBot = Math.min(CELL - 1, 58 + dyBody);
   for (let y = yLegTop; y <= yLegBot; y++) {
     for (let x = 14; x < 50; x++) {
       const i = (y * CELL + x) * 4;
       if (ld[i + 3] < 128) continue;
       const r = ld[i], g = ld[i + 1], b = ld[i + 2];
-      // Preserve crisp dark outline #141824
       if (r + g + b < 100) continue;
       if (x >= ROOT_X + 1) {
-        // Front-reaching leg -> shift into FAR leg shadow depth
         ld[i]     = Math.max(24, Math.round(r * 0.80));
         ld[i + 1] = Math.max(28, Math.round(g * 0.82));
         ld[i + 2] = Math.max(38, Math.round(b * 0.86));
       } else if (x <= ROOT_X - 1) {
-        // Back-pushing leg -> bring forward into NEAR leg highlight
         ld[i]     = Math.min(245, Math.round(r * 1.18 + 8));
         ld[i + 1] = Math.min(245, Math.round(g * 1.16 + 6));
         ld[i + 2] = Math.min(245, Math.round(b * 1.12 + 4));
@@ -653,8 +731,11 @@ function detectAnchors(cellCanvas, poseName) {
   const neckY = Math.round(scarfCnt > 4 ? scarfSumY / scarfCnt : headTop + 17);
   const torsoX = Math.round(coatCnt > 6 ? coatSumX / coatCnt : neckX);
   const torsoY = Math.round(coatCnt > 6 ? coatSumY / coatCnt : neckY + 7);
-  const backX = Math.round(coatCnt > 6 ? Math.max(bb.x + 2, coatMinX + 1) : torsoX - 6);
-  const backY = Math.round(torsoY);
+  // Stabilized anatomical spine/back anchor: NEVER jumps onto outstretched sleeves or collapses +8px into chest!
+  const isCrouchPose = poseName.startsWith('crouch');
+  const isDashPose = poseName.startsWith('dash');
+  const backX = Math.round(torsoX - (isDashPose ? 7 : 6));
+  const backY = Math.round(torsoY + (isCrouchPose ? 0 : 1));
   const pelvisX = Math.round(torsoX), pelvisY = Math.round(torsoY + 7);
   const waistX = Math.round(torsoX - 2), waistY = Math.round(torsoY + 5);
   let handFront = { x: Math.min(58, torsoX + 8), y: torsoY + 3, rot: 0 };
@@ -734,7 +815,7 @@ function detectAnchors(cellCanvas, poseName) {
     const baseWalkA  = bakeCell64(loc.c, locCells[4].bb, locScale, locCells[4].coreCX, FOOT_Y);
     const basePass   = bakeCell64(loc.c, locCells[5].bb, locScale, locCells[5].coreCX, FOOT_Y);
     const baseRunA   = bakeCell64(loc.c, locCells[6].bb, locScale, locCells[6].coreCX, FOOT_Y);
-    const baseRunAir = bakeCell64(loc.c, locCells[7].bb, locScale, locCells[7].coreCX, FOOT_Y - 2);
+    const baseRunAir = bakeCell64(loc.c, locCells[7].bb, locScale, locCells[7].coreCX, FOOT_Y - 1);
 
     const origActNames = ['jump_start','ascend','fall','land','dash_orig','brake','turn','wall'];
     origActNames.forEach((n, i) => {
@@ -756,27 +837,30 @@ function detectAnchors(cellCanvas, poseName) {
 
     // ============================================================
     // 2. ISOLATED UPGRADE ONLY FOR: WALK (6f), RUN (6f), DASH (3f)
+    //    • 100% grounded foot line (maxY <= FOOT_Y = 58, zero sinking!)
+    //    • Clean contralateral arm swing (no heavy blob, no double hand!)
+    //    • Cohesive athletic passing frames (no compressed vertical snap!)
     // ============================================================
-    // Dedicated 6-frame contralateral WALK (low-speed crisp steps, opposite arm swing!)
+    // Dedicated 6-frame grounded WALK (moderate, calm, clearly distinct from run)
     F.walk_0 = baseWalkA;
-    F.walk_1 = shiftCell(baseWalkA, 0, 1);
+    F.walk_1 = makeGroundedAbsorbFrame(baseWalkA);
     F.walk_2 = basePass;
-    F.walk_3 = buildContralateralOppositeFrame(baseWalkA, 'walk', 0, 'peak');
-    F.walk_4 = buildContralateralOppositeFrame(baseWalkA, 'walk', 1, 'mid');
-    F.walk_5 = shiftCell(basePass, 0, -1);
+    F.walk_3 = buildContralateralOppositeFrame(baseWalkA, 'walk', false, 'peak');
+    F.walk_4 = buildContralateralOppositeFrame(baseWalkA, 'walk', true,  'mid');
+    F.walk_5 = makeRunPassingFrame(basePass, true); // subtle opposite leg tint, grounded at FOOT_Y=58
 
-    // Dedicated 6-frame contralateral RUN (high-speed dynamic stride, opposite elbow pump!)
+    // Dedicated 6-frame controlled athletic RUN (smooth forward momentum, zero 3px bounce!)
     F.run_0 = baseRunA;
     F.run_1 = baseRunAir;
-    F.run_2 = shiftCell(basePass, 1, 1);
-    F.run_3 = buildContralateralOppositeFrame(baseRunA, 'run', 0, 'peak');
-    F.run_4 = buildContralateralOppositeFrame(baseRunAir, 'run', 0, 'mid');
-    F.run_5 = shiftCell(basePass, 1, 0);
+    F.run_2 = makeRunPassingFrame(basePass, false);
+    F.run_3 = buildContralateralOppositeFrame(baseRunA, 'run', false, 'peak');
+    F.run_4 = buildContralateralOppositeFrame(baseRunAir, 'run', false, 'mid');
+    F.run_5 = makeRunPassingFrame(basePass, true);
 
-    // Dedicated 3-frame directional DASH (burst -> lean streak -> follow-through)
-    F.dash_0 = bakeCell64(actDash.c, actDashCells[5].bb, actDashScale, actDashCells[5].coreCX, FOOT_Y - 1, 1, 0);
+    // Dedicated 3-frame directional DASH (launch -> speed streak -> clean grounded recovery)
+    F.dash_0 = bakeCell64(actDash.c, actDashCells[5].bb, actDashScale, actDashCells[5].coreCX, FOOT_Y, 1, 0);
     F.dash_1 = bakeCell64(actDash.c, actDashCells[6].bb, actDashScale, actDashCells[6].coreCX, FOOT_Y - 1, 2, 0);
-    F.dash_2 = F.dash_orig; // smooth recovery silhouette into run/fall
+    F.dash_2 = F.dash_orig; // grounded at FOOT_Y=58 for seamless exit into run/idle
 
     // ============================================================
     // 3. PACK 9x4 = 36 CELLS KEEPING ALL 27 ORIGINAL POSITIONS ON ROWS 0..2!
@@ -829,7 +913,7 @@ function detectAnchors(cellCanvas, poseName) {
     });
 
     const atlas = {
-      version: '3.2',
+      version: '3.3',
       cellWidth: CELL,
       cellHeight: CELL,
       root: { x: ROOT_X, y: FOOT_Y },
@@ -856,9 +940,9 @@ function detectAnchors(cellCanvas, poseName) {
         lookup:   { frames: ['lookup'], fps: 4, loop: true },
         victory:  { frames: ['victory_0','victory_1'], fps: 5, loop: true },
         // ISOLATED UPGRADED WALK, RUN & DASH
-        walk:     { frames: ['walk_0','walk_1','walk_2','walk_3','walk_4','walk_5'], fps: 9.5, loop: true },
-        run:      { frames: ['run_0','run_1','run_2','run_3','run_4','run_5'], fps: 13, loop: true },
-        dash:     { frames: ['dash_0','dash_1','dash_1','dash_2'], fps: 16, loop: false },
+        walk:     { frames: ['walk_0','walk_1','walk_2','walk_3','walk_4','walk_5'], fps: 8.5, loop: true },
+        run:      { frames: ['run_0','run_1','run_2','run_3','run_4','run_5'], fps: 12, loop: true },
+        dash:     { frames: ['dash_0','dash_1','dash_1','dash_2'], fps: 14, loop: false },
       },
       accessories: OLD_ATLAS.accessories,
       objects: OLD_ATLAS.objects,
