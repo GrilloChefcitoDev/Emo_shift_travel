@@ -1007,8 +1007,9 @@ function drawEnemyCreature(e, sx, sy){
       ctx.beginPath();
       ctx.arc(centerX, centerY, drawH * 0.6, 0, Math.PI * 2);
       ctx.stroke();
-      // Partículas de resonancia
-      if(Game.time % 10 === 0){
+      // Partículas de resonancia (limitadas a 1 vez por tick de simulación 60 Hz)
+      if(Game.state === 'playing' && Game.time % 10 === 0 && e._lastResPartTick !== Game.time){
+        e._lastResPartTick = Game.time;
         spawnParticle(e.x, e.y, emotionColor, {spread:1, life:20, size:2, gravity:-0.03, upward:0.4});
       }
     } else if(emotionalVisualState === 'countered'){
@@ -1020,8 +1021,9 @@ function drawEnemyCreature(e, sx, sy){
       ctx.beginPath();
       ctx.arc(centerX, centerY, drawH * 0.5, 0, Math.PI * 2);
       ctx.stroke();
-      // Partículas de contrarresto (hielo/vapor)
-      if(Game.time % 15 === 0){
+      // Partículas de contrarresto (hielo/vapor, 1 vez por tick 60 Hz)
+      if(Game.state === 'playing' && Game.time % 15 === 0 && e._lastCntPartTick !== Game.time){
+        e._lastCntPartTick = Game.time;
         spawnParticle(e.x, e.y, '#4da6ff', {spread:0.8, life:30, size:1.5, gravity:-0.05, upward:0.5});
       }
       // Indicador visual específico por comportamiento
@@ -1037,8 +1039,9 @@ function drawEnemyCreature(e, sx, sy){
     ctx.restore();
   }
 
-  // --- chispitas de eco (ambientación, igual que la v5) ---
-  if(!Game.settings.reduceFx && Game.time%20===0){
+  // --- chispitas de eco (ambientación ligada a simulación 60 Hz, nunca duplicada a 120 FPS) ---
+  if(!Game.settings.reduceFx && Game.state === 'playing' && Game.time%20===0 && e._lastAmbPartTick !== Game.time){
+    e._lastAmbPartTick = Game.time;
     spawnParticle(e.x, e.y + drawH/2, '#6d6b70', {spread:0.5, life:26, size:1, gravity:-0.02, upward:0.3});
   }
 }
@@ -1881,6 +1884,7 @@ function drawPlayer(p){
       : (p.hitFlashColor || '#fff5dc');
     const targetTilt = p.state === 'run'   ? Math.max(-0.10, Math.min(0.10, p.vx * 0.024))
                      : p.state === 'walk'  ? Math.max(-0.04, Math.min(0.04, p.vx * 0.014))
+                     : p.state === 'float' ? Math.max(-0.05, Math.min(0.05, p.vx * 0.018))
                      : p.state === 'dash'  ? p.facing * 0.09
                      : p.state === 'brake' ? -Math.sign(p.vx || p.facing) * 0.08
                      : (!p.grounded && !p.wallSliding && !p.waterFloating) ? Math.max(-0.07, Math.min(0.07, p.vx * 0.016))
@@ -1894,9 +1898,11 @@ function drawPlayer(p){
       hitFlashColor: isHitFlashing ? activeFlashColor : null,
       hitFlashAlpha: isHitFlashing ? Math.min(0.92, 0.48 + (p.hitFlash / 10) * 0.44) : 0,
     };
-    const animFrame = (p.state==='run' || p.state==='walk') ? p.runCycle
-                    : (p.state==='dash' ? (p.dashElapsed || p.animTime)
-                    : (p.state==='crouch' ? p.crouchFrame : p.animTime));
+    const animFrame = (typeof AnimationSystem !== 'undefined')
+                    ? AnimationSystem.getPlayerAnimTime(p)
+                    : ((p.state==='run' || p.state==='walk') ? p.runCycle
+                      : (p.state==='dash' ? (p.dashElapsed || p.animTime)
+                      : (p.state==='crouch' ? p.crouchFrame : p.animTime)));
     // v7.0 — secuencia de salida: el jugador se encoge y desvanece al ser
     // absorbido por la puerta (fases 'absorb'/'fade' de Game.exitAnim).
     let drawAlpha = alpha, drawScale = 1;

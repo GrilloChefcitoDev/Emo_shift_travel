@@ -255,7 +255,8 @@ function updatePlayer(p, ctrls){
       p.crouching = false; p.y -= CFG.STAND_H - CFG.CROUCH_H; p.h = CFG.STAND_H; p.crouchFrame = 0;
     }
   }
-  if(p.crouching) p.crouchFrame++;
+  if(p.crouching && Math.abs(p.vx) > 0.25) p.crouchFrame++;
+  else if(!p.crouching) p.crouchFrame = 0;
   p.lookingUp = Controls.isPressed(pTag, 'up', keys) && p.grounded && Math.abs(p.vx) < 0.5 && !p.crouching;
 
   if(p.interactCooldown > 0) p.interactCooldown--;
@@ -412,6 +413,7 @@ function updatePlayer(p, ctrls){
   if(p.dashBuffer > 0 && em==='ira' && p.dashCooldown<=0 && p.dashTimer<=0 && (p.grounded || !p.airDashUsed)){
     p.dashBuffer = 0;
     p.dashTimer = CFG.DASH_DURATION + (Game.upgrades.dashRange||0)*3;
+    p.dashTotal = p.dashTimer;
     p.dashElapsed = 0;
     p.dashCooldown = dashCD;
     p.coyote = 0;
@@ -890,43 +892,37 @@ function updatePlayer(p, ctrls){
   p.squash *= 0.80; p.stretch *= 0.85;
   if(p.squash < 0.02) p.squash = 0;
   if(p.stretch < 0.02) p.stretch = 0;
-  // Máquina de estados visual única y excluyente (sin colisión entre float / walk / fall)
-  let nextState = 'idle';
-  if(p.dashTimer > 0) nextState = 'dash';
-  else if(p.hurtTimer > 0) nextState = 'hurt';
-  else if(Game.state === 'dialogue') nextState = 'talk';
-  else if(p.interacting) nextState = 'interact';
-  else if(p.crouching) nextState = 'crouch';
-  else if(p.lookingUp) nextState = 'lookup';
-  else if(p.waterFloating){
-    // Sobre agua en Calma: estado dedicado 'float' (quieto) o 'walk' suave al desplazarse; nunca 'fall'
-    nextState = Math.abs(p.vx) > 0.55 ? 'walk' : 'float';
-  }
-  else if(p.inWater && !p.grounded){
-    // Sumergida en agua sin Calma: estado estable 'swim' sin parpadear con walk/idle
-    nextState = 'swim';
-  }
-  else if(!p.grounded){
-    if(p.wallSliding) nextState = 'wall';
-    else if(p.vy < -2.2) nextState = p.usedDoubleJump ? 'djump' : 'jump';
-    else if(p.vy <= 1.2) nextState = 'ascend';
-    else nextState = 'fall';
-  }
-  else if(p.squash > 0.14) nextState = 'land';
-  else if(Math.abs(p.vx) > 1.7 && ((p.facing < 0 && p.vx > 0.8) || (p.facing > 0 && p.vx < -0.8))) nextState = 'brake';
-  else if(p.turnTimer > 0 && Math.abs(p.vx) <= 1.7) nextState = 'turn';
-  else if(Math.abs(p.vx) > 2.2) nextState = 'run';
-  else if(Math.abs(p.vx) > 0.35) nextState = 'walk';
-  else nextState = 'idle';
-
-  // No reiniciar el contador de animación si el estado continúa siendo el mismo
-  if(nextState !== p.prevVisualState){
-    p.prevVisualState = nextState;
-    if(nextState === 'jump' || nextState === 'djump' || nextState === 'land' || nextState === 'hurt' || nextState === 'turn' || nextState === 'brake' || nextState === 'dash'){
-      p.animTime = 0;
+  // Máquina de estados de animación centralizada a 60 Hz (js/47_animation_system.js)
+  if(typeof AnimationSystem !== 'undefined'){
+    AnimationSystem.stepPlayer(p);
+  } else {
+    let nextState = 'idle';
+    if(p.hurtTimer > 0) nextState = 'hurt';
+    else if(p.dashTimer > 0) nextState = 'dash';
+    else if(Game.state === 'dialogue') nextState = 'talk';
+    else if(p.interacting) nextState = 'interact';
+    else if(p.crouching) nextState = 'crouch';
+    else if(p.lookingUp) nextState = 'lookup';
+    else if(p.waterFloating) nextState = 'float';
+    else if(p.inWater && !p.grounded) nextState = 'swim';
+    else if(!p.grounded){
+      if(p.wallSliding) nextState = 'wall';
+      else if(p.vy < -2.2) nextState = p.usedDoubleJump ? 'djump' : 'jump';
+      else if(p.vy <= 1.2) nextState = 'ascend';
+      else nextState = 'fall';
     }
+    else if(p.squash > 0.14) nextState = 'land';
+    else if(Math.abs(p.vx) > 1.7 && ((p.facing < 0 && p.vx > 0.8) || (p.facing > 0 && p.vx < -0.8))) nextState = 'brake';
+    else if(p.turnTimer > 0 && Math.abs(p.vx) <= 1.7) nextState = 'turn';
+    else if(Math.abs(p.vx) > 2.2) nextState = 'run';
+    else if(Math.abs(p.vx) > 0.35) nextState = 'walk';
+    else nextState = 'idle';
+    if(nextState !== p.prevVisualState){
+      p.prevVisualState = nextState;
+      if(['jump','djump','land','hurt','turn','brake','dash'].includes(nextState)) p.animTime = 0;
+    }
+    p.state = nextState;
   }
-  p.state = nextState;
 
   if(p.emotionBlend < 1) p.emotionBlend += 0.06;
   if(p.hitFlash>0) p.hitFlash--;

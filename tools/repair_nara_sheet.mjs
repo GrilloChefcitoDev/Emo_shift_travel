@@ -579,6 +579,34 @@ function buildContralateralOppositeFrame(baseCv, mode = 'walk', dyBody = 0, phas
   ctx.fillStyle = '#d69f7e';
   ctx.fillRect(hdX, hdY + 1, 3, 1);
 
+  // 6) Classic 16-bit near/far LEG depth-shading swap (keeps all boot toes pointing forward!):
+  //    On the opposite stride (walk_3/4, run_3/4), the front-reaching leg becomes the FAR leg (slightly cooler/darker)
+  //    and the back-pushing leg becomes the NEAR leg (slightly brighter), reading cleanly as alternating L/R strides!
+  const legId = ctx.getImageData(0, 0, CELL, CELL);
+  const ld = legId.data;
+  const yLegTop = 45 + dyBody, yLegBot = Math.min(CELL - 1, 59 + dyBody);
+  for (let y = yLegTop; y <= yLegBot; y++) {
+    for (let x = 14; x < 50; x++) {
+      const i = (y * CELL + x) * 4;
+      if (ld[i + 3] < 128) continue;
+      const r = ld[i], g = ld[i + 1], b = ld[i + 2];
+      // Preserve crisp dark outline #141824
+      if (r + g + b < 100) continue;
+      if (x >= ROOT_X + 1) {
+        // Front-reaching leg -> shift into FAR leg shadow depth
+        ld[i]     = Math.max(24, Math.round(r * 0.80));
+        ld[i + 1] = Math.max(28, Math.round(g * 0.82));
+        ld[i + 2] = Math.max(38, Math.round(b * 0.86));
+      } else if (x <= ROOT_X - 1) {
+        // Back-pushing leg -> bring forward into NEAR leg highlight
+        ld[i]     = Math.min(245, Math.round(r * 1.18 + 8));
+        ld[i + 1] = Math.min(245, Math.round(g * 1.16 + 6));
+        ld[i + 2] = Math.min(245, Math.round(b * 1.12 + 4));
+      }
+    }
+  }
+  ctx.putImageData(legId, 0, 0);
+
   return keepMainComponent64(cv);
 }
 
@@ -801,7 +829,7 @@ function detectAnchors(cellCanvas, poseName) {
     });
 
     const atlas = {
-      version: '3.1',
+      version: '3.2',
       cellWidth: CELL,
       cellHeight: CELL,
       root: { x: ROOT_X, y: FOOT_Y },

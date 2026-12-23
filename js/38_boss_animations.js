@@ -70,8 +70,8 @@ const BOSS_ANIMATIONS = {
     }
     if(!def || !frames?.length){ state='idle'; def=this.definitions[boss]?.idle; frames=this.images[`${boss}|idle`]; }
     if(!def || !frames?.length) return null;
-    // Reproducir siempre el loop animado real de idle (nunca congelar en una rotación estática)
-    const now=performance.now();
+    // Reloj determinista 60 Hz (independiente de los FPS de pantalla y se pausa con el juego)
+    const now = (typeof AnimationSystem !== 'undefined') ? AnimationSystem.simNowMs() : ((typeof Game !== 'undefined' ? (Game.time || 0) : 0) * (1000 / 60));
     const key=`${boss}|${state}`;
     if(this.activeStates[boss]!==state){
       this.activeStates[boss]=state;
@@ -106,7 +106,7 @@ BOSS_PX_SPRITES.get=function(type, dir, fi, emotion, state='idle'){
 };
 
 function bossVisualMotion(type){
-  const now=performance.now();
+  const now = (typeof AnimationSystem !== 'undefined') ? AnimationSystem.simNowMs() : ((typeof Game !== 'undefined' ? (Game.time || 0) : 0) * (1000 / 60));
   if(!Boss.alive || Boss.state==='defeat') return 'defeat';
   if(Boss.hitFlash>0)
     BOSS_ANIMATIONS.hurtUntil[type]=now+420;
