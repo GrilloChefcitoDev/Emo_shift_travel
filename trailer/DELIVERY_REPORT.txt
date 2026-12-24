@@ -1,0 +1,22 @@
+EMO-SHIFT TRAVEL — REPORTE DE ENTREGA Y QA DEL TRÁILER OFICIAL
+=================================================================
+Fecha: 2026-12-24
+Build fuente usada para capturas: raíz del repositorio (v13.26.0 / Nara v3.3 / Equipo v3.4 / Logo v2)
+Estado de voces: ANIMATIC / TRÁILER OFICIAL CON SUBTÍTULOS CINEMATOGRÁFICOS (sin TTS robótico; listo para incorporar pistas de voz humana autorizada sin rehacer el video).
+
+ENTREGABLES
+- Master principal: trailer/exports/EMO_SHIFT_OFFICIAL_TRAILER_1080p.mp4 (1920x1080, 30 fps, H.264 avc1.42E01E + AAC mp4a.40.2, 90.0 s, 56.64 MB)
+- Copia en dist/: dist/EMO_SHIFT_TRAVEL_TRAILER_OFICIAL_1080p.mp4
+- Miniatura 16:9: trailer/exports/EMO_SHIFT_TRAILER_THUMBNAIL.png
+- Subtítulos ES: trailer/exports/EMO_SHIFT_TRAILER_SUBTITLES_ES.srt
+- Subtítulos EN: trailer/exports/EMO_SHIFT_TRAILER_SUBTITLES_EN.srt
+- Inserts originales: trailer/animation/seq01_la_espera.jpg, seq02_la_cinta.jpg, seq03_el_umbral.jpg, seq06_seguir.jpg
+- Shot list y proyecto editable: trailer/storyboard/SHOT_LIST.csv, trailer/edit/render_trailer_mp4.mjs
+
+REVISIÓN QA (PASADAS SEPARADAS — NO SUBAGENTES EXTERNOS)
+- Continuidad y canon: PASS — Tomás real hospitalizado, Recuerdo de Tomás en Andén Cero, 0 spoilers de finales, 0 referencias a Nara en coma.
+- Gameplay real: PASS — 7 secuencias capturadas en vivo de L1, L4, L6, L7, L10 y L13 a 960x540 y escaladas 2x entero exacto (1920x1080) sin desenfoque.
+- Música y SFX: PASS — Mezcla WebAudio real de assets/musica/{calma,alegria,miedo,ending}.mp3 + click de casete y silbato de tren.
+- Logo final: PASS — Emblema oficial transparente sostenido >6 s con CTA limpio.
+- Aislamiento de itch.io: PASS — La carpeta trailer/ está fuera de ./build y excluida de dist/emo-shift-travel-itchio.zip.
+- Pendiente opcional para versión con doblaje: grabación de voces humanas de Nara y Recuerdo de Tomás siguiendo el guion.

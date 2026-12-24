@@ -1,0 +1,8 @@
+seq,start,end,type,source,audio,notes
+01_LA_ESPERA,00:00,00:11,insert,trailer/animation/seq01_la_espera.jpg,assets/musica/calma.mp3,"Nara en sala de espera sosteniendo el casete; canon respetado"
+02_LA_CINTA,00:11,00:21,insert,trailer/animation/seq02_la_cinta.jpg,assets/musica/calma.mp3 + sfx_cassette_click,"Macro PLAY en reproductor + estelas 4 emociones + barrido pincel"
+03_EL_UMBRAL,00:21,00:33,insert+gameplay,trailer/animation/seq03_el_umbral.jpg + clip_l1_threshold,assets/musica/calma.mp3 + sfx_train_whistle,"Estación Andén Cero con farola 0 y Recuerdo de Tomás -> paso a gameplay L1"
+04_MUNDO_RESPONDE,00:33,00:51,gameplay_real,"L1_run_dash, L4_calma_water, L7_miedo_platforms, L10_alegria_wind, L13_crystal",assets/musica/alegria.mp3,"Pixel art 2x entero nítido (1920x1080); 2 placas de texto oficiales"
+05_LO_QUE_ESCONDE,00:51,01:05,gameplay_real,"L6_boss_glimpse (viñeta), L7_miedo, L13_crystal",assets/musica/miedo.mp3,"Silueta de jefe sin spoilers + corte dramático de 3 frames a negro"
+06_SEGUIR,01:05,01:19,insert+gameplay,"trailer/animation/seq06_seguir.jpg + L1_run_dash + L10_alegria_wind",assets/musica/ending.mp3,"Clímax emotivo Nara y Recuerdo de Tomás ante horizonte dorado"
+07_EL_TITULO,01:19,01:30,logo_reveal,assets/logos/logo-emblema-transparente.png,assets/musica/ending.mp3 + sfx_train_whistle,"Logo oficial transparente >6s + subtítulo + CTA itch.io"

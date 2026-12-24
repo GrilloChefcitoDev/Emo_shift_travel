@@ -1,0 +1,87 @@
+EMO-SHIFT TRAVEL — GUION COMERCIAL OFICIAL (ESTÁNDAR NINTENDO DIRECT / INDIE WORLD)
+====================================================================================
+Duración: 90 segundos · Formato: 1920×1080, 30 fps, H.264 + AAC Estéreo 48 kHz
+Canon oficial: Tomás real está vivo y hospitalizado; Nara espera noticias; el Andén Cero
+es su mundo interior y la figura que la acompaña es el Recuerdo de Tomás. 0 spoilers.
+
+------------------------------------------------------------------------------------
+ACTO I — EL CORAZÓN (00:00 – 00:19) · Íntimo, silencioso, humano
+------------------------------------------------------------------------------------
+[00:00 – 00:10] SECUENCIA 01: LA ESPERA
+- Imagen: Negro -> entrada suave a Nara en sala de espera sosteniendo el casete.
+  Barras cinematográficas, deriva lenta de cámara, luz cálida ambiental.
+- Subtítulo flotante (sin caja pesada):
+  NARA: «Hay días en los que esperar cuesta más que seguir caminando.»
+- Audio: Piano íntimo de calma.mp3 en fade suave.
+
+[00:10 – 00:19] SECUENCIA 02: LA SEÑAL
+- Imagen: Macro del dedo de Nara pulsando PLAY en el reproductor. Las bobinas giran
+  y liberan estelas pictóricas de 4 colores (Ira, Calma, Miedo, Alegría).
+- Audio: CLICK mecánico nítido de casete (00:11.0) -> calidez analógica.
+- Subtítulos:
+  RECUERDO DE TOMÁS: «¿Te acuerdas de esta cinta?»
+  NARA: «Sí…»
+- Transición (00:17.8): Barrido de 4 pinceladas emocionales + silbato lejano de tren.
+
+------------------------------------------------------------------------------------
+ACTO II — EL DESCUBRIMIENTO (00:19 – 00:31) · Asombro y escala
+------------------------------------------------------------------------------------
+[00:19 – 00:31] SECUENCIA 03: EL ANDÉN CERO
+- Imagen: Plano general épico del Andén Cero nocturno, viaductos, farola «0», Nara y
+  Recuerdo de Tomás bañados en luz dorada -> corte rítmico a Nara corriendo en L1 real.
+- Subtítulos:
+  RECUERDO DE TOMÁS: «Pensé que tardarías más.»
+  NARA: «¿Dónde estamos?»
+  RECUERDO DE TOMÁS: «Vamos a descubrirlo.»
+
+------------------------------------------------------------------------------------
+ACTO III — SHOWCASE DE LAS 4 EMOCIONES (00:31 – 00:54) · Ritmo Nintendo Direct
+------------------------------------------------------------------------------------
+Gameplay 100 % real (pixel art 2x entero 1920×1080, SIN HUD ni carteles que tapen):
+
+[00:31 – 00:37] IRA · ROMPE EL CAMINO
+- Placa flash estilizada color brasa + timbre de cambio emocional -> L1/L2 gameplay:
+  Nara corre, salta y ejecuta Dash de IRA atravesando chispas y barreras.
+
+[00:37 – 00:43] CALMA · CRUZA LA MAREA
+- Placa flash color marea + timbre cristalino -> L4 Estación Marea:
+  Nara se desliza en flotación serena (float) sobre el agua con ondas de Calma.
+
+[00:43 – 00:48] MIEDO · REVELA LO OCULTO
+- Placa flash color voltaje + pulso grave -> L7 Voltaje Nocturno:
+  Nara activa Miedo y salta sobre plataformas ocultas que emergen de la penumbra.
+
+[00:48 – 00:54] ALEGRÍA · ALCANZA EL CIELO
+- Placa flash color brisa dorada + arpegio luminoso -> L10 Brisa Alta:
+  Nara encadena doble salto y planeo en las corrientes de viento.
+
+------------------------------------------------------------------------------------
+ACTO IV — TENSIÓN Y CLÍMAX (00:54 – 01:20) · Peligro, escala y decisión
+------------------------------------------------------------------------------------
+[00:54 – 01:07] SECUENCIA 05: LO QUE SE ESCONDE
+- Golpe sub-grave -> montaje tenso de gameplay real:
+  • Silueta sombreada del Guardián del Silencio (L6) y Eco Menor (L3) — 0 spoilers.
+  • Carrera a contrarreloj sobre puentes de cristal (L13) + corte de 3 frames a negro.
+- Subtítulos:
+  RECUERDO DE TOMÁS: «No todo aquí será fácil de mirar.»
+  NARA: «Lo sé.»
+
+[01:07 – 01:20] SECUENCIA 06: EL SIGUIENTE PASO (Crescendo épico)
+- Cortes heroicos de 1.2s sincronizados al pulso musical (dash -> salto -> viento ->
+  cambio de emoción) que desembocan en el gran plano de espaldas de Nara y Recuerdo de
+  Tomás frente al horizonte dorado del Andén Cero con fragmentos de memoria flotando.
+- Subtítulos:
+  NARA: «No necesito recordarlo todo hoy.»
+  NARA: «Solo necesito encontrar el siguiente paso.»
+
+------------------------------------------------------------------------------------
+CIERRE — MARCA COMERCIAL (01:20 – 01:30) · Limpio, inolvidable, cero ruido
+------------------------------------------------------------------------------------
+[01:20 – 01:30] SECUENCIA 07: EL TÍTULO
+- Pausa de aire de 0.35s -> barrido de 4 pinceladas sobre cielo estrellado limpio del
+  Andén Cero -> entrada nítida del emblema transparente oficial EMO-SHIFT TRAVEL
+  (sostenido >6.5 s, sin fondo duplicado que ensucie la lectura).
+- Franja inferior limpia de valor comercial:
+  «24 NIVELES · 4 EMOCIONES · 4 JEFES · 3 FINALES»
+  «JUEGA AHORA EN ITCH.IO  ·  GRILLO STUDIO»
+- Audio: Golpe orquestal suave + silbato nostálgico de tren + cola de reverberación.
