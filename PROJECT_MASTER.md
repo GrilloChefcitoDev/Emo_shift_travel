@@ -143,3 +143,41 @@
 | Juego extraído | **PASS** | Probado fuera del repo vía HTTP local en Chrome Headless (`L1`, `L3`, `L4` float, `L7`, `L12`, `S1`, Personalizar, Créditos, `0` errores) |
 | Guardado | **PASS** | `saveGame()` → `loadGameSave()` preserva equipo y progreso (`persistOk: true`) |
 | Licencias | **PASS** | `LICENSE` y `assets/fonts/OFL-Silkscreen.txt` presentes en raíz, `./build` y ZIP |
+
+---
+
+## J. Estrategia Comercial, Canales `FULL` / `DEMO` y Kit de Lanzamiento
+
+- **Arquitectura de canal único (`js/48_release_channel.js`):** El mismo código base construye:
+  - **Canal `FULL` (`npm run package:itch` → `dist/emo-shift-travel-itchio.zip`, `30.35 MB`):** 24 niveles + 6 secretos + 4 jefes + 3 finales.
+  - **Canal `DEMO` (`npm run package:itch:demo` → `dist/emo-shift-travel-itchio-DEMO.zip`, `17.53 MB`):** Primer arco introductorio de **6 niveles (`L1`–`L6`: Andén Cero + Estación Marea + 2 jefes)** con bloqueo duro en runtime (`loadLevel` + mapa), outro deliberado (`#demoEndOverlay`), guardado 100 % compatible con la versión completa y previsualizable en desarrollo mediante `?channel=demo`.
+- **Kit audiovisual y copy comercial (`trailer/`):**
+  - Tráiler oficial AAA 90 s (`1920×1080`, 30 fps, H.264 + AAC): `trailer/exports/EMO_SHIFT_OFFICIAL_TRAILER_1080p.mp4` (`57.49 MB`).
+  - Teaser corto 25 s (`1920×1080`, 30 fps): `trailer/exports/EMO_SHIFT_TEASER_25s_1080p.mp4` (`9.59 MB`).
+  - Miniatura, subtítulos `.srt` (ES/EN), guion comercial y copy listo para itch.io: `trailer/exports/EMO_SHIFT_TRAILER_THUMBNAIL.png`, `EMO_SHIFT_TRAILER_SUBTITLES_ES.srt`, `EMO_SHIFT_TRAILER_SUBTITLES_EN.srt`, `trailer/GUION_COMERCIAL_PRO.txt`, `trailer/ITCHIO_STORE_COPY.txt`.
+- **Versión Beta local de escritorio:** `htlm servers/` (`INICIAR_BETA.bat` / `node server_beta.mjs`, L1–L3).
+
+---
+
+## K. Auditoría Integral de Versión FULL (2026-12-24)
+
+- **Respaldo de seguridad previo:** `C:\Users\jeiro\.gemini\antigravity\brain\3ecd71fa-1ac4-4d61-85f5-10c2ff89d2b2\scratch\backup_pre_full_release_v16` (`index.html`, `js/`, `css/`).
+- **Correcciones aplicadas en la pasada FULL:**
+  - `js/05_levels.js`: depurados **16 consejos (`tip:`)** que aún mostraban letras internas del mapa ASCII (`(BB)`, `(V)`, `(^)`, `H`, `(Z)`, `(O)`, `(G)`, `(Y)`, `(J)`, `(B)`) a lenguaje diegético natural en español.
+  - `index.html`: corregida errata tipográfica en Opciones (`"Mitade partículas"` → `"Mitad de partículas"`) y contador inicial del prólogo (`"1 / 15"` → `"1 / 12"` acorde a los 12 cuadros de `STORY_INTRO`).
+  - Regenerados `./build` (`node scripts/sync-build.mjs`), `dist/emo-shift-travel-itchio.zip` (`FULL`, `30.35 MB`, `482` archivos) y `dist/emo-shift-travel-itchio-DEMO.zip` (`DEMO`, `17.53 MB`, `477` archivos).
+
+### Matriz de QA — Juego Completo (FULL) y Separación DEMO
+
+| Área / Prueba | Estado | Evidencia real ejecutada |
+|---|---|---|
+| Campaña completa (`30/30` niveles: `L1`–`L24` + `S1`–`S6`) | **PASS** | `30/30` cargados y simulados a `60 Hz` en Chrome Headless desde el **ZIP FULL extraído** fuera del repo (`0` errores de consola, `0` excepciones, `0` HTTP 404). `validate_levels.mjs`: `LINK_ISSUES: 0`, `LORE_ISSUES: 0`, `LEVEL_ISSUES: 0`. |
+| Los 4 jefes (`L3`, `L6`, `L9`, `L12`) y QTE final | **PASS** | `Eco Menor` (12 HP), `Guardián del Silencio` (16 HP), `Espejo Roto` (12 HP) y `La Voz Original` (24 HP) verificados vivos y con coordenadas válidas. QTE de `L12` probado en modo `auto` y recuperación por timeout sin softlock (`qteAutoSuccess: true`, `qteTimeoutClean: true`). |
+| Agua + Calma (`L4`) y rendimiento | **PASS** | Prueba de 120 ticks dentro del agua en `L4` con `Calma`: `sawInWater: true`, promedio **`15.48 ms/frame`** (~64.6 FPS), partículas acotadas (`0` fugas). |
+| Canon narrativo, prólogo y 3 finales (`A`, `B`, `C`) | **PASS** | Grep integral en `js/*.js`: `0` contradicciones de canon (Tomás real vivo/hospitalizado; Recuerdo de Tomás en El Andén Cero). Prólogo (`STORY_INTRO`) y los 3 finales (`A`, `B`, `C`) llegan a `#victoryScreen` sin errores. |
+| UI, Personalización, Opciones, Pausa y Créditos | **PASS** | `#mainMenu`, `#levelSelect`, `#customizeScreen` (`customPreview` con píxeles renderizados), `#upgradesScreen`, `#achievementsScreen`, `#optionsScreen` (`textSpeed`, `qteMode`, `softenIntense`, `skipSeenCin`, `reduceFx`), `#controlsScreen`, `#pauseScreen` y `#creditsScreen` (sin tarjeta Silkscreen) verificados. |
+| Guardado y recarga real del navegador | **PASS** | `saveGame()` → `Page.reload()` en Chrome Headless desde ZIP FULL extraído conserva `memoryPoints`, niveles completados/desbloqueados, sombrero equipado y `qteMode` (`savePersistedAfterReload: true`). |
+| Cooperativo local (`local-coop`) | **PASS (técnico)** | `setSessionMode('local-coop')` activa `Player2`, coordenadas válidas tras 30 ticks, sin errores ni doble simulación. *Pendiente de playtest humano con 2 personas.* |
+| Separación `FULL` vs `DEMO` | **PASS** | ZIP FULL (`30.35 MB`): `channel='FULL'`, `isDemo=false`, sin badge ni bloqueos DEMO. ZIP DEMO (`17.53 MB`): `channel='DEMO'`, `isDemo=true`, `L1`–`L6` jugables, `L7`/`S1` bloqueados con `#demoEndOverlay`. |
+| Validadores de arte, animaciones y assets | **PASS** | `validate_animations.mjs`: `11` hojas de entidades, `0` errores (Atlas Nara `v3.3`, `576×256`, `36` frames). `validate_assets.mjs`: `73/73 PASS, 0 WARN, 0 FAIL`. |
+| Playtest humano completo y subida a itch.io | **NOT TESTED** | Requiere ejecución manual del autor (partida completa de principio a fin, 2 jugadores en teclado y publicación manual de los ZIP en itch.io). |

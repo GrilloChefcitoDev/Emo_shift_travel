@@ -90,7 +90,7 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"Esta melodía viene de nuestra cinta vieja… la traje al hospital mientras esperamos noticias de Tomás."},{speaker:"PROYECCIÓN DE TOMÁS",text:"No soy el Tomás real allá afuera, Nara. Soy el recuerdo que tu memoria armó mientras suena la música."},{speaker:"NARRADOR",text:"Los faroles de El Andén Cero se encienden uno a uno. Cada tramo guarda algo que dolió y algo que vale la pena recordar."}],
-    tip:"Usa Ira (1) y Dash (SHIFT) para romper las barreras frágiles (BB).",
+    tip:"Usa Ira (1) y Dash (SHIFT) para romper las barreras frágiles.",
     keepsakeName:'Cinta de casete',
     keepsakeText:'Una cinta de casete con etiqueta escrita a mano: "Para Nara — lado A: nuestras canciones, lado B: lo que no dije". El lado B está en blanco. O tal vez solo parece vacío.'
   },
@@ -116,7 +116,7 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARRADOR",text:"Las vías se pierden en la niebla. Algo se mueve adelante."}],
-    tip:"Pulsa SHIFT para hacer DASH y romper las barreras frágiles (BB).",
+    tip:"Pulsa SHIFT para hacer DASH y romper las barreras frágiles.",
     keepsakeName:'Foto de la estación',
     keepsakeText:'Una foto polaroid desteñida: Tomás y Nara en el andén, sonriendo. Detrás, un tren que nunca llegó a partir. En el reverso: "Primera vez que viajamos solos. 1998"',
     next:"L3"
@@ -170,7 +170,7 @@ const LEVELS = {
     "##########################WWWWWWWWWWWWWWWWWWWWWWW###################WWWWWWWWWWWWWW###################............#....",
     ],
     intro:[{speaker:"NARA",text:"Huele igual que el patio después de la lluvia."},{speaker:"PROYECCIÓN DE TOMÁS",text:"Yo decía que el agua guardaba el ruido del día. Nunca supe si me creías."}],
-    tip:"Activa la válvula (V) con Ira + Dash; cambia a Calma (2) para subir por el vapor.",
+    tip:"Activa la válvula con Ira + Dash; cambia a Calma (2) para subir por el vapor.",
     keepsakeName:'Paraguas azul',
     keepsakeText:'Un paraguas con una varilla rota. Tomás y Nara compartieron este paraguas en la tormenta de 2017, caminando pegados para no mojarse los zapatos.'
   },
@@ -196,7 +196,7 @@ const LEVELS = {
     "###############################################WWWWWWWWWWWWWWWWW##############################################............",
     ],
     intro:[{speaker:"NARA",text:"Cuando llegaba de trabajar, él dejaba la comida lista. Yo decía: «mañana me toca a mí»."},{speaker:"PROYECCIÓN DE TOMÁS",text:"Y yo te decía que sí. Después se me olvidaba cobrarte."}],
-    tip:"Ira + Dash activa las válvulas (V). Calma te eleva con el vapor; Alegría aprovecha el viento (^).",
+    tip:"Ira + Dash activa las válvulas. Calma te eleva con el vapor; Alegría aprovecha el viento.",
     keepsakeName:'Cuarzo del lecho del río',
     keepsakeText:'Una piedra lisa y fría, blanca con vetas grises. Tomás la encontró en el lecho seco del río y se la dio a Nara: "Para que recuerdes que el agua siempre vuelve".'
   },
@@ -248,7 +248,7 @@ const LEVELS = {
     "##########################WWWWWWWWWWWWWWWWWWWWWWW###################WWWWWWWWWWWWWW###################.................",
     ],
     intro:[{speaker:"NARA",text:"Aquí nos bañábamos cuando se iba el agua en la casa."},{speaker:"???",text:"Tú decías que el depósito era una piscina. Nunca te corregí."},{speaker:"NARA",text:"Qué raro: me acuerdo del frío y aun así me da risa."}],
-    tip:"Calma (2) te permite cruzar el agua. Activa V con Ira + Dash y rebota en el vapor para subir; hay un límite de altura.",
+    tip:"Calma (2) te permite cruzar el agua. Activa las válvulas con Ira + Dash y rebota en el vapor para subir; hay un límite de altura.",
     keepsakeName:'Llave oxidada',
     keepsakeText:'Una llave vieja que ya no abre nada. Tomás la guardaba en un cajón con otras tantas: "Por si algún día encuentro la puerta". Nara nunca supo cuál.'
   },
@@ -275,7 +275,7 @@ const LEVELS = {
     "###########################XXX########################XXX#########################XXX###################################",
     ],
     intro:[{speaker:"NARA",text:"Vi que mis audios seguían sin abrir. Me dije que ya no le importaban."},{speaker:"PROYECCIÓN DE TOMÁS",text:"A veces ponía el teléfono boca abajo para terminar el turno. Luego se me hacía tarde para contestar."},{speaker:"NARA",text:"Yo también dejé mensajes para después. Nunca pensé que él los estuviera esperando."}],
-    tip:"Activa Miedo (3) para revelar las plataformas H. Mira dónde pisas: hay pinchos en el camino.",
+    tip:"Activa Miedo (3) para revelar las plataformas ocultas. Mira dónde pisas: hay pinchos en el camino.",
     keepsakeName:'Audífono roto',
     keepsakeText:'Un auricular con el cable pelado en un extremo. Nara lo usó para escuchar los mensajes de Tomás en bucle. "Así oigo su voz sin que se corte", decía.'
   },
@@ -302,7 +302,7 @@ const LEVELS = {
     "#####################WWWWWWWWWWWWWWWWWWWWWW#####################WWWWWWWWWWWWWWWWWWWWWW##################################",
     ],
     intro:[{speaker:"NARA",text:"No tengo que escoger una sola forma de sentir."},{speaker:"PROYECCIÓN DE TOMÁS",text:"No. Puedes cambiar de idea, tomar aire y volver a intentarlo."}],
-    tip:"Combina las emociones: Alegría con el viento (^), Ira y Calma con el vapor, Miedo para ver plataformas ocultas.",
+    tip:"Combina las emociones: Alegría con el viento, Ira y Calma con el vapor, Miedo para ver plataformas ocultas.",
     keepsakeName:'Mapa del metro anotado',
     keepsakeText:'Un mapa de metro con rutas marcadas a boli rojo y azul. Tomás marcaba las paradas donde quería bajar con Nara. Algunas tienen una X: "Aquí nos perdimos y fue lo mejor".'
   },
@@ -355,7 +355,7 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"A veces solo nos cruzábamos en la cocina: un vaso de agua, una nota y cada uno salía corriendo."},{speaker:"PROYECCIÓN DE TOMÁS",text:"No tienes que resolver el día entero. Empieza por sentarte un minuto."},{speaker:"NARA",text:"Eso sí puedo hacerlo."}],
-    tip:"Alegría (4) permite un segundo salto. Usa las corrientes (^) y los interruptores (Z) para cambiar de emoción.",
+    tip:"Alegría (4) permite un segundo salto. Usa las corrientes de viento y los interruptores para cambiar de emoción.",
     keepsakeName:'Tarjeta de embarque',
     keepsakeText:'Una tarjeta de embarque plegada tantas veces que el papel se rompió en los dobleces. Destino: "Casa". Hora: "Cuando llegues". Tomás la compró pero nunca la usó.'
   },
@@ -381,7 +381,7 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"Pensé que todo se habría secado cuando dejamos de venir."},{speaker:"PROYECCIÓN DE TOMÁS",text:"Tú plantaste esa flor. Yo solo intenté que no me regañaras por pisarla."},{speaker:"NARA",text:"Mira: todavía está aquí."}],
-    tip:"Alegría (4) te eleva con el viento (^). Miedo (3) revela las plataformas H.",
+    tip:"Alegría (4) te eleva con el viento. Miedo (3) revela las plataformas ocultas.",
     keepsakeName:'Semilla de girasol',
     keepsakeText:'Una semilla de girasol guardada en un sobre de papel. Nara la plantó con Tomás en el jardín de la abuela. "Crecerá hacia el sol aunque no lo veas", le dijo él.'
   },
@@ -460,7 +460,7 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"Parece que alguien cerró cada puerta por dentro."},{speaker:"ESPEJO",text:"O quizá esperabas encontrar una sola llave para todo."}],
-    tip:"El botón (O) abre la compuerta (G). Los cristales (Y) ceden al pisarlos; los resortes (J) te impulsan.",
+    tip:"El botón abre la compuerta. Los cristales frágiles ceden al pisarlos; los resortes te impulsan.",
     keepsakeName:'Tarjeta de acceso',
     keepsakeText:'Una tarjeta magnética con la esquina rota. Acceso: "Archivo Central — Nivel 3". En el reverso, a boli: "Para cuando vuelvas a perder la llave". Firma: T.'
   },
@@ -487,7 +487,7 @@ const LEVELS = {
     "########################################################################################################################",
     ],
     intro:[{speaker:"NARA",text:"Desde aquí, la ciudad parece menos pesada."},{speaker:"???",text:"Cuando eras pequeña, decías que las nubes iban tarde al trabajo."}],
-    tip:"Encadena resortes (J), segundo salto con Alegría (4) y viento (^). Los cristales (Y) se rompen al pisarlos.",
+    tip:"Encadena resortes, segundo salto con Alegría (4) y viento. Los cristales frágiles se rompen al pisarlos.",
     keepsakeName:'Prismáticos de plástico',
     keepsakeText:'Unos prismáticos de juguete rojos. Nara los usaba para mirar las nubes desde la azotea; Tomás decía que podía ver el futuro si miraba lo suficientemente lejos.'
   },
@@ -513,7 +513,7 @@ const LEVELS = {
     "###################.....##############.....##############.....##############.....##############.....##############....##",
     ],
     intro:[{speaker:"NARA",text:"No recuerdo haber visto esta puerta antes."},{speaker:"PROYECCIÓN DE TOMÁS",text:"A veces escondíamos las cosas tan bien que luego jurábamos que habían desaparecido."},{speaker:"NARA",text:"Esta vez sí quería encontrarla."}],
-    tip:"Las plataformas H aparecen con Miedo (3). Mira el siguiente apoyo antes de saltar.",
+    tip:"Las plataformas ocultas aparecen con Miedo (3). Mira el siguiente apoyo antes de saltar.",
     keepsakeName:'Llavero sin llaves',
     keepsakeText:'Un llavero de cuero con tres anillas vacías. Tomás quitó las llaves "para que no pesaran". Nara lo encontró en el bolsillo de su chaqueta años después.'
   },
@@ -565,7 +565,7 @@ const LEVELS = {
     "######################..###############..###############..####################################################...#######",
     ],
     intro:[{speaker:"NARA",text:"Hay otro andén debajo de este. ¿Cuánto más dejamos sin mirar?"},{speaker:"PROYECCIÓN DE TOMÁS",text:"No tienes que bajar si no quieres."},{speaker:"NARA",text:"Lo sé. Esta vez quiero ver qué hay."}],
-    tip:"Miedo (3) revela las plataformas H. El botón (O) abre la compuerta final (G)."
+    tip:"Miedo (3) revela las plataformas ocultas. El botón abre la compuerta final."
   },
   S4: {  name:"LA ÚLTIMA CINTA", subtitle:"Una cinta sin final escrito", emotion:'ira', music:'ira', world:2, isSecret:true,
     data:[
@@ -589,7 +589,7 @@ const LEVELS = {
     "##########################....##############....#####################....###############################################",
     ],
     intro:[{speaker:"NARA",text:"Tu última cinta. Hasta aquí siempre la había apagado antes del final."},{speaker:"PROYECCIÓN DE TOMÁS",text:"Si llegaste hasta acá, seguro ya encontraste tu propia forma de hacerlo."},{speaker:"NARA",text:"La voy a escuchar completa."}],
-    tip:"Ira + Dash rompe las barreras (B). Avanza entre los pinchos y usa los faroles para descansar."
+    tip:"Ira + Dash rompe las barreras frágiles. Avanza entre los pinchos y usa los faroles para descansar."
   },
 
   // ── v12 — NIVELES NUEVOS (expansión a 25 mapas) ──
@@ -654,7 +654,7 @@ const LEVELS = {
       {speaker:"PROYECCIÓN DE TOMÁS", text:"Yo esperaba a tener las palabras correctas. Tú también, ¿cierto?"},
       {speaker:"NARA", text:"Sí. Y mientras tanto, pasaron los días."}
     ],
-    tip:"Las plataformas H solo te sostienen con Miedo activo. Algunas llevan a fragmentos opcionales."
+    tip:"Las plataformas ocultas solo te sostienen con Miedo activo. Algunas llevan a fragmentos opcionales."
   },
 
   // L19 — Acto 9: recorrido final por zonas cortas, con checkpoints y
@@ -773,7 +773,7 @@ const LEVELS = {
       {speaker:"PROYECCIÓN DE TOMÁS", text:"Te molestaba el ruido, pero te quedabas mirando las gotas como si supieras adónde iban."},
       {speaker:"NARA", text:"No sabía. Me gustaba imaginarlo."}
     ],
-    tip:"Miedo revela las plataformas H. Las válvulas y el vapor pueden ayudarte a llegar más arriba."
+    tip:"Miedo revela las plataformas ocultas. Las válvulas y el vapor pueden ayudarte a llegar más arriba."
   },
 
   // S6 — Arena de desafío posterior al cierre de campaña.

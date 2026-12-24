@@ -1,0 +1,22 @@
+EMO-SHIFT TRAVEL — VERSIÓN BETA DEMO (ORDENADOR)
+=================================================
+
+CÓMO JUGAR EN WINDOWS:
+1. Haz doble clic en "INICIAR_BETA.bat" (requiere Node.js instalado).
+   También puedes abrir una terminal en esta carpeta y ejecutar:
+      node server_beta.mjs
+2. Se abrirá el juego automáticamente en http://127.0.0.1:4173
+
+QUÉ INCLUYE ESTA DEMO BETA:
+- Primeros 3 niveles jugables:
+  • L1 — Andén Cero (introducción, movimiento, farolas guía y Recuerdo de Tomás)
+  • L2 — Vías Olvidadas (resortes, ecos y dash de Ira)
+  • L3 — Eco Menor (primer combate contra jefe)
+- Opciones, controles reasignables y créditos.
+
+SISTEMAS RESERVADOS PARA LA VERSIÓN COMPLETA:
+- Personalización de vestuario y accesorios
+- Tienda, mejoras permanentes e inventario avanzado
+- Bestiario, diario de almas y logros
+- Cooperativo local (2 jugadores)
+- Niveles L4–L24, 6 niveles secretos, emociones adicionales y 3 finales

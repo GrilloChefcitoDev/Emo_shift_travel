@@ -1,0 +1,32 @@
+EMO-SHIFT TRAVEL — PAQUETE DE COPY Y MARKETING PARA ITCH.IO (ES / EN)
+=====================================================================
+
+1) FRASE DE TIENDA (LOGLINE < 25 PALABRAS)
+- ES: Aventura 2D de plataformas y exploración narrativa donde Nara usa cuatro poderes emocionales para recorrer sus recuerdos y el Andén Cero.
+- EN: A 2D narrative action-platformer where Nara channels four emotional powers to traverse the liminal Zero Platform and piece together her memories.
+
+2) DESCRIPCIÓN CORTA (50–80 PALABRAS)
+- ES: Mientras espera noticias de su hermano Tomás en el hospital, Nara reproduce una vieja cinta compartida y despierta en El Andén Cero: un mundo interior construido por recuerdos, emociones y preguntas sin respuesta. Acompañada por el Recuerdo de Tomás, alterna entre Ira, Calma, Miedo y Alegría para romper barreras, flotar sobre el agua, revelar plataformas ocultas y planear en el viento a través de plataformas precisas a 60 Hz.
+- EN: Waiting for news of her hospitalized brother Tomás, Nara plays an old shared mixtape and awakens on The Zero Platform—an inner world built from memories and emotions. Guided alongside the Memory of Tomás, shift between Anger, Calm, Fear, and Joy to shatter barriers, glide across water, reveal hidden platforms, and ride updrafts in a crisp 60 Hz pixel-art adventure.
+
+3) TRES DIFERENCIADORES COMPROBABLES (USP)
+1. Emociones como mecánicas reales: Ira (dash ofensivo), Calma (flotación sobre agua y vapor), Miedo (revelación de plataformas ocultas con persistencia de 400 ms) y Alegría (doble salto y viento).
+2. Historia humana sin clichés: Tomás está vivo y hospitalizado; la presencia que acompaña a Nara es una proyección afectiva nacida de sus recuerdos, no un guía omnisciente.
+3. Plataformas 2D precisas a 60 Hz con guía ambiental por farolas, pixel art coherente y 3 finales derivados de tus rutas y recuerdos.
+
+4) TRES GANCHOS DE MARKETING PARA PROBAR CON JUGADORES
+- Gancho A (Mecánico): «Cambia de emoción en pleno salto. Cada sentimiento transforma el mundo.»
+- Gancho B (Narrativo): «Una cinta compartida. Una estación imposible. Un camino de vuelta a casa.»
+- Gancho C (Descubrimiento): «Explora 5 regiones pixel-art guiado por las farolas del Andén Cero.»
+
+5) LISTA HONESTA DE CARACTERÍSTICAS
+- DEMO OFICIAL (itch.io): Primer arco completo de 6 niveles (L1–L6), 2 regiones (Andén Cero y Estación Marea), 2 poderes emocionales (Ira y Calma), 2 jefes (Eco Menor y Guardián del Silencio), progreso compatible con la versión completa.
+- VERSIÓN COMPLETA: 24 niveles de campaña con bifurcaciones, 6 niveles secretos, 4 emociones jugables, 4 jefes principales, personalización visual, tienda/mejoras, bestiario, diario de almas, cooperativo local en teclado y 3 finales.
+- QUÉ NO PROMETE EL TRÁILER: Sin mundo abierto, sin multijugador online masivo, sin modo crafting.
+
+6) PREGUNTAS PARA TESTERS DE LA DEMO (PRUEBA SIN TUTORIAL VERBAL)
+1. ¿De qué crees que trata la historia tras los primeros 10 minutos?
+2. ¿Qué habilidad emocional te resultó más satisfactoria de usar?
+3. ¿En qué tramo sentiste dudas sobre hacia dónde avanzar?
+4. ¿Qué momento te dio ganas de seguir hasta la versión completa?
+5. ¿Qué momento te frustró o te pareció confuso?
