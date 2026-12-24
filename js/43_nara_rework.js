@@ -27,7 +27,12 @@ const NARA_V2_ASSETS = {
 
   ACC_IDS: ['cap', 'beanie', 'flower', 'crown', 'halo', 'backpack'],
   OBJ_IDS: ['cassette', 'potion', 'shield', 'lantern', 'note'],
-  ICON_IDS: ['cap', 'beanie', 'flower', 'crown', 'halo', 'backpack', 'cassette', 'potion', 'shield', 'lantern', 'note'],
+  ICON_IDS: [
+    'cap', 'beanie', 'flower', 'crown', 'halo', 'backpack',
+    'cassette', 'potion', 'shield', 'lantern', 'note',
+    'standard', 'longcoat', 'shortjacket', 'vest', 'hoodie', 'berry', 'station', 'starnight',
+    'default', 'red', 'blue', 'green', 'gold', 'purple', 'winter',
+  ],
 
   preload(basePrefix = '') {
     if (this.loaded) return;

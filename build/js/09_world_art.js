@@ -413,87 +413,177 @@ function drawMushroom(x, y, P){
 }
 
 // ============================================================
-// 4) FAROL DEL ANDÉN — objeto-guía
-// Un farol grande y brillante que aparece en los puntos clave.
-// Al acercarse, despliega un PANEL GRANDE con instrucciones
-// (mucho más visible que el toast pequeño de antes).
+// 4) FAROLAS DEL ANDÉN — guía ambiental y consejos esenciales
+// • Farolas con texto: SOLO primera aparición de una mecánica
+//   (sin repeticiones ni códigos internos de mapa).
+// • Farolas ambientales silenciosas: orientan ruta principal,
+//   salida y desvíos opcionales sin paneles ni texto.
 // ============================================================
 
-// Guías por nivel: tx = columna del mapa (el suelo se busca solo)
+// Guías textuales estrictamente esenciales (primera aparición por mecánica)
 const GUIDES = {
   L1: [
-    { tx:6,  title:'BIENVENIDA AL ANDÉN', lines:['Muévete con  A  /  D','Salta con  ESPACIO','Mantén  S  para agacharte'] },
-    { tx:28, title:'FRAGMENTOS DE MEMORIA', lines:['Las ESTRELLAS doradas son fragmentos.','Recógelos TODOS para abrir la puerta.','Cada 10 desbloquean ropa nueva.'] },
-    { tx:41, title:'DASH DE IRA', lines:['Pulsa  1  para sentir IRA','Lanza el dash con  SHIFT','Rompe las barreras agrietadas (BB)'] },
-    { tx:60, title:'PUNTO DE CONTROL', lines:['Los faroles encendidos guardan','tu progreso. Si caes, vuelves aquí.'] },
-    { tx:109,title:'LA PUERTA DE SALIDA', lines:['Se abre solo con todos los','fragmentos del nivel. ¡Suerte!'] },
+    { tx:6,  title:'PRIMEROS PASOS', lines:['Muévete con A / D · Salta con ESPACIO','Mantén S para agacharte'] },
+    { tx:28, title:'FRAGMENTOS', lines:['Reúne los fragmentos dorados','para abrir la puerta del andén.'] },
+    { tx:41, title:'DASH DE IRA', lines:['Pulsa 1 (IRA) y SHIFT para embestir','y quebrar las barreras agrietadas.'] },
   ],
   L2: [
-    { tx:18, title:'RESORTES Y ECOS', lines:['Pisa los resortes (J) para impulsarte','y recargar el doble salto.', 'Solo el DASH de IRA destruye ecos.'] },
-    { tx:42, title:'BARRERAS FRÁGILES', lines:['Pulsa SHIFT con IRA para romper (BB)','y abrir nuevos atajos en el recorrido.'] },
+    { tx:18, title:'RESORTES Y ECOS', lines:['Los resortes recargan tu impulso.','El dash de IRA dispersa a los ecos.'] },
   ],
   L4: [
-    { tx:44, title:'VÁLVULAS DE VAPOR', lines:['Calienta la válvula (V) con IRA + Dash','Cambia a CALMA (2) para flotar','y subir por la columna de vapor.'] },
+    { tx:44, title:'VÁLVULAS DE VAPOR', lines:['Enciende la válvula con dash de IRA','y cambia a CALMA (2) para subir en el vapor.'] },
   ],
   L6: [
-    { tx:11, title:'EL GUARDIÁN', lines:['Espera su salto o embestida.','Cuando descanse tras el golpe,','ataca rápido con Dash de IRA.'] },
+    { tx:11, title:'EL GUARDIÁN', lines:['Esquiva su embestida y aprovecha','su pausa para contraatacar con IRA.'] },
   ],
   L7: [
-    { tx:20, title:'PLATAFORMAS OCULTAS', lines:['Pulsa  3  (MIEDO) para revelar','las plataformas fantasma (H).','Al cambiar de emoción aguantan 400 ms.'] },
-  ],
-  L8: [
-    { tx:20, title:'TODAS LAS EMOCIONES', lines:['Combina IRA (1), CALMA (2),','MIEDO (3) y ALEGRÍA (4)', 'para dominar el pasillo inverso.'] },
+    { tx:20, title:'PLATAFORMAS DE MIEDO', lines:['Activa MIEDO (3) para revelar','los pasos ocultos en la penumbra.'] },
   ],
   L10: [
-    { tx:12, title:'DOBLE SALTO', lines:['Pulsa  4  (ALEGRÍA)','Y salta OTRA vez en el aire.','¡Cada emoción es un poder!'] },
-    { tx:41, title:'CORRIENTES DE VIENTO', lines:['Con ALEGRÍA (4), el viento (^)','te sostiene y te impulsa alto.','Combínalo con el doble salto.'] },
+    { tx:12, title:'BRISA DE ALEGRÍA', lines:['Activa ALEGRÍA (4) para dar doble salto','y elevarte sobre las corrientes de viento.'] },
   ],
   L13: [
-    { tx:83, title:'BOTÓN Y COMPUERTA', lines:['Pisa el botón (O) para abrir','la compuerta (G). Queda abierta','para siempre y libera la salida.'] },
-    { tx:56, title:'PUENTE DE CRISTAL', lines:['Los cristales (Y) se quiebran','al pisarlos. ¡NO te detengas!','Mantén el impulso y cruza.'] },
-  ],
-  L14: [
-    { tx:22, title:'RESORTES AÉREOS', lines:['Los resortes (J) te lanzan alto.','Sostén dirección en el aire y usa','ALEGRÍA (4) sobre el viento (^).'] },
-    { tx:56, title:'CRISTALES EN EL CIELO', lines:['Cruza rápido los puentes (Y)','antes de que se fracturen.'] },
-  ],
-  L15: [
-    { tx:54, title:'CALDERA Y AGUA', lines:['Con CALMA (2) cruzas el agua (W).','Calienta V con IRA + Dash y vuelve','a CALMA para ascender en el vapor.'] },
-  ],
-  L17: [
-    { tx:36, title:'CÁMARAS DE CONTROL', lines:['Calienta las válvulas (V) con IRA','y usa CALMA para alcanzar repisas.'] },
-  ],
-  L18: [
-    { tx:20, title:'CAMINOS DE MIEDO', lines:['Activa MIEDO (3) cerca de las','plataformas H para cruzar el pasillo.'] },
-  ],
-  S1: [
-    { tx:20, title:'HABITACIÓN 0', lines:['Activa MIEDO (3) para revelar','las plataformas ocultas (H).'] },
-  ],
-  S3: [
-    { tx:83, title:'COMPUERTA NEGATIVA', lines:['Encuentra el botón (O) antes','de la compuerta (G) para abrir paso.'] },
+    { tx:56, title:'PUENTES DE CRISTAL', lines:['El cristal cede al pisarlo: cruza sin detenerte.','Busca el interruptor para abrir la compuerta.'] },
   ],
 };
 
-// Activa las guías del nivel actual (llamado desde loadLevel)
-function initGuides(){
-  Game.guides = [];
-  const list = GUIDES[Game.levelKey] || [];
-  const data = Game.currentLevel.data;
-  for(const g of list){
-    // busca el suelo más alto con aire encima en esa columna (o cerca)
-    let ty = -1, tx = g.tx;
-    for(let attempt=0; attempt<14 && ty<0; attempt++){
-      const offset = attempt%2===0 ? attempt/2 : -(attempt+1)/2;
-      const cx = Math.round(Math.min(data[0].length-3, Math.max(2, tx + offset)));
-      for(let y=3;y<data.length-1;y++){
-        if(data[y][cx]==='#' && data[y-1][cx]==='.' && data[y-2]?.[cx]==='.'){ ty = y; tx = cx; break; }
+// Busca suelo sólido libre cerca de una columna tx
+function _findLanternGround(data, tx, preferHigh = false) {
+  const cols = data[0].length;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const offset = attempt % 2 === 0 ? attempt / 2 : -(attempt + 1) / 2;
+    const cx = Math.round(Math.min(cols - 3, Math.max(2, tx + offset)));
+    if (preferHigh) {
+      for (let y = 3; y < data.length - 1; y++) {
+        if (data[y][cx] === '#' && data[y - 1][cx] === '.' && data[y - 2]?.[cx] === '.') return { tx: cx, ty: y };
+      }
+    } else {
+      for (let y = data.length - 2; y >= 3; y--) {
+        if (data[y][cx] === '#' && data[y - 1][cx] === '.' && data[y - 2]?.[cx] === '.') return { tx: cx, ty: y };
       }
     }
-    if(ty < 0) continue;
-    Game.guides.push({ tx, ty, x: tx*CFG.TILE + CFG.TILE/2, y: (ty)*CFG.TILE, def: g, lit:0 });
+  }
+  return null;
+}
+
+// Activa farolas esenciales con texto + farolas ambientales de orientación (sin texto)
+function initGuides(){
+  Game.guides = [];
+  const data = Game.currentLevel.data;
+  const key = Game.levelKey || '';
+  const list = GUIDES[key] || [];
+  const placedTx = [];
+  const isFarEnough = (tx, minGap = 14) => placedTx.every(p => Math.abs(p - tx) >= minGap);
+
+  // 1) Farolas con consejo esencial (primera aparición)
+  for(const g of list){
+    const pos = _findLanternGround(data, g.tx, true);
+    if(!pos) continue;
+    placedTx.push(pos.tx);
+    Game.guides.push({
+      tx: pos.tx, ty: pos.ty,
+      x: pos.tx * CFG.TILE + CFG.TILE / 2,
+      y: pos.ty * CFG.TILE,
+      def: g,
+      kind: 'tutorial',
+      read: false,
+      lit: 0,
+    });
+  }
+
+  // 2) Farolas ambientales silenciosas (SOLO niveles de campaña L1..L24; secretos S1..S6 quedan en penumbra misteriosa)
+  if (!key.startsWith('L')) return;
+  const cols = data[0].length;
+  let exitTx = -1, spawnTx = 4;
+  const branchCandidates = [];
+
+  for (let y = 1; y < data.length - 1; y++) {
+    for (let x = 2; x < cols - 2; x++) {
+      const ch = data[y][x];
+      if (ch === 'D') exitTx = x;
+      else if (ch === 'P') spawnTx = x;
+      else if (ch === 'C' && isFarEnough(x, 16)) {
+        const pos = _findLanternGround(data, x - 2, false);
+        if (pos && isFarEnough(pos.tx, 14)) {
+          placedTx.push(pos.tx);
+          Game.guides.push({
+            tx: pos.tx, ty: pos.ty,
+            x: pos.tx * CFG.TILE + CFG.TILE / 2,
+            y: pos.ty * CFG.TILE,
+            def: null, kind: 'checkpoint', lit: 0,
+          });
+        }
+      } else if (ch === 'R' && y < data.length * 0.55) {
+        branchCandidates.push(x);
+      }
+    }
+  }
+
+  // Farola de orientación inicial sutil (si no hay tutorial cerca del inicio)
+  if (isFarEnough(spawnTx + 8, 12)) {
+    const startPos = _findLanternGround(data, spawnTx + 8, true);
+    if (startPos && isFarEnough(startPos.tx, 12)) {
+      placedTx.push(startPos.tx);
+      Game.guides.push({
+        tx: startPos.tx, ty: startPos.ty,
+        x: startPos.tx * CFG.TILE + CFG.TILE / 2,
+        y: startPos.ty * CFG.TILE,
+        def: null, kind: 'route', lit: 0,
+      });
+    }
+  }
+
+  // Hitos discretos de ruta principal (máximo 2 por nivel largo, sin formar hilera repetitiva)
+  if (cols >= 70) {
+    const spots = [Math.round(cols * 0.36), Math.round(cols * 0.68)];
+    for (const stx of spots) {
+      if (!isFarEnough(stx, 18)) continue;
+      const pos = _findLanternGround(data, stx, true);
+      if (pos && isFarEnough(pos.tx, 16)) {
+        placedTx.push(pos.tx);
+        Game.guides.push({
+          tx: pos.tx, ty: pos.ty,
+          x: pos.tx * CFG.TILE + CFG.TILE / 2,
+          y: pos.ty * CFG.TILE,
+          def: null, kind: 'route', lit: 0,
+        });
+      }
+    }
+  }
+
+  // Farola de desvío opcional (tono frío tenue, máximo 1 por nivel si existe ruta elevada)
+  if (branchCandidates.length > 0) {
+    const btx = branchCandidates[0];
+    if (isFarEnough(btx - 4, 14)) {
+      const pos = _findLanternGround(data, btx - 4, true);
+      if (pos && isFarEnough(pos.tx, 14)) {
+        placedTx.push(pos.tx);
+        Game.guides.push({
+          tx: pos.tx, ty: pos.ty,
+          x: pos.tx * CFG.TILE + CFG.TILE / 2,
+          y: pos.ty * CFG.TILE,
+          def: null, kind: 'branch', lit: 0,
+        });
+      }
+    }
+  }
+
+  // Farola cálida de llegada junto a la puerta de salida (guía visual sin texto)
+  if (exitTx > 4 && isFarEnough(exitTx - 3, 10)) {
+    const exitPos = _findLanternGround(data, exitTx - 3, true);
+    if (exitPos) {
+      placedTx.push(exitPos.tx);
+      Game.guides.push({
+        tx: exitPos.tx, ty: exitPos.ty,
+        x: exitPos.tx * CFG.TILE + CFG.TILE / 2,
+        y: exitPos.ty * CFG.TILE,
+        def: null, kind: 'exit', lit: 0,
+      });
+    }
   }
 }
 
-// Mapa de píxeles del farol (cada char = 1 px; escala 2 => 32x52 en pantalla)
+// Mapa de píxeles del farol (cada char = 1 px; escala 2 => 32x44 en pantalla)
 // I=metal oscuro i=metal claro G=vidrio g=vidrio brillante F=llama A=oro
 const LANTERN_MAP = [
   '.......AA.......',
@@ -520,59 +610,69 @@ const LANTERN_MAP = [
   '...IIIIIIIIII...',
 ];
 const LANTERN_COLORS = { I:'#2a2a36', i:'#55556a', G:'#c46a2a', g:'#ffb86b', F:'#ffe8b0', f:'#ffffff', A:'#f4c842' };
+const LANTERN_BRANCH_COLORS = { I:'#242b36', i:'#4d5c6e', G:'#4a7e94', g:'#88c9d4', F:'#d6f4f7', f:'#ffffff', A:'#86aeb8' };
 
-// Dibuja cada farol con balanceo, brillo pulsante y cartel "!"
+// Dibuja farolas ambientales y de consejo con lenguaje visual diferenciado por rol
 function drawGuides(){
   for(const g of Game.guides){
-    const bob = Math.sin(Game.time*0.04 + g.tx)*2;
-    const sx = g.x - Game.camera.x - 16;          // mapa 16 ancho, escala 2
-    const sy = g.y - 44*1 + bob - Game.camera.y;  // apoyado en el suelo
-    g.sx = sx; g.sy = sy;                          // guardado para el panel
-    // aura pulsante cálida en capas pixel-art suaves (sin cuadrado gigante)
+    const isBranch = g.kind === 'branch';
+    const isExit = g.kind === 'exit';
+    const sx = Math.round(g.x - Game.camera.x - 16);
+    if (sx < -48 || sx > CFG.VIEW_W + 48) continue;
+    const sy = Math.round(g.y - 44 - Game.camera.y);
+    g.sx = sx; g.sy = sy;
+
+    // Halo de luz sutil y liviano (respeta reduceFx y no genera parpadeo molesto)
     if(!Game.settings.reduceFx){
-      const pulse = 0.12 + Math.sin(Game.time*0.08 + g.tx)*0.04;
+      const pulse = (isBranch ? 0.08 : (isExit ? 0.14 : 0.11)) + Math.sin(Game.time * 0.045 + g.tx) * 0.025;
       const cx = sx + 16, cy = sy + 14;
-      ctx.fillStyle = '#dfbf7b';
+      ctx.fillStyle = isBranch ? '#88c9d4' : '#dfbf7b';
       ctx.globalAlpha = pulse * 0.45;
-      ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI*2); ctx.fill();
-      ctx.globalAlpha = pulse * 0.75;
-      ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, isExit ? 38 : (isBranch ? 26 : 32), 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = pulse * 0.78;
+      ctx.beginPath(); ctx.arc(cx, cy, isExit ? 20 : 15, 0, Math.PI*2); ctx.fill();
       ctx.globalAlpha = 1;
     }
-    // mapa de píxeles a escala 2
+
+    // Farol pixel-art a escala entera 2x (apoyado firme en el suelo, sin flotar)
     const S = 2;
+    const pal = isBranch ? LANTERN_BRANCH_COLORS : LANTERN_COLORS;
     for(let y=0;y<LANTERN_MAP.length;y++){
       const row = LANTERN_MAP[y];
       for(let x=0;x<row.length;x++){
-        const c = LANTERN_COLORS[row[x]];
+        const c = pal[row[x]];
         if(!c) continue;
-        // la llama parpadea (alterna brillo)
         let col = c;
-        if(row[x]==='F' && (Game.time + x*3 + y) % 14 < 5) col = '#fff8e0';
+        if(row[x]==='F' && (Game.time + x*3 + y) % 22 < 5) col = isBranch ? '#eefcff' : '#fff8e0';
         ctx.fillStyle = col;
         ctx.fillRect(sx + x*S, sy + y*S, S, S);
       }
     }
-    // cartel "!" flotante (llama la atención desde lejos)
-    const by = sy - 14 + Math.sin(Game.time*0.09 + g.tx)*2;
-    ctx.fillStyle = '#1a1018';
-    ctx.fillRect(sx+13, by-1, 6, 12);
-    ctx.fillStyle = '#f4c842';
-    ctx.fillRect(sx+14, by, 4, 7);
-    ctx.fillRect(sx+14, by+8, 4, 3);
+
+    // Indicador discreto de rombo cálido SOLO en farolas con consejo aún no leído
+    if (g.def && !g.read) {
+      const by = Math.round(sy - 10 + Math.sin(Game.time * 0.07 + g.tx) * 1.5);
+      ctx.fillStyle = '#141824';
+      ctx.fillRect(sx + 13, by, 6, 6);
+      ctx.fillStyle = '#f4c842';
+      ctx.fillRect(sx + 15, by + 1, 2, 4);
+      ctx.fillRect(sx + 14, by + 2, 4, 2);
+    }
   }
 }
 
-// Panel compacto y legible de la guía cercana (sin tapar la escena)
+// Panel compacto y legible SOLO para farolas con consejo esencial
 function drawGuidePanels(){
   if(Game.state !== 'playing' || !Game.guides.length) return;
   const px = Player.x + Player.w/2, py = Player.y + Player.h/2;
   let best = null, bestD = 1e9;
   for(const g of Game.guides){
+    if(!g.def) continue;
     const d = Math.hypot(g.x - px, g.y - py);
-    if(d < 76 && d < bestD){ bestD = d; best = g; }
+    if(d < 72 && d < bestD){ bestD = d; best = g; }
   }
   if(!best) return;
+  best.read = true;
   const def = best.def;
   ctx.font = 'bold 9px Silkscreen';
   let tw = Math.max(ctx.measureText(def.title).width, 150);

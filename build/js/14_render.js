@@ -918,36 +918,64 @@ function drawEnemyCreature(e, sx, sy){
   ctx.restore();
 
   if(e.variant === 'centella'){
-    // Sprite pixel-art propio de Centella (orbe de señal con alas de cobre)
-    const cy = spriteY + bob + drawH / 2;
-    const flap = Math.sin(Game.time * 0.28 + e.phase) * 4;
+    // Sprite pixel-art pulido de Centella (polilla-chispa de señal con alas de cobre y núcleo)
+    const cy = Math.round(spriteY + bob + drawH / 2);
+    const wingY = Math.round(Math.sin(Game.time * 0.24 + e.phase) * 3);
+    const rx = Math.round(sx);
     ctx.save();
-    ctx.fillStyle = '#8b5e3c';
-    ctx.fillRect(sx - 13, cy - 4 + flap, 7, 4);
-    ctx.fillRect(sx + 6, cy - 4 - flap, 7, 4);
-    ctx.fillStyle = '#2d2438';
-    ctx.fillRect(sx - 7, cy - 7, 14, 14);
-    ctx.strokeStyle = '#dfbf7b';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(sx - 7, cy - 7, 14, 14);
-    ctx.fillStyle = e.telegraph > 0 ? '#fff5dc' : '#f0c46b';
-    ctx.fillRect(sx - 3, cy - 3, 6, 6);
+    ctx.imageSmoothingEnabled = false;
+    // Alas de cobre con contorno #141824 y brillo superior
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(rx - 14, cy - 5 + wingY, 9, 7);
+    ctx.fillRect(rx + 5,  cy - 5 - wingY, 9, 7);
+    ctx.fillStyle = '#7c4c34';
+    ctx.fillRect(rx - 13, cy - 4 + wingY, 7, 5);
+    ctx.fillRect(rx + 6,  cy - 4 - wingY, 7, 5);
+    ctx.fillStyle = '#c48358';
+    ctx.fillRect(rx - 12, cy - 4 + wingY, 5, 2);
+    ctx.fillRect(rx + 7,  cy - 4 - wingY, 5, 2);
+    // Cuerpo octogonal de bobina oscura
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(rx - 7, cy - 7, 14, 14);
+    ctx.fillStyle = '#2d253a';
+    ctx.fillRect(rx - 6, cy - 6, 12, 12);
+    ctx.fillStyle = '#4f4263';
+    ctx.fillRect(rx - 5, cy - 6, 10, 3);
+    // Núcleo luminoso cálido
+    ctx.fillStyle = e.telegraph > 0 ? '#fff6dd' : '#e8be6b';
+    ctx.fillRect(rx - 3, cy - 3, 6, 6);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(rx - 1, cy - 2, 2, 2);
     ctx.restore();
   } else if(e.variant === 'centinela'){
-    // Sprite pixel-art propio de Centinela (guardián acorazado 3 HP)
-    const cy = footY - 30;
+    // Sprite pixel-art pulido de Centinela (guardián acorazado de umbral, 3 HP)
+    const cy = Math.round(footY - 30);
+    const rx = Math.round(sx);
+    const step = Math.round(Math.sin(Game.time * 0.14 + e.phase) * 1);
     ctx.save();
-    ctx.fillStyle = e.hurtCd > 14 ? '#fff5dc' : '#3a2d33';
-    ctx.fillRect(sx - 13, cy, 26, 28);
-    ctx.fillStyle = '#6c5150';
-    ctx.fillRect(sx - 11, cy + 2, 22, 10);
-    ctx.fillStyle = '#dfbf7b';
-    ctx.fillRect(sx - 8, cy + 6, 16, 3); // visor dorado
+    ctx.imageSmoothingEnabled = false;
+    const hit = e.hurtCd > 14;
+    // Contorno y armadura con hombreras biseladas
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(rx - 14, cy + 2, 28, 26);
+    ctx.fillRect(rx - 10, cy - 4, 20, 8);
+    ctx.fillStyle = hit ? '#fff5dc' : '#392c34';
+    ctx.fillRect(rx - 12, cy + 4, 24, 22);
+    ctx.fillStyle = hit ? '#ffffff' : '#634b52';
+    ctx.fillRect(rx - 11, cy + 4, 22, 8);
+    ctx.fillStyle = hit ? '#fff5dc' : '#85676c';
+    ctx.fillRect(rx - 9, cy - 2, 18, 4);
+    // Cresta y visor dorado
     ctx.fillStyle = '#d67e67';
-    ctx.fillRect(sx - 4, cy - 5, 8, 5); // cresta élite
-    ctx.strokeStyle = '#d67e67';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(sx - 13, cy, 26, 28);
+    ctx.fillRect(rx - 4, cy - 6, 8, 4);
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(rx - 8, cy + 6, 16, 5);
+    ctx.fillStyle = '#f0ca72';
+    ctx.fillRect(rx - 7, cy + 7, 14, 3);
+    // Pies blindados con paso sutil
+    ctx.fillStyle = '#141824';
+    ctx.fillRect(rx - 10, footY - 4 + step, 7, 4);
+    ctx.fillRect(rx + 3,  footY - 4 - step, 7, 4);
     ctx.restore();
   } else {
     const newDrawn = (typeof ENEMY_PX_SPRITES !== 'undefined' && ENEMY_PX_SPRITES.tryDraw) ?

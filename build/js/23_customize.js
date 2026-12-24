@@ -346,10 +346,10 @@ function renderCustomizeOptions(){
       if(Game.accessory && Game.accessory[type] === item.id) btn.classList.add('selected');
 
       const name = item.name || (typeof OUTFIT_NAMES !== 'undefined' && OUTFIT_NAMES[item.id]) || (typeof SCARF_NAMES !== 'undefined' && SCARF_NAMES[item.id]) || item.id;
-      const iconImg = (typeof NARA_V2_ASSETS !== 'undefined') ? NARA_V2_ASSETS.getIcon(item.id) : null;
-      if(iconImg){
+      const hasKnownIcon = (typeof NARA_V2_ASSETS !== 'undefined' && Array.isArray(NARA_V2_ASSETS.ICON_IDS) && NARA_V2_ASSETS.ICON_IDS.includes(item.id));
+      if(hasKnownIcon){
         const ic = document.createElement('img');
-        ic.src = iconImg.src;
+        ic.src = `assets/char/nara_v2/icons/${item.id}.png?v=3.4`;
         ic.alt = '';
         ic.style.cssText = 'width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;margin-right:6px;';
         btn.appendChild(ic);
@@ -358,27 +358,34 @@ function renderCustomizeOptions(){
       span.textContent = name + (unlocked ? (Game.accessory?.[type] === item.id ? ' ✓' : '') : ' · ★' + item.cost);
       btn.appendChild(span);
 
+      let _buyBusy = false;
       btn.addEventListener('click', () => {
-        if(!Game.unlockedAccessories[type]) Game.unlockedAccessories[type] = [];
-        const isOwned = item.cost === 0 || Game.unlockedAccessories[type].includes(item.id);
-        if(!isOwned){
-          if((Game.memoryPoints || 0) >= item.cost){
-            Game.memoryPoints -= item.cost;
-            Game.unlockedAccessories[type].push(item.id);
-            Audio.sfx('upgrade');
-            showToast('PRENDA DESBLOQUEADA', name, true);
-          } else {
-            Audio.sfx('menuBack');
-            showToast('ESTRELLAS INSUFICIENTES', 'Necesitas ★ ' + item.cost + ' Estrellas Corazón.');
-            return;
+        if (_buyBusy) return;
+        _buyBusy = true;
+        try {
+          if(!Game.unlockedAccessories[type]) Game.unlockedAccessories[type] = [];
+          const isOwned = item.cost === 0 || Game.unlockedAccessories[type].includes(item.id);
+          if(!isOwned){
+            if((Game.memoryPoints || 0) >= item.cost){
+              Game.memoryPoints -= item.cost;
+              Game.unlockedAccessories[type].push(item.id);
+              Audio.sfx('upgrade');
+              showToast('PRENDA DESBLOQUEADA', name, true);
+            } else {
+              Audio.sfx('menuBack');
+              showToast('ESTRELLAS INSUFICIENTES', 'Necesitas ★ ' + item.cost + ' Estrellas Corazón.');
+              return;
+            }
           }
+          Game.accessory[type] = item.id;
+          Audio.sfx('menuSelect');
+          if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD(true);
+          saveGame();
+          renderCustomizeOptions();
+          updateCustomPreview();
+        } finally {
+          setTimeout(() => { _buyBusy = false; }, 120);
         }
-        Game.accessory[type] = item.id;
-        Audio.sfx('menuSelect');
-        if(typeof updateHeartStarsHUD === 'function') updateHeartStarsHUD(true);
-        saveGame();
-        renderCustomizeOptions();
-        updateCustomPreview();
       });
       items.appendChild(btn);
     }

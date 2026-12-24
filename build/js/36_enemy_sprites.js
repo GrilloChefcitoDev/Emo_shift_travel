@@ -471,7 +471,9 @@ const ENEMY_PX_SPRITES = {
     const def = SPECIES[species];
     if(!def) return false;
     const msPerFrame = 200;
-    const now = performance.now();
+    const now = (typeof AnimationSystem !== 'undefined' && AnimationSystem.simNowMs)
+      ? AnimationSystem.simNowMs()
+      : (typeof Game !== 'undefined' ? (Game.time || 0) * (1000 / 60) : performance.now());
     const phaseOffset = (e.phase || 0) * 1000;
     const nFrames = 2;
     let fi = Math.floor((now + phaseOffset) / msPerFrame) % nFrames;
