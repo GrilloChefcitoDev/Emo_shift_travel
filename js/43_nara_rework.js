@@ -38,17 +38,17 @@ const NARA_V2_ASSETS = {
       img.src = pfx + src;
       return img;
     };
-    const ver = '?v=3.3';
+    const ver = '?v=3.4';
     this.sheet = load('assets/char/nara_v2/nara_master_sheet.png' + ver);
     this.portrait = load('assets/char/nara_v2/nara_portrait.png' + ver);
     for (const id of this.ACC_IDS) {
-      this.acc[id] = load(`assets/char/nara_v2/accessories/${id}.png`);
+      this.acc[id] = load(`assets/char/nara_v2/accessories/${id}.png` + ver);
     }
     for (const id of this.OBJ_IDS) {
-      this.obj[id] = load(`assets/char/nara_v2/objects/${id}.png`);
+      this.obj[id] = load(`assets/char/nara_v2/objects/${id}.png` + ver);
     }
     for (const id of this.ICON_IDS) {
-      this.icons[id] = load(`assets/char/nara_v2/icons/${id}.png`);
+      this.icons[id] = load(`assets/char/nara_v2/icons/${id}.png` + ver);
     }
     this.loaded = true;
   },
@@ -329,16 +329,86 @@ const NaraRework = {
     return cv;
   },
 
+  // Perfiles centralizados de equipamiento (anclaje, pivote, capa y ajustes por pose — compartidos entre preview y gameplay)
+  EQUIPMENT_PROFILES: {
+    accessories: {
+      backpack: { w: 12, h: 17, pivotX: 11, pivotY: 8,  anchor: 'back', layer: 'behind_body', offsetX: 3,  offsetY: -1, hasStrap: true },
+      cap:      { w: 22, h: 14, pivotX: 10, pivotY: 11, anchor: 'head', layer: 'over_head',   offsetX: 1,  offsetY: 4 },
+      beanie:   { w: 18, h: 12, pivotX: 9,  pivotY: 10, anchor: 'head', layer: 'over_head',   offsetX: 0,  offsetY: 5 },
+      flower:   { w: 12, h: 12, pivotX: 6,  pivotY: 6,  anchor: 'head', layer: 'over_head',   offsetX: -5, offsetY: 5 },
+      crown:    { w: 17, h: 12, pivotX: 9,  pivotY: 10, anchor: 'head', layer: 'over_head',   offsetX: 0,  offsetY: 3 },
+      halo:     { w: 22, h: 9,  pivotX: 11, pivotY: 6,  anchor: 'head', layer: 'over_head',   offsetX: 0,  offsetY: -4 },
+    },
+    objects: {
+      cassette: { w: 9,  h: 7,  pivotX: 4, pivotY: 4, anchor: 'handFront', layer: 'in_hand', offsetX: 1, offsetY: -1 },
+      potion:   { w: 10, h: 13, pivotX: 5, pivotY: 7, anchor: 'handFront', layer: 'in_hand', offsetX: 1, offsetY: -1 },
+      shield:   { w: 14, h: 16, pivotX: 7, pivotY: 8, anchor: 'handFront', layer: 'in_hand', offsetX: 1, offsetY: -1 },
+      lantern:  { w: 10, h: 13, pivotX: 5, pivotY: 2, anchor: 'handFront', layer: 'in_hand', offsetX: 1, offsetY: -2 },
+      note:     { w: 11, h: 9,  pivotX: 5, pivotY: 5, anchor: 'handFront', layer: 'in_hand', offsetX: 1, offsetY: -1 },
+    },
+  },
+
+  getAccessorySpec(id, atlas) {
+    return this.EQUIPMENT_PROFILES.accessories[id] || (atlas && atlas.accessories && atlas.accessories[id]) || null;
+  },
+
+  getObjectSpec(id, atlas) {
+    return this.EQUIPMENT_PROFILES.objects[id] || (atlas && atlas.objects && atlas.objects[id]) || null;
+  },
+
+  // Movimiento secundario sutil y con peso físico para la mochila (sin vibración ni separación del cuerpo)
+  _getBackpackMotion(state, frameTime) {
+    const t = Number.isFinite(frameTime) ? frameTime : 0;
+    if (state === 'run')  return { dx: 0,  dy: Math.round(Math.sin(t * 0.35) * 0.7), rot: 0.04 };
+    if (state === 'walk') return { dx: 0,  dy: Math.round(Math.sin(t * 0.22) * 0.5), rot: 0.015 };
+    if (state === 'dash') return { dx: -1, dy: 0, rot: 0.08 };
+    if (state === 'land') return { dx: 0,  dy: 1, rot: 0.03 };
+    if (state === 'jump' || state === 'ascend' || state === 'djump') return { dx: 0, dy: 1, rot: -0.02 };
+    if (state === 'fall' || state === 'swim') return { dx: 0, dy: -1, rot: 0.02 };
+    if (state === 'crouch') return { dx: 1, dy: 0, rot: 0.06 };
+    return { dx: 0, dy: 0, rot: 0 };
+  },
+
+  // Correa intercalada (CAPA 2 — over_torso): une físicamente la mochila al hombro de Nara sin cruzar cuello ni rostro
+  _drawBackpackStrap(ctx2, meta, state) {
+    if (!meta || !meta.anchors) return;
+    const a = meta.anchors;
+    const tx = a.torso.x, ty = a.torso.y;
+    const ny = a.neck.y;
+    const isCrouch = (state === 'crouch');
+    const isDash = (state === 'dash');
+    const sx = tx - (isDash ? 2 : 3);
+    const sy = Math.max(ny + 2, ty - 4);
+    const len = isCrouch ? 5 : 7;
+
+    ctx2.save();
+    ctx2.imageSmoothingEnabled = false;
+    // Correa de cuero siguiendo la curva del hombro hacia la axila (siempre debajo de la bufanda)
+    for (let i = 0; i < len; i++) {
+      const px = Math.round(sx + (i >= 4 ? -1 : 0));
+      const py = Math.round(sy + i);
+      ctx2.fillStyle = '#3d2219';
+      ctx2.fillRect(px, py, 2, 1);
+      ctx2.fillStyle = (i === 3) ? '#e8c468' : '#854c35'; // hebilla de latón a media altura
+      ctx2.fillRect(px + 1, py, 1, 1);
+    }
+    ctx2.restore();
+  },
+
   // Dibuja una pieza acoplada (accesorio u objeto) en coordenadas de celda 64x64 sobre su anclaje exacto
-  _drawAttachedPiece(ctx2, img, spec, anchorPt, frameTime, id) {
+  _drawAttachedPiece(ctx2, img, spec, anchorPt, frameTime, id, extraMotion = null) {
     if (!img || !spec || !anchorPt) return;
     const bob = (id === 'halo')
       ? Math.sin((frameTime || 0) * 0.11) * 1.4
       : (id === 'lantern' ? Math.sin((frameTime || 0) * 0.08) * 0.5 : 0);
 
-    const ax = anchorPt.x + (spec.offsetX || 0);
-    const ay = anchorPt.y + (spec.offsetY || 0) + bob;
-    const rot = (id === 'halo') ? 0 : (anchorPt.rot || 0);
+    const mx = extraMotion ? (extraMotion.dx || 0) : 0;
+    const my = extraMotion ? (extraMotion.dy || 0) : 0;
+    const mrot = extraMotion ? (extraMotion.rot || 0) : 0;
+
+    const ax = anchorPt.x + (spec.offsetX || 0) + mx;
+    const ay = anchorPt.y + (spec.offsetY || 0) + my + bob;
+    const rot = (id === 'halo') ? 0 : ((anchorPt.rot || 0) + mrot);
 
     ctx2.save();
     ctx2.imageSmoothingEnabled = false;
@@ -379,7 +449,7 @@ const NaraRework = {
   },
 
   // Overlay técnico opcional (usado por tools/nara_preview.html y modo debug)
-  _drawAnchorDebug(ctx2, meta, hitW, hitH, drawScale, atlas) {
+  _drawAnchorDebug(ctx2, meta, hitW, hitH, drawScale, atlas, acc = null) {
     const a = meta.anchors;
     ctx2.save();
     // Línea de suelo
@@ -391,6 +461,22 @@ const NaraRework = {
     ctx2.strokeStyle = 'rgba(255,110,110,0.85)';
     ctx2.lineWidth = 0.8;
     ctx2.strokeRect(atlas.root.x - hW / 2, atlas.root.y - hH, hW, hH);
+
+    // Caja visual de la mochila / gorro equipados (solo en modo dev/QA)
+    const backId = acc && acc.back && acc.back !== 'none' ? acc.back : null;
+    const bkSpec = backId ? this.getAccessorySpec(backId, atlas) : null;
+    if (bkSpec && a[bkSpec.anchor]) {
+      const pt = a[bkSpec.anchor];
+      ctx2.strokeStyle = 'rgba(98,212,232,0.9)';
+      ctx2.strokeRect(pt.x + (bkSpec.offsetX || 0) - bkSpec.pivotX, pt.y + (bkSpec.offsetY || 0) - bkSpec.pivotY, bkSpec.w, bkSpec.h);
+    }
+    const hatId = acc && acc.hat && acc.hat !== 'none' ? acc.hat : null;
+    const htSpec = hatId ? this.getAccessorySpec(hatId, atlas) : null;
+    if (htSpec && a[htSpec.anchor]) {
+      const pt = a[htSpec.anchor];
+      ctx2.strokeStyle = 'rgba(245,210,107,0.9)';
+      ctx2.strokeRect(pt.x + (htSpec.offsetX || 0) - htSpec.pivotX, pt.y + (htSpec.offsetY || 0) - htSpec.pivotY, htSpec.w, htSpec.h);
+    }
 
     const pts = [
       ['root',      '#ff5c5c'],
@@ -506,18 +592,24 @@ const NaraRework = {
     ctx2.scale(drawScale, drawScale);
     ctx2.translate(-atlas.root.x, -atlas.root.y);
 
-    // 2. CAPA 0 — Accesorios detrás del cuerpo (mochila de viaje en espalda)
+    // 2. CAPA 0 — Accesorios detrás del cuerpo (mochila de viaje perfil 3/4 con movimiento secundario)
     const backId = (acc && acc.back && acc.back !== 'none') ? acc.back : null;
-    if (backId && atlas.accessories[backId]) {
+    const bkSpec = backId ? this.getAccessorySpec(backId, atlas) : null;
+    if (backId && bkSpec) {
       const bkImg = NARA_V2_ASSETS.getAcc(backId);
-      const bkSpec = atlas.accessories[backId];
-      this._drawAttachedPiece(ctx2, bkImg, bkSpec, meta.anchors[bkSpec.anchor], frame, backId);
+      const bkMotion = (backId === 'backpack') ? this._getBackpackMotion(state, frame) : null;
+      this._drawAttachedPiece(ctx2, bkImg, bkSpec, meta.anchors[bkSpec.anchor], frame, backId, bkMotion);
     }
 
     // 3. CAPA 1 — Cuerpo base, cabello emocional, bufanda y atuendo estructurado
     ctx2.drawImage(styled, 0, 0);
 
-    // 4. CAPA 2 — Destello nítido de impacto (hitFlash)
+    // 3.5 CAPA 2 — Correa de hombro intercalada sobre el torso/chaqueta (unión física real de la mochila)
+    if (backId && bkSpec && bkSpec.hasStrap) {
+      this._drawBackpackStrap(ctx2, meta, state);
+    }
+
+    // 4. CAPA 3 — Destello nítido de impacto (hitFlash)
     if (fx && fx.hitFlashColor && fx.hitFlashAlpha > 0) {
       const em = this._HAIR_RAMPS[emotion] ? emotion : 'ira';
       const outfitId = (acc && acc.outfit) || 'standard';
@@ -529,25 +621,25 @@ const NaraRework = {
       ctx2.restore();
     }
 
-    // 5. CAPA 3 — Objeto sostenido en mano delantera (casete, poción, escudo, farol, nota)
+    // 5. CAPA 4 — Objeto sostenido en mano delantera (casete, poción, escudo, farol, nota)
     const heldId = this.resolveHeldObject(state, acc, fx);
-    if (heldId && atlas.objects[heldId]) {
+    const obSpec = heldId ? this.getObjectSpec(heldId, atlas) : null;
+    if (heldId && obSpec) {
       const obImg = NARA_V2_ASSETS.getObj(heldId);
-      const obSpec = atlas.objects[heldId];
       this._drawAttachedPiece(ctx2, obImg, obSpec, meta.anchors[obSpec.anchor], frame, heldId);
     }
 
-    // 6. CAPA 4 — Accesorios de cabeza anclados a la coronilla real del frame
+    // 6. CAPA 5 — Accesorios de cabeza anclados a la coronilla real del frame
     const hatId = (acc && acc.hat && acc.hat !== 'none') ? acc.hat : null;
-    if (hatId && atlas.accessories[hatId]) {
+    const htSpec = hatId ? this.getAccessorySpec(hatId, atlas) : null;
+    if (hatId && htSpec) {
       const htImg = NARA_V2_ASSETS.getAcc(hatId);
-      const htSpec = atlas.accessories[hatId];
       this._drawAttachedPiece(ctx2, htImg, htSpec, meta.anchors[htSpec.anchor], frame, hatId);
     }
 
-    // 7. Depuración técnica opcional de anclajes/hitbox
+    // 7. Depuración técnica opcional de anclajes/hitbox/cajas de accesorios
     if (fx && fx.debugAnchors) {
-      this._drawAnchorDebug(ctx2, meta, hitW, hitH, drawScale, atlas);
+      this._drawAnchorDebug(ctx2, meta, hitW, hitH, drawScale, atlas, acc);
     }
 
     ctx2.restore();
