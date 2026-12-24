@@ -23,25 +23,18 @@ const STATIC_FILES = [
   '404.html',
   'site.webmanifest',
   'LICENSE',
-  'README.md',
   'vercel.json',
 ];
 
 const STATIC_DIRS = ['css', 'js', 'assets'];
 
-// Directorios/archivos de desarrollo o duplicados no cargados en runtime (excluidos de ./build; intactos en raíz)
+// Directorios/archivos de desarrollo o comerciales no cargados en runtime (excluidos de ./build; intactos en raíz)
 const EXCLUDED_BUILD_PREFIXES = [
-  'assets/music/',        // duplicado byte-a-byte de assets/musica/calma.mp3 y menu.mp3 (4.30 MB)
-  'assets/screenshots/',  // capturas históricas de desarrollo
-  'assets/promo/',        // keyart de prensa
-  'assets/palettes/',     // referencias de paleta
-  'assets/characters/',   // sheets fuente no cargados en runtime
-  'assets/objects/',      // PNG sueltos sustituidos por WORLD_DATA RLE
-  'assets/sprites/',      // duplicados no cargados en runtime
-  'assets/icons/',        // SVGs no cargados en runtime
-  'js/05_sprites_data.js',
-  'js/05b_assets_data.js',
-  'js/presskit.js',
+  'assets/promo/',                                   // keyart de prensa
+  'assets/logos/logo-comercial-banner.png',          // banner comercial 16:9 para página de tienda
+  'assets/logos/logo-comercial-itchio-cover.png',    // portada 630x500 para página de itch.io
+  'assets/logos/logo-landscape.png',                 // copia horizontal comercial
+  'assets/logos/logo-emblema-transparente.png',      // emblema 1024px para press kit
 ];
 
 function isExcludedFromBuild(relPosix) {
